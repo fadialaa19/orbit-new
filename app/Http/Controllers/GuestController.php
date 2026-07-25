@@ -25,6 +25,7 @@ class GuestController extends Controller
             ->when($category, function ($query, $category) {
                 return $query->whereJsonContains('categories', $category);
             })
+            ->latest('id')
             ->paginate(9);
 
         $scholarships->appends($request->only(['q', 'category']));

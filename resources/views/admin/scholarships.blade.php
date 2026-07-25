@@ -162,6 +162,11 @@
                                 <input type="text" name="financial_value" placeholder="مثال: تمويل كامل يشمل الرسوم، السكن، وراتب شهري 1200$" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">
                             </div>
 
+                            <div class="md:col-span-2 flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl px-5 py-3">
+                                <input type="checkbox" name="is_fully_funded" id="is_fully_funded" value="1" class="w-5 h-5 rounded-lg border-slate-200 text-gold-600 focus:ring-gold-500 transition-all">
+                                <label for="is_fully_funded" class="text-xs font-bold text-slate-600 cursor-pointer">منحة ممولة بالكامل (تشمل الرسوم والمعيشة وبقية النفقات بوضوح) - حدد فقط لو فعلاً كذلك، وإلا اتركها فارغة لتظهر كـ"جزئياً ممولة"</label>
+                            </div>
+
                             <div>
                                 <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">عدد المتقدمين الافتراضي</label>
                                 <input type="number" name="applicants_count" value="0" min="0" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">

@@ -103,6 +103,7 @@ class AdminScholarshipController extends Controller
     // ضمان عدم تصفير الفلاتر الأساسية
     $data['tags'] = $request->has('tags') ? $request->input('tags') : [];
     $data['coverage'] = $request->has('coverage') ? $request->input('coverage') : [];
+    $data['is_fully_funded'] = $request->boolean('is_fully_funded');
 
     // رفع الصور: نخزّن المسار النسبي فقط (وليس رابطاً كاملاً جاهزاً)، لأن
     // الرابط الكامل المُخزَّن مسبقاً يتعطّل لو تغيّر النطاق أو البروتوكول
@@ -213,6 +214,7 @@ public function update(Request $request, Scholarship $scholarship)
     // حماية الفلاتر عند التعديل: إذا لم يتم اختيار أي checkbox، نحتفظ بالقديم ولا نحذفه بالكامل
     $data['tags'] = $request->has('tags') ? $request->input('tags') : $scholarship->tags;
     $data['coverage'] = $request->has('coverage') ? $request->input('coverage') : $scholarship->coverage;
+    $data['is_fully_funded'] = $request->boolean('is_fully_funded');
 
     // تحديث الصور
     if ($request->hasFile('main_image')) {

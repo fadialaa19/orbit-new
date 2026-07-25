@@ -38,6 +38,7 @@ class AdminScholarshipIngestController extends Controller
             'categories.*' => 'in:Bachelor,Master,PhD,Short Course',
             'coverage' => 'nullable|array',
             'coverage.*' => 'string',
+            'is_fully_funded' => 'nullable|boolean',
             'tags' => 'nullable|array',
             'tags.*' => 'string',
             'application_url' => 'nullable|url|max:500',
@@ -49,6 +50,7 @@ class AdminScholarshipIngestController extends Controller
 
         $data = $validated;
         $data['category'] = $data['categories'][0];
+        $data['is_fully_funded'] = $validated['is_fully_funded'] ?? false;
 
         // نفس معالجة الترميز المطبّقة بالنموذج العادي، احتياطاً لو وصل أي بايت
         // UTF-8 غير صالح ضمن النص (راجع نفس الإصلاح في AdminScholarshipController).
@@ -87,5 +89,27 @@ class AdminScholarshipIngestController extends Controller
             'id' => $scholarship->id,
             'url' => route('guest.scholarships.show', $scholarship->id),
         ], 201);
+    }
+
+    /**
+     * تحديث جزئي لمنحة موجودة عبر نفس مفتاح الـ API - مخصص لتصحيحات لاحقة
+     * (مثلاً ضبط is_fully_funded) بدون الحاجة لتسجيل دخول أدمن.
+     */
+    public function update(Request $request, Scholarship $scholarship)
+    {
+        $validated = $request->validate([
+            'is_fully_funded' => 'sometimes|boolean',
+            'financial_value' => 'sometimes|nullable|string|max:255',
+            'min_gpa' => 'sometimes|nullable|numeric|min:0|max:100',
+        ]);
+
+        try {
+            $scholarship->update($validated);
+        } catch (\Throwable $e) {
+            Log::error('API scholarship update failed: ' . $e->getMessage());
+            return response()->json(['error' => 'تعذّر تحديث المنحة: ' . $e->getMessage()], 422);
+        }
+
+        return response()->json(['success' => true, 'id' => $scholarship->id]);
     }
 }

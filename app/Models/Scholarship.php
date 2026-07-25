@@ -30,6 +30,7 @@ class Scholarship extends Model
         'applicants_count',
         'recommended_tags',
         'coverage',
+        'is_fully_funded',
         'category',
         'categories',
         'tags',
@@ -48,6 +49,7 @@ class Scholarship extends Model
         'deadline' => 'date',
         'price' => 'decimal:2',
         'min_gpa' => 'decimal:2',
+        'is_fully_funded' => 'boolean',
         'students_notified_at' => 'datetime',
     ];
 

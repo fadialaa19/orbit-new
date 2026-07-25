@@ -52,8 +52,8 @@
         @forelse($scholarships as $scholarship)
         @php
             $coverageList = $scholarship->coverage ?? [];
-            $fundingType = (is_array($coverageList) && count($coverageList) >= 2) ? 'ممولة كاملة' : 'جزئياً ممونة';
-            $coverageDisplay = is_array($coverageList) && !empty($coverageList) ? $coverageList[0] : 'ممونة';
+            $fundingType = $scholarship->is_fully_funded ? 'ممولة كاملة' : 'جزئياً ممولة';
+            $coverageDisplay = is_array($coverageList) && !empty($coverageList) ? $coverageList[0] : 'ممولة';
             $countryCode = strtoupper(mb_substr($scholarship->country, 0, 2));
         @endphp
         <div class="group bg-white rounded-[2.5rem] shadow-sm hover:shadow-xl border border-slate-50 hover:border-navy-100 transition-all duration-500 overflow-hidden relative" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">

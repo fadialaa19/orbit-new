@@ -101,6 +101,7 @@ class AdminScholarshipIngestController extends Controller
             'is_fully_funded' => 'sometimes|boolean',
             'financial_value' => 'sometimes|nullable|string|max:255',
             'min_gpa' => 'sometimes|nullable|numeric|min:0|max:100',
+            'status' => 'sometimes|in:active,closed',
         ]);
 
         try {

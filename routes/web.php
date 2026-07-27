@@ -109,6 +109,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // 1️⃣ لوحة التحكم الرئيسية (متاحة لكل من يملك صلاحية dashboard)
     Route::middleware(['check.permission:dashboard'])->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard/export-students', [AdminDashboardController::class, 'exportStudentsReport'])->name('dashboard.export-students');
     });
 
     // إشعارات الأدمن والبحث الشامل (متاحة لأي أدمن مسجّل دخول)

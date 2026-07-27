@@ -40,6 +40,40 @@ class AdminDashboardController extends Controller
     return view('admin.index', compact('stats', 'recent_applications'));
 }
 
+    /**
+     * تصدير تقرير CSV بأسماء الطلاب وأرقام هوياتهم (إن وُجدت) وإيميلاتهم.
+     */
+    public function exportStudentsReport()
+    {
+        $filename = 'students-report-' . now()->format('Y-m-d') . '.csv';
+
+        $callback = function () {
+            $handle = fopen('php://output', 'w');
+            // BOM حتى تنفتح الأحرف العربية صح داخل Excel
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['الاسم', 'رقم الهوية', 'البريد الإلكتروني']);
+
+            User::where('role', 'student')
+                ->orderBy('name')
+                ->chunk(200, function ($students) use ($handle) {
+                    foreach ($students as $student) {
+                        fputcsv($handle, [
+                            $student->name,
+                            $student->national_id ?: 'غير متوفر',
+                            $student->email,
+                        ]);
+                    }
+                });
+
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"$filename\"",
+        ]);
+    }
+
     public function getLatestNotifications()
 {
     // نجلب آخر 5 إشعارات للمدير المسجل دخوله

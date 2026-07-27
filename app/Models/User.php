@@ -61,6 +61,10 @@ protected $fillable = [
         'job_title',
         'team_bio',
         'show_on_team',
+        'instagram_url',
+        'facebook_url',
+        'telegram_url',
+        'linkedin_url',
         'xp',          // 👈 أضف هذا السطر
         'referred_by',
         'referral_reward_granted',

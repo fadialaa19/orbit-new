@@ -55,6 +55,10 @@ class AdminAdminController extends Controller
             'job_title' => 'nullable|string|max:255',
             'team_bio' => 'nullable|string|max:1000',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'instagram_url' => 'nullable|url|max:500',
+            'facebook_url' => 'nullable|url|max:500',
+            'telegram_url' => 'nullable|url|max:500',
+            'linkedin_url' => 'nullable|url|max:500',
         ]);
 
         // إذا كان مدير عام، بنعطيه كل الصلاحيات تلقائياً
@@ -78,6 +82,10 @@ class AdminAdminController extends Controller
             'job_title' => $request->job_title,
             'team_bio' => $request->team_bio,
             'show_on_team' => $request->boolean('show_on_team'),
+            'instagram_url' => $request->instagram_url,
+            'facebook_url' => $request->facebook_url,
+            'telegram_url' => $request->telegram_url,
+            'linkedin_url' => $request->linkedin_url,
             // Admin-created accounts are trusted immediately (no self-registration
             // email-ownership check needed) — otherwise the verified.ensure
             // middleware on ticket-reply routes would lock new managers out.
@@ -117,6 +125,10 @@ class AdminAdminController extends Controller
             'job_title' => 'nullable|string|max:255',
             'team_bio' => 'nullable|string|max:1000',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'instagram_url' => 'nullable|url|max:500',
+            'facebook_url' => 'nullable|url|max:500',
+            'telegram_url' => 'nullable|url|max:500',
+            'linkedin_url' => 'nullable|url|max:500',
         ]);
 
         $permissions = $request->role === 'super_admin'
@@ -134,6 +146,10 @@ class AdminAdminController extends Controller
             'job_title' => $request->job_title,
             'team_bio' => $request->team_bio,
             'show_on_team' => $request->boolean('show_on_team'),
+            'instagram_url' => $request->instagram_url,
+            'facebook_url' => $request->facebook_url,
+            'telegram_url' => $request->telegram_url,
+            'linkedin_url' => $request->linkedin_url,
         ];
 
         if ($request->filled('password')) {

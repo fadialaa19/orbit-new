@@ -54,7 +54,11 @@
             permissions: @js(old('permissions', [])),
             job_title: @js(old('job_title')),
             team_bio: @js(old('team_bio')),
-            show_on_team: @js(old('show_on_team', true))
+            show_on_team: @js(old('show_on_team', true)),
+            instagram_url: @js(old('instagram_url')),
+            facebook_url: @js(old('facebook_url')),
+            telegram_url: @js(old('telegram_url')),
+            linkedin_url: @js(old('linkedin_url'))
         };
     @endif
 " class="max-w-full mx-auto space-y-6">
@@ -290,6 +294,13 @@
                         <input type="checkbox" name="show_on_team" value="1" {{ old('form_name') !== 'add' || old('show_on_team', true) ? 'checked' : '' }} class="rounded border-slate-200 text-gold-600 focus:ring-gold-500">
                         <span class="text-xs font-black text-slate-700">إظهار هذا المدير في صفحة "فريقنا" بالموقع</span>
                     </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="url" name="instagram_url" value="{{ old('form_name') === 'add' ? old('instagram_url') : '' }}" placeholder="📸 رابط انستقرام" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="facebook_url" value="{{ old('form_name') === 'add' ? old('facebook_url') : '' }}" placeholder="📘 رابط فيسبوك" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="telegram_url" value="{{ old('form_name') === 'add' ? old('telegram_url') : '' }}" placeholder="✈️ رابط تيليجرام" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="linkedin_url" value="{{ old('form_name') === 'add' ? old('linkedin_url') : '' }}" placeholder="💼 رابط لينكدإن" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                    </div>
+                    <p class="text-[10px] text-slate-400">اترك أي رابط فاضي لإخفاء أيقونته من كارد هذا المدير بصفحة "فريقنا"</p>
                 </div>
 
                 {{-- لوحة التحكم بالصلاحيات التفاعلية --}}
@@ -375,6 +386,13 @@
                         <input type="checkbox" name="show_on_team" value="1" x-model="currentAdmin.show_on_team" class="rounded border-slate-200 text-gold-600 focus:ring-gold-500">
                         <span class="text-xs font-black text-slate-700">إظهار هذا المدير في صفحة "فريقنا" بالموقع</span>
                     </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="url" name="instagram_url" x-model="currentAdmin.instagram_url" placeholder="📸 رابط انستقرام" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="facebook_url" x-model="currentAdmin.facebook_url" placeholder="📘 رابط فيسبوك" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="telegram_url" x-model="currentAdmin.telegram_url" placeholder="✈️ رابط تيليجرام" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="linkedin_url" x-model="currentAdmin.linkedin_url" placeholder="💼 رابط لينكدإن" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                    </div>
+                    <p class="text-[10px] text-slate-400">اترك أي رابط فاضي لإخفاء أيقونته من كارد هذا المدير بصفحة "فريقنا"</p>
                 </div>
 
                 {{-- لوحة التحكم بالصلاحيات التفاعلية للتعديل --}}

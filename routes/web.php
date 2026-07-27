@@ -41,7 +41,9 @@ Route::get('/', function () {
         'countries' => \App\Models\Scholarship::whereNotNull('country')->distinct('country')->count('country'),
     ];
 
-    return view('home', compact('testimonials', 'teamMembers', 'stats'));
+    $setting = \App\Models\Setting::firstOrCreate(['id' => 1]);
+
+    return view('home', compact('testimonials', 'teamMembers', 'stats', 'setting'));
 })->name('home');
 
 Route::get('/login', function () {
@@ -55,11 +57,12 @@ Route::get('/register', function (Request $request) {
         // تخزين ID الشخص الداعي في السيشين لمدة نصف ساعة مثلاً
         session(['referrer_id' => $request->query('ref')]);
     }
-    if ($request->has('tawjihi_gift')) {
-        // علم حملة هدية التوجيهي (100 XP) - يُستهلك ويُحذف من الجلسة داخل AuthController::register()
-        session(['tawjihi_gift' => true]);
+    if ($request->has('campaign_gift')) {
+        // علم هدية بانر الحملة (XP يُحدَّد من لوحة الأدمن) - يُستهلك ويُحذف من الجلسة داخل AuthController::register()
+        session(['campaign_gift' => true]);
     }
-    return view('auth.register');
+    $campaignXpGift = \App\Models\Setting::get('campaign_banner_xp_gift');
+    return view('auth.register', compact('campaignXpGift'));
 })->name('register')->middleware('guest');
 
 Route::post('/register', [AuthController::class, 'register']);

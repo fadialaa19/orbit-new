@@ -70,8 +70,9 @@ class AuthController extends Controller
         // 🎯 1. جلب معرف الشخص الداعي من الـ Session إذا كان موجوداً
         $referrerId = session()->get('referrer_id');
 
-        // 🎁 هدية حملة نتائج التوجيهي (100 XP) - العلم مخزّن بالسيشين من GET /register?tawjihi_gift=1
-        $tawjihiGift = session()->get('tawjihi_gift', false);
+        // 🎁 هدية بانر الحملة الحالي (القيمة تُقرأ من إعدادات الأدمن) - العلم
+        // مخزّن بالسيشين من GET /register?campaign_gift=1
+        $campaignGift = session()->get('campaign_gift', false);
 
         // 🎯 2. إنشاء المستخدم الجديد وربطه بحقول الـ XP والإحالة
         $user = User::create([
@@ -93,12 +94,13 @@ class AuthController extends Controller
             session()->forget('referrer_id');
         }
 
-        // 🎁 منح هدية حملة التوجيهي فوراً هنا (وليس بعد تسجيل الدخول)، لأن الطالب
+        // 🎁 منح هدية بانر الحملة فوراً هنا (وليس بعد تسجيل الدخول)، لأن الطالب
         // بيتسجل خروجه حالاً وما بيقدر يدخل قبل توثيق إيميله.
-        if ($tawjihiGift) {
-            session()->forget('tawjihi_gift');
-            if (!empty($data['high_school_gpa'])) {
-                (new \App\Services\XpService())->award($user, 100, 'هدية تسجيل حملة نتائج التوجيهي');
+        if ($campaignGift) {
+            session()->forget('campaign_gift');
+            $xpAmount = \App\Models\Setting::get('campaign_banner_xp_gift');
+            if ($xpAmount && !empty($data['high_school_gpa'])) {
+                (new \App\Services\XpService())->award($user, (int) $xpAmount, 'هدية تسجيل بانر الحملة');
             }
         }
 

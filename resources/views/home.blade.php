@@ -11,14 +11,16 @@
     .btn-pulse { animation: pulse-gold 2s infinite; }
 </style>
 
+@if($setting->campaign_banner_headline || $setting->campaign_banner_expired_title)
 <script>
-    function tawjihiCountdown() {
+    function campaignBanner() {
         return {
-            target: new Date('2026-07-24T09:00:00+03:00').getTime(),
+            target: {{ $setting->campaign_banner_target_at ? "new Date('" . $setting->campaign_banner_target_at->toIso8601String() . "').getTime()" : 'null' }},
             days: 0, hours: 0, minutes: 0, seconds: 0,
-            expired: false,
+            expired: {{ $setting->campaign_banner_target_at ? 'false' : 'true' }},
             timer: null,
             init() {
+                if (!this.target) { this.expired = true; return; }
                 this.tick();
                 this.timer = setInterval(() => this.tick(), 1000);
             },
@@ -37,6 +39,7 @@
         };
     }
 </script>
+@endif
 
 <section class="pt-8 pb-20 px-8 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center overflow-hidden">
     <div data-aos="fade-left" data-aos-duration="1200">
@@ -95,13 +98,19 @@
     </div>
 </section>
 
-<div x-data="tawjihiCountdown()" class="max-w-7xl mx-auto px-8 -mt-4 mb-4 relative z-10">
+@if($setting->campaign_banner_headline || $setting->campaign_banner_expired_title)
+@php
+    $campaignButtonUrl = $setting->campaign_banner_button_url
+        ?: route('register', $setting->campaign_banner_xp_gift ? ['campaign_gift' => 1] : []);
+@endphp
+<div x-data="campaignBanner()" class="max-w-7xl mx-auto px-8 -mt-4 mb-4 relative z-10">
+    @if($setting->campaign_banner_target_at)
     <template x-if="!expired">
         <div class="bg-white border-2 border-gold-100 rounded-[2rem] p-6 sm:p-8 text-center shadow-sm" data-aos="fade-up">
             <span class="bg-gold-100 text-gold-600 px-5 py-2 rounded-full text-sm font-bold border border-gold-100 inline-block mb-4">
-                🎓 نتائج التوجيهي بتنعلن قريباً
+                🎓 {{ $setting->campaign_banner_headline }}
             </span>
-            <p class="text-gray-500 text-sm mb-6">عد تنازلي للحظة الإعلان الرسمي عن النتائج</p>
+            <p class="text-gray-500 text-sm mb-6">عد تنازلي للحظة الإعلان</p>
             <div class="flex justify-center gap-3 sm:gap-6">
                 <div class="bg-gold-50 border border-gold-100 rounded-2xl px-3 sm:px-5 py-3 min-w-[64px] sm:min-w-[80px]">
                     <div class="text-2xl sm:text-3xl font-black grad-text" x-text="days"></div>
@@ -122,19 +131,25 @@
             </div>
         </div>
     </template>
+    @endif
     <template x-if="expired">
         <div class="bg-white border-2 border-gold-100 rounded-[2rem] p-6 sm:p-10 text-center shadow-sm" data-aos="fade-up">
-            <p class="text-4xl mb-3">🎉</p>
-            <h2 class="font-black text-xl sm:text-2xl mb-2 text-slate-900">مبروك النجاح لكل طلاب التوجيهي!</h2>
-            <p class="text-gray-500 mb-6 max-w-xl mx-auto text-sm sm:text-base">
-                سجّل حسابك الآن على أوربيت وأدخل معدلك بالثانوية العامة، واحصل فوراً على 100 نقطة XP هدية لتبدأ رحلتك نحو المنح الدراسية المناسبة إلك.
-            </p>
-            <a href="{{ route('register', ['tawjihi_gift' => 1]) }}" class="inline-block grad-bg text-white px-8 py-4 rounded-2xl font-black shadow-xl hover:scale-105 transition-all duration-300">
-                سجّل الآن واحصل على 100 XP 🎁
-            </a>
+            @if($setting->campaign_banner_expired_title)
+                <p class="text-4xl mb-3">🎉</p>
+                <h2 class="font-black text-xl sm:text-2xl mb-2 text-slate-900">{{ $setting->campaign_banner_expired_title }}</h2>
+            @endif
+            @if($setting->campaign_banner_expired_text)
+                <p class="text-gray-500 mb-6 max-w-xl mx-auto text-sm sm:text-base">{{ $setting->campaign_banner_expired_text }}</p>
+            @endif
+            @if($setting->campaign_banner_button_text)
+                <a href="{{ $campaignButtonUrl }}" class="inline-block grad-bg text-white px-8 py-4 rounded-2xl font-black shadow-xl hover:scale-105 transition-all duration-300">
+                    {{ $setting->campaign_banner_button_text }}
+                </a>
+            @endif
         </div>
     </template>
 </div>
+@endif
 
 <section class="bg-white py-20 relative z-0">
     <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 px-8">

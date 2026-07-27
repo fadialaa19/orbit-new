@@ -33,7 +33,7 @@
             country: '{{ old('country', '') }}',
             field: '{{ old('field', '') }}',
             gpa: '{{ old('high_school_gpa', '') }}',
-            tawjihiGift: {{ session('tawjihi_gift') ? 'true' : 'false' }},
+            campaignGift: {{ session('campaign_gift') && $campaignXpGift ? 'true' : 'false' }},
             password: '',
             password_confirmation: '',
             errors: {},
@@ -83,8 +83,8 @@
 
             validateStep2() {
                 this.errors = {};
-                if (this.tawjihiGift && (!this.gpa || this.gpa < 0 || this.gpa > 100)) {
-                    this.errors.gpa = 'أدخل معدلك بالثانوية العامة (من 100) عشان تحصل على هدية الـ 100 XP.';
+                if (this.campaignGift && (!this.gpa || this.gpa < 0 || this.gpa > 100)) {
+                    this.errors.gpa = 'أدخل معدلك بالثانوية العامة (من 100) عشان تحصل على هدية الـ {{ $campaignXpGift }} XP.';
                     return false;
                 }
                 return true;
@@ -225,10 +225,10 @@
                                 class="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500 focus:bg-white rounded-xl py-3 px-5 outline-none transition-all">
                         </div>
 
-                        <div x-show="tawjihiGift" x-cloak class="bg-gold-50 border-2 border-gold-200 rounded-2xl p-5">
+                        <div x-show="campaignGift" x-cloak class="bg-gold-50 border-2 border-gold-200 rounded-2xl p-5">
                             <p class="font-black text-gold-700 mb-3 flex items-center gap-2">
                                 <span>🎁</span>
-                                <span>أدخل معدلك بالثانوية العامة واحصل فوراً على 100 XP هدية!</span>
+                                <span>أدخل معدلك بالثانوية العامة واحصل فوراً على {{ $campaignXpGift }} XP هدية!</span>
                             </p>
                             <label class="block text-sm font-bold text-slate-700 mb-2">المعدل (من 100)</label>
                             <input type="number" name="high_school_gpa" x-model="gpa" min="0" max="100" step="0.01" placeholder="85.5"
@@ -272,12 +272,12 @@
                             <span class="text-slate-400">البلد:</span>
                             <span class="font-bold text-slate-700" x-text="country || 'غير محدد'"></span>
                         </div>
-                        <div class="flex justify-between" :class="tawjihiGift ? 'border-b border-white pb-2' : ''">
+                        <div class="flex justify-between" :class="campaignGift ? 'border-b border-white pb-2' : ''">
                             <span class="text-slate-400">المجال:</span>
                             <span class="font-bold text-slate-700" x-text="field || 'غير محدد'"></span>
                         </div>
-                        <div class="flex justify-between" x-show="tawjihiGift" x-cloak>
-                            <span class="text-slate-400">المعدل (هدية 100 XP):</span>
+                        <div class="flex justify-between" x-show="campaignGift" x-cloak>
+                            <span class="text-slate-400">المعدل (هدية {{ $campaignXpGift }} XP):</span>
                             <span class="font-bold text-gold-700" x-text="gpa || 'غير محدد'"></span>
                         </div>
                     </div>

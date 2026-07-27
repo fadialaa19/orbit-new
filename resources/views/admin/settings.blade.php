@@ -153,6 +153,59 @@
                 </div>
             </div>
         </div>
+
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
+            <h2 class="text-xl font-black text-slate-900 mb-2 flex items-center gap-2">
+                <span class="w-8 h-8 bg-gold-100 text-gold-600 rounded-lg flex items-center justify-center text-sm">📣</span>
+                بانر الحملة بالصفحة الرئيسية
+            </h2>
+            <p class="text-xs font-bold text-slate-400 mb-6">
+                يظهر تلقائياً تحت الهيرو سكشن بالصفحة الرئيسية إذا عبّيت "عنوان البانر" بالأسفل، ويختفي تلقائياً لو تركته فاضي - بدون أي مفتاح تفعيل/إيقاف منفصل.
+                لو حددت "موعد العد التنازلي" وكان لسا ما وصل، بيظهر عداد تنازلي بالعنوان الأول؛ ولما ينتهي (أو لو ما حددت موعد أصلاً)، بيظهر العنوان والنص والزر اللي بالأسفل مباشرة.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="md:col-span-2">
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">عنوان البانر (أثناء العد التنازلي إن وُجد)</label>
+                    <input type="text" name="campaign_banner_headline" value="{{ $setting->campaign_banner_headline }}" placeholder="مثال: نتائج التوجيهي بتنعلن قريباً"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-gold-500 transition">
+                </div>
+                <div>
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">موعد العد التنازلي (اختياري)</label>
+                    <input type="datetime-local" name="campaign_banner_target_at"
+                           value="{{ $setting->campaign_banner_target_at ? $setting->campaign_banner_target_at->format('Y-m-d\TH:i') : '' }}"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-gold-500 transition" dir="ltr">
+                    <p class="text-[10px] text-slate-400 mt-1">اتركه فاضي لعرض حالة "الانتهاء" مباشرة بدون عد تنازلي</p>
+                </div>
+                <div>
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">هدية XP تلقائية عند التسجيل (اختياري)</label>
+                    <input type="number" name="campaign_banner_xp_gift" value="{{ $setting->campaign_banner_xp_gift }}" min="1" placeholder="مثال: 100"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-gold-500 transition">
+                    <p class="text-[10px] text-slate-400 mt-1">لو حددتها، أي طالب يسجل حساب عن طريق زر البانر رح ياخذ هاي النقاط تلقائياً</p>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">العنوان بعد انتهاء العد التنازلي</label>
+                    <input type="text" name="campaign_banner_expired_title" value="{{ $setting->campaign_banner_expired_title }}" placeholder="مثال: مبروك النجاح لكل طلاب التوجيهي!"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-gold-500 transition">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">النص بعد انتهاء العد التنازلي</label>
+                    <textarea name="campaign_banner_expired_text" rows="2" placeholder="مثال: سجّل حسابك الآن على أوربيت وأدخل معدلك، واحصل فوراً على هدية XP"
+                              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-gold-500 transition">{{ $setting->campaign_banner_expired_text }}</textarea>
+                </div>
+                <div>
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">نص الزر</label>
+                    <input type="text" name="campaign_banner_button_text" value="{{ $setting->campaign_banner_button_text }}" placeholder="مثال: سجّل الآن واحصل على 100 XP 🎁"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-gold-500 transition">
+                </div>
+                <div>
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 block">رابط الزر (اختياري)</label>
+                    <input type="text" name="campaign_banner_button_url" value="{{ $setting->campaign_banner_button_url }}" placeholder="اتركه فاضي ليروح تلقائياً لصفحة التسجيل" dir="ltr"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-gold-500 transition text-left">
+                    <p class="text-[10px] text-slate-400 mt-1">لو تركته فاضي وحددت هدية XP، الزر بيروح تلقائياً لصفحة التسجيل مع تفعيل الهدية</p>
+                </div>
+            </div>
+        </div>
     </form>
 </div>
 @endsection

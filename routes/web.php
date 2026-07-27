@@ -139,8 +139,9 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::patch('orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
     });
 
-    // 5️⃣ الدعم الفني وتذاكر المساعدة
-    Route::middleware(['check.permission:support'])->group(function () {
+    // 5️⃣ الدعم الفني وتذاكر المساعدة (يدخل من يملك أي من الصلاحيتين، والفصل
+    // الدقيق بين تذاكر الدعم وتذاكر الأوراق يصير داخل الكونترولر نفسه لكل تذكرة)
+    Route::middleware(['check.permission:support,official-documents'])->group(function () {
         Route::resource('tickets', AdminTicketController::class);
         Route::post('tickets/{ticket}/reply', [AdminTicketController::class, 'reply'])->name('tickets.reply');
         Route::patch('tickets/{ticket}/rename', [AdminTicketController::class, 'rename'])->name('tickets.rename');

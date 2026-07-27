@@ -24,9 +24,45 @@ class AdminTicketController extends Controller
         });
     }
 
+    private function isDocumentTicket(SupportTicket $ticket): bool
+    {
+        return str_starts_with($ticket->subject ?? '', self::DOCUMENT_PREFIX);
+    }
+
+    private function hasPermission(string $permission): bool
+    {
+        $user = auth()->user();
+        return $user->role === 'super_admin' || in_array($permission, $user->permissions ?? []);
+    }
+
+    /**
+     * فصل صلاحية الوصول فعلياً حسب نوع التذكرة: صلاحية "support" تفتح تذاكر
+     * الدعم الفني بس، وصلاحية "official-documents" تفتح تذاكر الأوراق بس -
+     * حتى لو الاثنتين مسجّلتين بنفس الجدول والراوت.
+     */
+    private function abortUnlessAllowed(SupportTicket $ticket): void
+    {
+        $requiredPermission = $this->isDocumentTicket($ticket) ? 'official-documents' : 'support';
+
+        if (!$this->hasPermission($requiredPermission)) {
+            abort(403, 'عذراً، لا تمتلك صلاحية للوصول إلى هذا النوع من التذاكر.');
+        }
+    }
+
     public function index(Request $request)
     {
         $activeTab = $request->query('view') === 'documents' ? 'documents' : 'support';
+
+        // لو الأدمن ما معه صلاحية التبويب المطلوب، رجّعه تلقائياً للتبويب اللي معه صلاحيته
+        $requiredPermission = $activeTab === 'documents' ? 'official-documents' : 'support';
+        if (!$this->hasPermission($requiredPermission)) {
+            $activeTab = $activeTab === 'documents' ? 'support' : 'documents';
+            $fallbackPermission = $activeTab === 'documents' ? 'official-documents' : 'support';
+            if (!$this->hasPermission($fallbackPermission)) {
+                abort(403, 'عذراً، لا تمتلك صلاحية للوصول إلى تذاكر الدعم أو الأوراق الرسمية.');
+            }
+        }
+
         $activeScope = $activeTab === 'documents' ? 'scopeDocuments' : 'scopeSupport';
 
         $stats = [
@@ -70,15 +106,22 @@ class AdminTicketController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('admin.tickets', compact('tickets', 'stats', 'activeTab', 'counts'));
+        $tabPermissions = [
+            'support' => $this->hasPermission('support'),
+            'documents' => $this->hasPermission('official-documents'),
+        ];
+
+        return view('admin.tickets', compact('tickets', 'stats', 'activeTab', 'counts', 'tabPermissions'));
     }
 
     public function show(Request $request, $id)
 {
-    try {
-        // نستخدم findOrFail لضمان وجود التذكرة
-        $ticket = SupportTicket::with(['user', 'messages'])->findOrFail($id);
+    // خارج try/catch عمداً: abort(403) بترمي HttpException اللي بترث من Exception،
+    // فلو صارت جوا try/catch العام تحت كانت هتنبلع وترجع 500 بدل 403 الصحيح.
+    $ticket = SupportTicket::with(['user', 'messages'])->findOrFail($id);
+    $this->abortUnlessAllowed($ticket);
 
+    try {
         // تصفح مباشر بالمتصفح (فتح بتاب جديد) بيرجع صفحة كاملة، أما نداءات
         // الـ JS الداخلية (openChat, pollMessages) بترسل Accept: application/json
         // وبترجعلها نفس الـ JSON زي ما كان.
@@ -114,6 +157,8 @@ class AdminTicketController extends Controller
 
     public function destroy(SupportTicket $ticket)
     {
+        $this->abortUnlessAllowed($ticket);
+
         $ticket->messages()->delete();
         $ticket->delete();
 
@@ -128,6 +173,7 @@ class AdminTicketController extends Controller
     {
         $request->validate(['subject' => 'required|string|max:150']);
         $ticket = SupportTicket::findOrFail($id);
+        $this->abortUnlessAllowed($ticket);
         $ticket->update(['subject' => $request->subject]);
 
         return response()->json(['success' => true, 'subject' => $ticket->subject]);
@@ -136,6 +182,7 @@ class AdminTicketController extends Controller
     public function deleteMessage($id, $messageId)
     {
         $ticket = SupportTicket::findOrFail($id);
+        $this->abortUnlessAllowed($ticket);
         $message = $ticket->messages()->where('id', $messageId)->firstOrFail();
         $message->delete();
 
@@ -144,9 +191,11 @@ class AdminTicketController extends Controller
 
     public function reply(Request $request, $id)
 {
+    // خارج try/catch لنفس سبب show() أعلاه
+    $ticket = \App\Models\SupportTicket::findOrFail($id);
+    $this->abortUnlessAllowed($ticket);
+
     try {
-        // 1. البحث عن التذكرة
-        $ticket = \App\Models\SupportTicket::findOrFail($id);
 
         // 2. التحقق من البيانات (نقبل النص أو الملف)
         if (!$request->message && !$request->hasFile('file')) {

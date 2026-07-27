@@ -15,14 +15,43 @@ use Illuminate\Support\Str;
  */
 class ChatController extends Controller
 {
+    // نفس بادئة العنوان المستخدمة في AdminTicketController لفصل تذاكر الأوراق
+    // الرسمية عن تذاكر الدعم الفني العادية.
+    private const DOCUMENT_PREFIX = '📄 طلب استخراج مستند:';
+
+    /**
+     * صلاحية "support" تفتح تذاكر الدعم الفني، وصلاحية "official-documents"
+     * تفتح تذاكر الأوراق - حتى لو الاثنتين مسجّلتين بنفس الجدول والراوت.
+     */
+    private function ensureAdminCanAccessTicket(SupportTicket $ticket): ?\Illuminate\Http\JsonResponse
+    {
+        $user = Auth::user();
+        if (!$user || !$user->isAdmin()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $isDocumentTicket = str_starts_with($ticket->subject ?? '', self::DOCUMENT_PREFIX);
+        $requiredPermission = $isDocumentTicket ? 'official-documents' : 'support';
+        $hasAccess = $user->role === 'super_admin' || in_array($requiredPermission, $user->permissions ?? []);
+
+        if (!$hasAccess) {
+            return response()->json(['success' => false, 'message' => 'عذراً، لا تمتلك صلاحية للوصول إلى هذا النوع من التذاكر.'], 403);
+        }
+
+        return null;
+    }
+
     /**
      * Admin reply to a support ticket.
      */
     public function adminReply(Request $request, $id)
 {
-    try {
-        $ticket = \App\Models\SupportTicket::findOrFail($id);
+    $ticket = \App\Models\SupportTicket::findOrFail($id);
+    if ($denied = $this->ensureAdminCanAccessTicket($ticket)) {
+        return $denied;
+    }
 
+    try {
         $request->validate([
             'message' => 'required|string',
         ]);
@@ -175,8 +204,8 @@ class ChatController extends Controller
      */
     public function resolveTicket(Request $request, SupportTicket $ticket)
     {
-        if (!Auth::check() || !Auth::user()->isAdmin()) {
-            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        if ($denied = $this->ensureAdminCanAccessTicket($ticket)) {
+            return $denied;
         }
 
         $ticket->update(['status' => 'resolved']);
@@ -195,8 +224,8 @@ class ChatController extends Controller
      */
     public function closeTicket(Request $request, SupportTicket $ticket)
     {
-        if (!Auth::check() || !Auth::user()->isAdmin()) {
-            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        if ($denied = $this->ensureAdminCanAccessTicket($ticket)) {
+            return $denied;
         }
 
         $ticket->update(['status' => 'closed']);

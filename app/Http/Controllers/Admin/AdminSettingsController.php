@@ -65,6 +65,25 @@ class AdminSettingsController extends Controller
         $setting->whatsapp_url = $request->whatsapp_url;
         $setting->telegram_url = $request->telegram_url;
 
+        // بانر الحملة بالصفحة الرئيسية: يظهر تلقائياً إذا عبّى الأدمن العنوان
+        // فقط، ويختفي تلقائياً إذا تركه فاضي - بدون مفتاح تفعيل/إيقاف منفصل.
+        $request->validate([
+            'campaign_banner_headline' => 'nullable|string|max:255',
+            'campaign_banner_target_at' => 'nullable|date',
+            'campaign_banner_expired_title' => 'nullable|string|max:255',
+            'campaign_banner_expired_text' => 'nullable|string|max:1000',
+            'campaign_banner_button_text' => 'nullable|string|max:100',
+            'campaign_banner_button_url' => 'nullable|string|max:500',
+            'campaign_banner_xp_gift' => 'nullable|integer|min:1|max:100000',
+        ]);
+        $setting->campaign_banner_headline = $request->campaign_banner_headline;
+        $setting->campaign_banner_target_at = $request->campaign_banner_target_at;
+        $setting->campaign_banner_expired_title = $request->campaign_banner_expired_title;
+        $setting->campaign_banner_expired_text = $request->campaign_banner_expired_text;
+        $setting->campaign_banner_button_text = $request->campaign_banner_button_text;
+        $setting->campaign_banner_button_url = $request->campaign_banner_button_url;
+        $setting->campaign_banner_xp_gift = $request->campaign_banner_xp_gift;
+
         // 4. تحديث مصفوفة بوابات الدفع بشكل آمن ودقيق
         $gateways = $request->payment_gateways ?? [];
         foreach ($gateways as $index => $gateway) {

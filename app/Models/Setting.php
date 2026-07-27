@@ -26,12 +26,20 @@ class Setting extends Model
         'whatsapp_url',
         'telegram_url',
         'document_service_enabled',
+        'campaign_banner_headline',
+        'campaign_banner_target_at',
+        'campaign_banner_expired_title',
+        'campaign_banner_expired_text',
+        'campaign_banner_button_text',
+        'campaign_banner_button_url',
+        'campaign_banner_xp_gift',
     ];
 
     protected $casts = [
         'payment_gateways' => 'array',
         'maintenance_mode' => 'boolean',
         'document_service_enabled' => 'boolean',
+        'campaign_banner_target_at' => 'datetime',
     ];
 
     public static function get($key, $default = null)

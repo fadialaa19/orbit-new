@@ -10,14 +10,19 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminAdminController extends Controller
 {
-    // حساب محمي: لا يقدر أي مدير آخر (حتى مدير عام) يعدّله أو يحذفه أو يغيّر
-    // صلاحياته أو حالته - فقط صاحب الحساب نفسه (مسجّل دخول بنفس الإيميل).
-    private const PROTECTED_ADMIN_EMAIL = 'fadialaa@gmail.com';
+    // حسابات محمية: لا يقدر أي مدير آخر (حتى مدير عام) يعدّلها أو يحذفها أو
+    // يغيّر صلاحياتها أو حالتها - فقط صاحب الحساب نفسه (مسجّل دخول بنفس الإيميل).
+    private const PROTECTED_ADMIN_EMAILS = ['fadialaa@gmail.com', 'khaledelhobe@gmail.com'];
 
     private function isProtectedFromOthers(User $admin): bool
     {
-        return strcasecmp($admin->email, self::PROTECTED_ADMIN_EMAIL) === 0
-            && auth()->id() !== $admin->id;
+        foreach (self::PROTECTED_ADMIN_EMAILS as $protectedEmail) {
+            if (strcasecmp($admin->email, $protectedEmail) === 0) {
+                return auth()->id() !== $admin->id;
+            }
+        }
+
+        return false;
     }
 
     public function index(Request $request)

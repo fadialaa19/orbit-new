@@ -47,6 +47,9 @@
                 <h3 class="text-lg font-black text-slate-800 mb-2 leading-snug">{{ $doc->title }}</h3>
                 <span class="inline-block bg-navy-100 text-navy-700 px-3 py-1 rounded-lg text-[11px] font-black mb-4">{{ $doc->source }}</span>
                 <p class="text-sm text-slate-500 font-bold leading-relaxed">{{ $doc->description }}</p>
+                @if($doc->show_price && $doc->price !== null)
+                    <p class="text-sm font-black text-gold-600 mt-4">💰 {{ rtrim(rtrim(number_format($doc->price, 2), '0'), '.') }}₪</p>
+                @endif
             </div>
             @endforeach
         </div>

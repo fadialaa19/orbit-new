@@ -52,6 +52,9 @@
                             <div class="flex-1">
                                 <p class="font-black text-slate-800 text-sm leading-snug">{{ $doc->title }}</p>
                                 <p class="text-[11px] text-slate-400 font-bold mt-1">{{ $doc->source }}</p>
+                                @if($doc->show_price && $doc->price !== null)
+                                    <p class="text-[11px] font-black text-gold-600 mt-1">💰 {{ rtrim(rtrim(number_format($doc->price, 2), '0'), '.') }}₪</p>
+                                @endif
                             </div>
                         </label>
                         @endforeach

@@ -21,11 +21,13 @@ class AdminOfficialDocumentController extends Controller
             'title' => 'required|string|max:255',
             'source' => 'required|string|max:255',
             'description' => 'required|string|max:1000',
+            'price' => 'nullable|numeric|min:0',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
         $validated['icon'] = $validated['icon'] ?: '📄';
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
+        $validated['show_price'] = $request->boolean('show_price');
 
         OfficialDocument::create($validated);
 
@@ -39,11 +41,13 @@ class AdminOfficialDocumentController extends Controller
             'title' => 'required|string|max:255',
             'source' => 'required|string|max:255',
             'description' => 'required|string|max:1000',
+            'price' => 'nullable|numeric|min:0',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
         $validated['icon'] = $validated['icon'] ?: '📄';
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
+        $validated['show_price'] = $request->boolean('show_price');
 
         $officialDocument->update($validated);
 

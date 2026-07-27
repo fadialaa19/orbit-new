@@ -11,12 +11,16 @@ class OfficialDocument extends Model
         'title',
         'source',
         'description',
+        'price',
+        'show_price',
         'sort_order',
         'is_active',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'show_price' => 'boolean',
+        'price' => 'decimal:2',
     ];
 
     public function scopeActive($query)

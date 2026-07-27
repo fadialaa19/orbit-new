@@ -7,7 +7,7 @@
 <div x-data="{
     showModal: false,
     editMode: false,
-    currentDocument: { icon: '', title: '', source: '', description: '', sort_order: 0 },
+    currentDocument: { icon: '', title: '', source: '', description: '', price: '', show_price: false, sort_order: 0 },
     storeUrl: '{{ route('admin.official-documents.store') }}',
     updateUrl() {
         return this.currentDocument ? '{{ url('/admin/official-documents') }}/' + this.currentDocument.id : '';
@@ -27,7 +27,7 @@
             <h1 class="text-2xl font-black text-slate-900">الأوراق الرسمية</h1>
             <p class="text-xs font-bold text-slate-400 mt-1">إدارة قائمة المستندات المتاحة للطلب من صفحة الزائر ولوحة الطالب</p>
         </div>
-        <button @click="showModal = true; editMode = false; currentDocument = { icon: '', title: '', source: '', description: '', sort_order: 0 };"
+        <button @click="showModal = true; editMode = false; currentDocument = { icon: '', title: '', source: '', description: '', price: '', show_price: false, sort_order: 0 };"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             إضافة مستند جديد
@@ -78,7 +78,7 @@
                         </td>
                         <td class="p-6">
                             <div class="flex items-center gap-2">
-                                <button @click="showModal = true; editMode = true; currentDocument = {{ json_encode($document->only(['id','icon','title','source','description','sort_order']), JSON_UNESCAPED_UNICODE) }};"
+                                <button @click="showModal = true; editMode = true; currentDocument = {{ json_encode($document->only(['id','icon','title','source','description','price','show_price','sort_order']), JSON_UNESCAPED_UNICODE) }};"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
@@ -147,6 +147,18 @@
                             <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف</label>
                             <textarea name="description" x-model="currentDocument.description" required rows="3"
                                       class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">سعر الخدمة (اختياري)</label>
+                            <input type="number" name="price" x-model="currentDocument.price" min="0" step="0.01" placeholder="مثال: 15"
+                                   class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                        </div>
+
+                        <div class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3">
+                            <input type="checkbox" name="show_price" id="show_price" value="1" x-model="currentDocument.show_price"
+                                   class="w-5 h-5 rounded-lg border-slate-200 text-gold-600 focus:ring-gold-500">
+                            <label for="show_price" class="text-xs font-bold text-slate-600 cursor-pointer">إظهار السعر للطلاب (اتركها فارغة لإخفاء السعر حتى لو تم إدخاله)</label>
                         </div>
 
                         <div>

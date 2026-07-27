@@ -259,7 +259,7 @@
                 </div>
                 <div>
                     <h4 class="font-black text-slate-800 text-lg">{{ $testimonial->name }}</h4>
-                    <p class="text-xs text-gold-500 font-bold uppercase tracking-tighter">{{ $testimonial->university }}</p>
+                    <a href="{{ route('guest.scholarships', ['q' => $testimonial->university]) }}" class="text-xs text-gold-500 font-bold uppercase tracking-tighter hover:text-gold-700 hover:underline transition inline-block">{{ $testimonial->university }}</a>
                 </div>
             </div>
         </div>

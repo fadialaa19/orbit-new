@@ -95,7 +95,7 @@
                 <img src="{{ $testimonial->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($testimonial->name) . '&background=6366f1&color=fff' }}" class="w-16 h-16 rounded-2xl object-cover shadow-lg" alt="{{ $testimonial->name }}">
                 <div>
                     <h4 class="font-black text-slate-900">{{ $testimonial->name }}</h4>
-                    <p class="text-gold-600 text-sm font-bold">{{ $testimonial->university }}</p>
+                    <a href="{{ route('guest.scholarships', ['q' => $testimonial->university]) }}" class="text-gold-600 text-sm font-bold hover:text-gold-700 hover:underline transition inline-block">{{ $testimonial->university }}</a>
                 </div>
             </div>
             <p class="text-slate-600 font-bold leading-relaxed flex-grow italic">"{{ $testimonial->content }}"</p>

@@ -142,10 +142,12 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::patch('orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
     });
 
-    // 5️⃣ الدعم الفني وتذاكر المساعدة (يدخل من يملك أي من الصلاحيتين، والفصل
-    // الدقيق بين تذاكر الدعم وتذاكر الأوراق يصير داخل الكونترولر نفسه لكل تذكرة)
+    // 5️⃣ الدعم الفني وتذاكر المساعدة (صفحة مستقلة كاملة، لا علاقة لها بطلبات
+    // الأوراق الرسمية أدناه - كل صفحة براوت وصلاحية منفصلة، والفحص الدقيق
+    // لكل تذكرة يصير كمان داخل الكونترولر كطبقة حماية إضافية)
     Route::middleware(['check.permission:support,official-documents'])->group(function () {
         Route::resource('tickets', AdminTicketController::class);
+        Route::get('document-requests', [AdminTicketController::class, 'documentRequestsIndex'])->name('document-requests.index');
         Route::post('tickets/{ticket}/reply', [AdminTicketController::class, 'reply'])->name('tickets.reply');
         Route::patch('tickets/{ticket}/rename', [AdminTicketController::class, 'rename'])->name('tickets.rename');
         Route::delete('tickets/{ticket}/messages/{messageId}', [AdminTicketController::class, 'deleteMessage'])->name('tickets.messages.delete');

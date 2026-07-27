@@ -4,10 +4,14 @@
 @section('breadcrumb', $ticket->subject)
 
 @section('content')
+@php
+    $isDocumentTicket = str_starts_with($ticket->subject ?? '', '📄 طلب استخراج مستند:');
+    $listRouteName = $isDocumentTicket ? 'admin.document-requests.index' : 'admin.tickets.index';
+@endphp
 <div class="max-w-3xl mx-auto space-y-6" x-data="ticketChatPage({{ $ticket->id }})" x-init="init()">
 
     <div class="flex items-center justify-between">
-        <a href="javascript:window.close()" onclick="if (window.history.length <= 1) { window.location.href='{{ route('admin.tickets.index') }}'; }" class="flex items-center gap-2 text-slate-500 hover:text-gold-600 font-bold transition text-sm">
+        <a href="javascript:window.close()" onclick="if (window.history.length <= 1) { window.location.href='{{ route($listRouteName) }}'; }" class="flex items-center gap-2 text-slate-500 hover:text-gold-600 font-bold transition text-sm">
             <span>إغلاق التاب</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
         </a>
@@ -212,7 +216,7 @@ function ticketChatPage(ticketId) {
                 const data = await res.json();
                 if (data.success) {
                     window.close();
-                    window.location.href = '{{ route('admin.tickets.index') }}';
+                    window.location.href = '{{ route($listRouteName) }}';
                 } else {
                     alert('تعذّر حذف التذكرة');
                 }

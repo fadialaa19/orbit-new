@@ -49,18 +49,30 @@ class AdminTicketController extends Controller
         }
     }
 
+    /**
+     * صفحة تذاكر الدعم الفني - منفصلة تماماً (رابط، صلاحية، وعرض) عن صفحة
+     * طلبات الأوراق الرسمية أدناه.
+     */
     public function index(Request $request)
     {
-        $activeTab = $request->query('view') === 'documents' ? 'documents' : 'support';
+        return $this->renderList($request, 'support');
+    }
 
-        // لو الأدمن ما معه صلاحية التبويب المطلوب، رجّعه تلقائياً للتبويب اللي معه صلاحيته
+    /**
+     * صفحة طلبات الأوراق الرسمية - صفحة مستقلة بذاتها (مش تبويب داخل صفحة
+     * الدعم الفني)، حتى يقدر أدمن الأوراق يشتغل من غير ما يشوف أو يوصل
+     * لتذاكر الدعم الفني إطلاقاً، والعكس صحيح.
+     */
+    public function documentRequestsIndex(Request $request)
+    {
+        return $this->renderList($request, 'documents');
+    }
+
+    private function renderList(Request $request, string $activeTab)
+    {
         $requiredPermission = $activeTab === 'documents' ? 'official-documents' : 'support';
         if (!$this->hasPermission($requiredPermission)) {
-            $activeTab = $activeTab === 'documents' ? 'support' : 'documents';
-            $fallbackPermission = $activeTab === 'documents' ? 'official-documents' : 'support';
-            if (!$this->hasPermission($fallbackPermission)) {
-                abort(403, 'عذراً، لا تمتلك صلاحية للوصول إلى تذاكر الدعم أو الأوراق الرسمية.');
-            }
+            abort(403, 'عذراً، لا تمتلك صلاحية للوصول إلى ' . ($activeTab === 'documents' ? 'تذاكر الأوراق الرسمية' : 'تذاكر الدعم الفني') . '.');
         }
 
         $activeScope = $activeTab === 'documents' ? 'scopeDocuments' : 'scopeSupport';
@@ -72,10 +84,10 @@ class AdminTicketController extends Controller
             'emergency' => $this->{$activeScope}(SupportTicket::query())->where('priority', 'emergency')->where('status', '!=', 'resolved')->count(),
         ];
 
-        $counts = [
-            'support'   => $this->scopeSupport(SupportTicket::query())->count(),
-            'documents' => $this->scopeDocuments(SupportTicket::query())->count(),
-        ];
+        // اسم الراوت الأساسي لهاي الصفحة تحديداً - تستخدمه الـ JS للـ polling
+        // ورابط "فتح المحادثة" وباقي الأزرار، حتى ما يصير أي تداخل بين الصفحتين.
+        $listRouteName = $activeTab === 'documents' ? 'admin.document-requests.index' : 'admin.tickets.index';
+        $pageTitle = $activeTab === 'documents' ? 'طلبات الأوراق الرسمية' : 'الدعم الفني';
 
         // Check if this is an AJAX request for polling (explicit check for fetch/axios)
         $isAjax = $request->header('X-Requested-With') === 'XMLHttpRequest' ||
@@ -106,12 +118,7 @@ class AdminTicketController extends Controller
             ->latest()
             ->paginate(15);
 
-        $tabPermissions = [
-            'support' => $this->hasPermission('support'),
-            'documents' => $this->hasPermission('official-documents'),
-        ];
-
-        return view('admin.tickets', compact('tickets', 'stats', 'activeTab', 'counts', 'tabPermissions'));
+        return view('admin.tickets', compact('tickets', 'stats', 'activeTab', 'listRouteName', 'pageTitle'));
     }
 
     public function show(Request $request, $id)
@@ -158,6 +165,7 @@ class AdminTicketController extends Controller
     public function destroy(SupportTicket $ticket)
     {
         $this->abortUnlessAllowed($ticket);
+        $wasDocumentTicket = $this->isDocumentTicket($ticket);
 
         $ticket->messages()->delete();
         $ticket->delete();
@@ -166,7 +174,8 @@ class AdminTicketController extends Controller
             return response()->json(['success' => true]);
         }
 
-        return redirect()->route('admin.tickets.index')->with('success', 'تم حذف التذكرة.');
+        $redirectRoute = $wasDocumentTicket ? 'admin.document-requests.index' : 'admin.tickets.index';
+        return redirect()->route($redirectRoute)->with('success', 'تم حذف التذكرة.');
     }
 
     public function rename(Request $request, $id)

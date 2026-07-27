@@ -44,6 +44,7 @@
                     <span class="px-3 py-1 rounded-full text-[10px] font-black bg-rose-50 text-rose-500">إيميل غير مفعّل</span>
                 @endif
                 <span class="px-3 py-1 rounded-full text-[10px] font-black bg-gold-50 text-gold-600">نسبة اكتمال الملف: {{ $student->profile_completion ?? 0 }}%</span>
+                <span class="px-3 py-1 rounded-full text-[10px] font-black bg-navy-100 text-navy-700">⚡ {{ $student->xp ?? 0 }} XP</span>
             </div>
         </div>
 

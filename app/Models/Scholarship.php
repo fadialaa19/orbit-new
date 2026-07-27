@@ -62,6 +62,11 @@ class Scholarship extends Model
         'Short Course' => 'كورس قصير',
     ];
 
+    public static function categoryLabelFor(string $category): string
+    {
+        return self::CATEGORY_LABELS[$category] ?? $category;
+    }
+
 public function getFormattedDeadlineAttribute()
     {
         return $this->deadline->format('Y-m-d');

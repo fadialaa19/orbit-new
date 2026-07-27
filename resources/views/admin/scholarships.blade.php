@@ -71,7 +71,11 @@
                         </td>
                         <td class="p-5 text-xs font-black text-slate-500">{{ $item->country }}</td>
                         <td class="p-5">
-                            <span class="px-3 py-1 bg-slate-100 rounded-lg text-[11px] font-black text-slate-600">{{ $item->category_label }}</span>
+                            <div class="flex flex-wrap gap-1 max-w-[140px]">
+                                @foreach($item->categories_list as $cat)
+                                    <span class="px-2.5 py-1 bg-slate-100 rounded-lg text-[10px] font-black text-slate-600 whitespace-nowrap">{{ \App\Models\Scholarship::categoryLabelFor($cat) }}</span>
+                                @endforeach
+                            </div>
                         </td>
                         <td class="p-5 text-xs font-black text-gold-600">{{ $item->financial_value ?? 'غير محدد' }}</td>
                         <td class="p-5 text-xs text-slate-500">{{ $item->deadline }}</td>

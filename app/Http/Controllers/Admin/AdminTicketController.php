@@ -73,11 +73,18 @@ class AdminTicketController extends Controller
         return view('admin.tickets', compact('tickets', 'stats', 'activeTab', 'counts'));
     }
 
-    public function show($id)
+    public function show(Request $request, $id)
 {
     try {
         // نستخدم findOrFail لضمان وجود التذكرة
         $ticket = SupportTicket::with(['user', 'messages'])->findOrFail($id);
+
+        // تصفح مباشر بالمتصفح (فتح بتاب جديد) بيرجع صفحة كاملة، أما نداءات
+        // الـ JS الداخلية (openChat, pollMessages) بترسل Accept: application/json
+        // وبترجعلها نفس الـ JSON زي ما كان.
+        if (!$request->wantsJson()) {
+            return view('admin.ticket-chat', compact('ticket'));
+        }
 
         $messages = $ticket->messages()->orderBy('created_at', 'asc')->get()->map(function ($msg) {
             return [

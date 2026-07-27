@@ -167,7 +167,6 @@
         </div>
         <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-500 text-xs space-y-1">
             <p>© 2026 Orbit. جميع الحقوق محفوظة.</p>
-            <p>Illustration by <a href="https://storyset.com" target="_blank" rel="noopener" class="hover:text-white transition">Storyset</a></p>
         </div>
     </footer>
 

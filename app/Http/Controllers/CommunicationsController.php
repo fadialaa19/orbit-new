@@ -17,7 +17,9 @@ class CommunicationsController extends Controller
 {
     public function index()
     {
-        return view('dashboard.communications');
+        $documentServiceEnabled = \App\Models\Setting::get('document_service_enabled', true);
+
+        return view('dashboard.communications', compact('documentServiceEnabled'));
     }
 
     public function chats()

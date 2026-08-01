@@ -57,6 +57,7 @@
                 'icon' => $a->icon,
                 'title' => $a->title,
                 'body' => $a->body,
+                'link_url' => $a->link_url,
                 'type' => $a->type,
             ]);
         @endphp
@@ -86,10 +87,18 @@
              }">
             <div class="rounded-2xl shadow-sm px-5 py-3.5 flex items-center gap-4" :class="typeClasses[current.type] || typeClasses.info">
                 <span class="text-2xl shrink-0" x-text="current.icon"></span>
-                <div class="flex-1 min-w-0">
-                    <h3 class="font-black text-white text-sm leading-tight" x-text="current.title"></h3>
-                    <p class="text-white/75 text-xs font-bold" x-text="current.body"></p>
-                </div>
+                <template x-if="current.link_url">
+                    <a :href="current.link_url" target="_blank" rel="noopener" class="flex-1 min-w-0 hover:opacity-90 transition">
+                        <h3 class="font-black text-white text-sm leading-tight flex items-center gap-1.5" x-text="current.title + ' ↗'"></h3>
+                        <p class="text-white/75 text-xs font-bold" x-text="current.body"></p>
+                    </a>
+                </template>
+                <template x-if="!current.link_url">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-black text-white text-sm leading-tight" x-text="current.title"></h3>
+                        <p class="text-white/75 text-xs font-bold" x-text="current.body"></p>
+                    </div>
+                </template>
                 <template x-if="visible.length > 1">
                     <div class="hidden sm:flex items-center gap-1.5 shrink-0">
                         <template x-for="(item, i) in visible" :key="item.id">

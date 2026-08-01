@@ -20,6 +20,7 @@ class AdminAnnouncementController extends Controller
             'icon' => 'nullable|string|max:10',
             'title' => 'required|string|max:255',
             'body' => 'required|string|max:1000',
+            'link_url' => 'nullable|url|max:2000',
             'type' => 'required|in:info,warning,urgent',
             'sort_order' => 'nullable|integer|min:0',
         ]);
@@ -38,6 +39,7 @@ class AdminAnnouncementController extends Controller
             'icon' => 'nullable|string|max:10',
             'title' => 'required|string|max:255',
             'body' => 'required|string|max:1000',
+            'link_url' => 'nullable|url|max:2000',
             'type' => 'required|in:info,warning,urgent',
             'sort_order' => 'nullable|integer|min:0',
         ]);

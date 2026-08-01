@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Announcement extends Model
 {
-    protected $fillable = ['icon', 'title', 'body', 'type', 'sort_order', 'is_active'];
+    protected $fillable = ['icon', 'title', 'body', 'link_url', 'type', 'sort_order', 'is_active'];
 
     protected $casts = [
         'is_active' => 'boolean',

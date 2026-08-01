@@ -204,7 +204,14 @@
                             <p class="text-sm font-black text-slate-700">{{ $document->label }}</p>
                             <span class="text-[10px] font-black px-2 py-0.5 rounded-full {{ $docStatus[0] }}">{{ $docStatus[1] }}</span>
                         </div>
-                        <a href="{{ $document->url }}" target="_blank" class="text-xs font-black text-gold-600 hover:underline flex-shrink-0">عرض ↗</a>
+                        <div class="flex items-center gap-3 flex-shrink-0">
+                            <a href="{{ $document->url }}" target="_blank" class="text-xs font-black text-gold-600 hover:underline">عرض ↗</a>
+                            <form action="{{ route('admin.students.documents.delete', [$student->id, $document->id]) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستند نهائياً؟ سيحتاج الطالب لرفعه من جديد.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-xs font-black text-rose-500 hover:underline" title="حذف المستند">حذف 🗑️</button>
+                            </form>
+                        </div>
                     </div>
 
                     @if($document->status === 'rejected' && $document->admin_note)

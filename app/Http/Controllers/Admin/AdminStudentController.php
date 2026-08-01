@@ -64,6 +64,24 @@ class AdminStudentController extends Controller
         return redirect()->back()->with('success', 'تم تحديث حالة المستند بنجاح');
     }
 
+    public function deleteDocument($studentId, \App\Models\StudentDocument $document)
+    {
+        abort_unless((int) $document->user_id === (int) $studentId, 404);
+
+        // حذف الملف الفعلي من التخزين هو best-effort: فشل حذف الملف (مثلاً لو
+        // كان أصلاً مفقوداً) ما لازم يمنع حذف سجل المستند من قاعدة البيانات.
+        if ($document->file_path) {
+            try {
+                \Storage::disk('public')->delete($document->file_path);
+            } catch (\Throwable $e) {
+                \Log::warning('Failed to delete document file from storage: ' . $e->getMessage());
+            }
+        }
+        $document->delete();
+
+        return redirect()->back()->with('success', 'تم حذف المستند بنجاح');
+    }
+
     // ⭐ إضافة هذه الدالة لحل مشكلة الـ Error 500
     public function create()
     {

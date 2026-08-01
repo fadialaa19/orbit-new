@@ -81,7 +81,7 @@ class AdminTicketController extends Controller
             'pending'   => $this->{$activeScope}(SupportTicket::query())->where('status', 'pending')->count(),
             'resolved'  => $this->{$activeScope}(SupportTicket::query())->where('status', 'resolved')->count(),
             'closed'    => $this->{$activeScope}(SupportTicket::query())->where('status', 'closed')->count(),
-            'emergency' => $this->{$activeScope}(SupportTicket::query())->where('priority', 'emergency')->where('status', '!=', 'resolved')->count(),
+            'emergency' => $this->{$activeScope}(SupportTicket::query())->where('priority', 'urgent')->where('status', '!=', 'resolved')->count(),
         ];
 
         // اسم الراوت الأساسي لهاي الصفحة تحديداً - تستخدمه الـ JS للـ polling
@@ -95,7 +95,7 @@ class AdminTicketController extends Controller
                  $request->query('api') === 'true';
 
         if ($isAjax) {
-            $tickets = $this->{$activeScope}(SupportTicket::with('user'))
+            $tickets = $this->{$activeScope}(SupportTicket::with('user')->withUnreadForAdmin())
                 ->latest()
                 ->paginate(15);
 
@@ -105,6 +105,8 @@ class AdminTicketController extends Controller
                         'id' => $ticket->id,
                         'subject' => $ticket->subject,
                         'status' => $ticket->status,
+                        'priority' => $ticket->priority,
+                        'has_unread_for_admin' => (bool) $ticket->has_unread_for_admin,
                         'user_name' => $ticket->user->name ?? 'مستخدم',
                         'created_at' => $ticket->created_at->format('Y-m-d H:i'),
                     ];
@@ -114,7 +116,7 @@ class AdminTicketController extends Controller
         }
 
         // Default: return HTML view
-        $tickets = $this->{$activeScope}(SupportTicket::with('user'))
+        $tickets = $this->{$activeScope}(SupportTicket::with('user')->withUnreadForAdmin())
             ->latest()
             ->paginate(15);
 
@@ -133,6 +135,9 @@ class AdminTicketController extends Controller
         // الـ JS الداخلية (openChat, pollMessages) بترسل Accept: application/json
         // وبترجعلها نفس الـ JSON زي ما كان.
         if (!$request->wantsJson()) {
+            // فتح المحادثة فعلياً بالمتصفح = قراءتها، فنحدّث آخر وقت اطّلاع
+            // الأدمن حتى تختفي علامة "غير مقروءة" من قائمة التذاكر.
+            $ticket->update(['admin_last_viewed_at' => now()]);
             return view('admin.ticket-chat', compact('ticket'));
         }
 
@@ -186,6 +191,16 @@ class AdminTicketController extends Controller
         $ticket->update(['subject' => $request->subject]);
 
         return response()->json(['success' => true, 'subject' => $ticket->subject]);
+    }
+
+    public function updatePriority(Request $request, $id)
+    {
+        $request->validate(['priority' => 'required|in:low,medium,high,urgent']);
+        $ticket = SupportTicket::findOrFail($id);
+        $this->abortUnlessAllowed($ticket);
+        $ticket->update(['priority' => $request->priority]);
+
+        return response()->json(['success' => true, 'priority' => $ticket->priority]);
     }
 
     public function deleteMessage($id, $messageId)

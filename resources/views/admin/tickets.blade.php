@@ -44,6 +44,7 @@
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الطالب</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الموضوع</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الحالة</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الأولوية</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase text-left">الإجراءات</th>
                     </tr>
                 </thead>
@@ -51,7 +52,12 @@
                     @forelse($tickets as $ticket)
                     <tr class="hover:bg-slate-50/80 transition-all">
                         <td class="px-6 py-5">
-                            <span class="text-xs font-black text-gold-600 bg-gold-100 px-2 py-1 rounded-lg">#{{ $ticket->id }}</span>
+                            <span class="flex items-center gap-2">
+                                @if($ticket->has_unread_for_admin)
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="رسالة غير مقروءة"></span>
+                                @endif
+                                <span class="text-xs font-black text-gold-600 bg-gold-100 px-2 py-1 rounded-lg">#{{ $ticket->id }}</span>
+                            </span>
                         </td>
                         <td class="px-6 py-5">
                             <p class="text-xs font-black text-slate-800">{{ $ticket->user->name ?? 'مستخدم' }}</p>
@@ -61,6 +67,18 @@
                         </td>
                         <td class="px-6 py-5">
                             <span class="text-[10px] font-black px-2 py-1 rounded-lg uppercase" :class="statusClass('{{ $ticket->status }}')">{{ $ticket->status }}</span>
+                        </td>
+                        <td class="px-6 py-5">
+                            <div class="relative inline-flex items-center gap-2"
+                                 x-data="{ priority: '{{ $ticket->priority }}', dotClass: { low: 'bg-slate-300', medium: 'bg-blue-400', high: 'bg-amber-500', urgent: 'bg-rose-500' } }">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="dotClass[priority] || dotClass.medium"></span>
+                                <select x-model="priority" @change="updatePriority({{ $ticket->id }}, priority)" class="text-[10px] font-black text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-2 py-1.5 outline-none focus:border-gold-400 cursor-pointer">
+                                    <option value="low">منخفضة</option>
+                                    <option value="medium">متوسطة</option>
+                                    <option value="high">عالية</option>
+                                    <option value="urgent">عاجلة</option>
+                                </select>
+                            </div>
                         </td>
                         <td class="px-6 py-5 text-left">
                             <div class="flex items-center gap-2 justify-end">
@@ -81,7 +99,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="5" class="px-6 py-10 text-center text-slate-400 font-bold">{{ $activeTab === 'documents' ? 'لا توجد طلبات أوراق رسمية حالياً' : 'لا توجد تذاكر دعم فني حالياً' }}</td></tr>
+                    <tr><td colspan="6" class="px-6 py-10 text-center text-slate-400 font-bold">{{ $activeTab === 'documents' ? 'لا توجد طلبات أوراق رسمية حالياً' : 'لا توجد تذاكر دعم فني حالياً' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -164,6 +182,22 @@ loadTickets() {
 
         resolveTicket(ticketId) {
             this.updateTicketStatus(ticketId, 'resolve');
+        },
+
+        async updatePriority(ticketId, priority) {
+            try {
+                const token = document.querySelector('meta[name="csrf-token"]').content;
+                const res = await fetch(`/admin/tickets/${ticketId}/priority`, {
+                    method: 'PATCH',
+                    headers: { 'X-CSRF-TOKEN': token, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ priority })
+                });
+                const data = await res.json();
+                if (!data.success) alert('تعذّر تحديث الأولوية');
+            } catch (e) {
+                console.error('Update priority error', e);
+                alert('تعذّر تحديث الأولوية');
+            }
         },
 
         closeTicket(ticketId) {

@@ -17,11 +17,13 @@ class SupportTicket extends Model
         'ai_summary',
         'chat_history',
         'last_reply_at',
+        'admin_last_viewed_at',
     ];
 
     protected $casts = [
         'chat_history' => 'array',
         'last_reply_at' => 'datetime',
+        'admin_last_viewed_at' => 'datetime',
     ];
 
     public function user()
@@ -42,6 +44,21 @@ class SupportTicket extends Model
     public function scopeHighPriority($query)
     {
         return $query->whereIn('priority', ['high', 'urgent']);
+    }
+
+    /**
+     * تذكرة تُعتبر "غير مقروءة" من الأدمن لو فيها رسالة من الطالب (sender_type
+     * = user) بعد آخر مرة فتح فيها أي أدمن محادثتها (أو ما فتحها أبداً).
+     */
+    public function scopeWithUnreadForAdmin($query)
+    {
+        return $query->withExists(['messages as has_unread_for_admin' => function ($q) {
+            $q->where('sender_type', 'user')
+                ->where(function ($q2) {
+                    $q2->whereColumn('chat_messages.created_at', '>', 'support_tickets.admin_last_viewed_at')
+                        ->orWhereNull('support_tickets.admin_last_viewed_at');
+                });
+        }]);
     }
 }
 

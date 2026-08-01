@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" type="image/png">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'مهام الموظفين') - Orbit</title>
+
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css'])
+    <style>
+        body { font-family: 'Cairo', sans-serif; letter-spacing: -0.01em; }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-[#fbfcfe] min-h-screen text-slate-700" x-data="{ sidebarOpen: false }">
+
+    @php $staff = auth()->guard('staff')->user(); @endphp
+
+    <aside class="fixed inset-y-0 right-0 z-50 w-72 bg-white border-l border-slate-100 flex flex-col transition-transform duration-300 lg:translate-x-0 shadow-sm"
+           :class="sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'">
+
+        <div class="p-7 flex items-center gap-3">
+            <div class="w-11 h-11 bg-gradient-to-br from-navy-800 to-navy-900 rounded-2xl flex items-center justify-center text-white font-black shadow-lg text-lg italic">O</div>
+            <div>
+                <h2 class="font-black text-xl text-slate-900 leading-tight">Orbit</h2>
+                <p class="text-[11px] text-navy-700 font-bold uppercase tracking-wider">نظام مهام الموظفين</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto">
+            <p class="text-xs font-black text-slate-400 mb-4 mt-2 px-4 uppercase tracking-widest">القائمة</p>
+
+            <a href="{{ route('staff.tasks.index') }}"
+               class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.tasks.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
+                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span>مهامي</span>
+            </a>
+
+            @if($staff && $staff->isManager())
+            <a href="{{ route('staff.manage.index') }}"
+               class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.manage.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
+                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                <span>إدارة المهام</span>
+            </a>
+            @endif
+
+            @if($staff && $staff->canViewPerformance())
+            <a href="{{ route('staff.performance') }}"
+               class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.performance') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
+                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span>لوحة الأداء</span>
+            </a>
+            @endif
+
+            <form method="POST" action="{{ route('staff.logout') }}" id="staff-logout-form" class="hidden">@csrf</form>
+            <button onclick="document.getElementById('staff-logout-form').submit()" class="w-full group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm text-rose-500 hover:bg-rose-50 transition-all mt-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>تسجيل الخروج</span>
+            </button>
+        </nav>
+
+        @if($staff)
+        <div class="p-6 border-t border-slate-50 bg-slate-50/30">
+            <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+                <div class="w-10 h-10 bg-navy-800 rounded-xl flex items-center justify-center text-white text-sm font-black uppercase shrink-0">
+                    {{ mb_substr($staff->name, 0, 1) }}
+                </div>
+                <div class="truncate">
+                    <p class="text-xs font-black text-slate-900 leading-none">{{ $staff->name }}</p>
+                    <p class="text-[10px] text-slate-400 font-bold mt-1">{{ $staff->job_title ?: match($staff->staff_role) { 'manager' => 'مدير المهام', 'monitor' => 'مراقب الأداء', default => 'موظف' } }}</p>
+                </div>
+            </div>
+        </div>
+        @endif
+    </aside>
+
+    <div class="flex-1 flex flex-col min-h-screen lg:mr-72 transition-all">
+        <header class="bg-white/80 backdrop-blur-xl border-b border-slate-100 px-8 py-4 sticky top-0 z-40 flex items-center justify-between">
+            <button @click="sidebarOpen = true" class="lg:hidden text-slate-600 p-2 hover:bg-slate-50 rounded-xl transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <span class="text-xs font-black text-slate-800">@yield('breadcrumb')</span>
+        </header>
+
+        <main class="flex-1 p-8">
+            @if(session('success'))
+                <div class="mb-6 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-2xl p-4 text-sm font-bold">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="mb-6 bg-rose-50 border border-rose-100 text-rose-700 rounded-2xl p-4 text-sm font-bold">{{ session('error') }}</div>
+            @endif
+            @yield('content')
+        </main>
+    </div>
+
+    <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden"></div>
+</body>
+</html>

@@ -27,7 +27,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified.ensure' => \App\Http\Middleware\EnsureEmailVerified::class,
             'check.permission' => \App\Http\Middleware\CheckPermission::class,
             'scholarship.admin.api' => \App\Http\Middleware\CheckScholarshipAdminApiKey::class,
+            'staff.role' => \App\Http\Middleware\EnsureStaffRole::class,
         ]);
+
+        // بدون هذا، middleware المصادقة الافتراضي بيوجّه أي زائر غير مسجّل
+        // دخول (حتى على مسارات /staff) لصفحة /login الخاصة بالطلاب/الأدمن،
+        // لأنها الراوت الوحيد المسمى "login" في التطبيق.
+        $middleware->redirectGuestsTo(function ($request) {
+            return $request->is('staff*') ? route('staff.login') : route('login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

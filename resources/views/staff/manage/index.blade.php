@@ -1,0 +1,206 @@
+@extends('layouts.staff')
+
+@section('title', 'إدارة المهام')
+@section('breadcrumb', 'إدارة المهام')
+
+@section('content')
+<div class="max-w-full mx-auto space-y-6" x-data="{
+    assignModal: false,
+    rejectModal: false,
+    rejectTaskId: null,
+}">
+    <style>[x-cloak] { display: none !important; }</style>
+
+    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <h1 class="text-xl font-black text-slate-800">إدارة المهام</h1>
+        <button @click="assignModal = true" class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition shadow-lg shadow-gold-100 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            تعيين مهمة جديدة
+        </button>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-1 h-full bg-slate-300"></div>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">لم تبدأ</p>
+            <span class="text-2xl font-black text-slate-800">{{ $stats['pending'] }}</span>
+        </div>
+        <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-1 h-full bg-blue-400"></div>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">قيد التنفيذ</p>
+            <span class="text-2xl font-black text-slate-800">{{ $stats['in_progress'] }}</span>
+        </div>
+        <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-1 h-full bg-amber-400"></div>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">بانتظار المراجعة</p>
+            <span class="text-2xl font-black text-slate-800">{{ $stats['submitted'] }}</span>
+        </div>
+        <div class="bg-rose-50 p-5 rounded-[1.5rem] border border-rose-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-1 h-full bg-rose-500"></div>
+            <p class="text-[10px] font-black text-rose-400 uppercase mb-1">متأخرة</p>
+            <span class="text-2xl font-black text-rose-600">{{ $stats['late'] }}</span>
+        </div>
+    </div>
+
+    @php
+        $statusMap = [
+            'pending' => ['bg-slate-100 text-slate-600', 'لم يبدأ'],
+            'in_progress' => ['bg-blue-100 text-blue-700', 'قيد التنفيذ'],
+            'submitted' => ['bg-amber-100 text-amber-700', 'بانتظار المراجعة'],
+            'approved' => ['bg-emerald-100 text-emerald-700', 'مُعتمدة'],
+        ];
+        $priorityMap = [
+            'low' => ['bg-slate-300', 'منخفضة'],
+            'medium' => ['bg-blue-400', 'متوسطة'],
+            'high' => ['bg-amber-500', 'عالية'],
+            'urgent' => ['bg-rose-500', 'عاجلة'],
+        ];
+    @endphp
+
+    <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-right">
+                <thead class="bg-slate-50/50">
+                    <tr>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">المهمة</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الموظف</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الأولوية</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الحالة</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الموعد النهائي</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase text-left">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                    @forelse($tasks as $task)
+                    @php
+                        $st = $statusMap[$task->status] ?? $statusMap['pending'];
+                        $pr = $priorityMap[$task->priority] ?? $priorityMap['medium'];
+                    @endphp
+                    <tr class="hover:bg-slate-50/80 transition-all">
+                        <td class="px-6 py-5">
+                            <p class="text-xs font-black text-slate-800">{{ $task->title }}</p>
+                        </td>
+                        <td class="px-6 py-5">
+                            <p class="text-xs font-bold text-slate-600">{{ $task->assignee->name ?? '—' }}</p>
+                        </td>
+                        <td class="px-6 py-5">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full {{ $pr[0] }}"></span>
+                                <span class="text-[10px] font-bold text-slate-500">{{ $pr[1] }}</span>
+                            </span>
+                        </td>
+                        <td class="px-6 py-5">
+                            <span class="text-[10px] font-black px-2 py-1 rounded-lg {{ $st[0] }}">{{ $st[1] }}</span>
+                            @if($task->is_late)
+                                <span class="text-[10px] font-black px-2 py-1 rounded-lg bg-rose-100 text-rose-600">متأخرة</span>
+                            @endif
+                        </td>
+                        <td class="px-6 py-5">
+                            <p class="text-[11px] font-bold text-slate-500">{{ $task->deadline_at->format('Y-m-d H:i') }}</p>
+                        </td>
+                        <td class="px-6 py-5 text-left">
+                            <div class="flex items-center gap-2 justify-end">
+                                @if($task->status === 'submitted')
+                                    <form action="{{ route('staff.manage.approve', $task) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-black hover:bg-emerald-700 shadow-sm transition-all">اعتماد</button>
+                                    </form>
+                                    <button @click="rejectModal = true; rejectTaskId = {{ $task->id }}" class="px-4 py-1.5 bg-rose-500 text-white rounded-lg text-[10px] font-black hover:bg-rose-600 shadow-sm transition-all">رفض</button>
+                                @endif
+                                <form action="{{ route('staff.manage.destroy', $task) }}" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد من حذف هذه المهمة نهائياً؟');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="6" class="px-6 py-10 text-center text-slate-400 font-bold">لا توجد مهام بعد</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if($tasks->hasPages())
+            <div class="p-6 border-t border-slate-50">{{ $tasks->links() }}</div>
+        @endif
+    </div>
+
+    {{-- مودال تعيين مهمة جديدة --}}
+    <div x-show="assignModal" x-cloak class="fixed inset-0 z-[100]">
+        <div @click="assignModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
+            <div x-show="assignModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto pointer-events-auto">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-black text-lg text-slate-900">تعيين مهمة جديدة</h3>
+                    <button @click="assignModal = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <form action="{{ route('staff.manage.store') }}" method="POST" class="p-6 space-y-4">
+                    @csrf
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">عنوان المهمة</label>
+                        <input type="text" name="title" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف (اختياري)</label>
+                        <textarea name="description" rows="3" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">تعيين إلى</label>
+                        <select name="assigned_to" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                            <option value="">اختر موظف</option>
+                            @foreach($members as $m)
+                                <option value="{{ $m->id }}">{{ $m->name }} ({{ $m->job_title ?: $m->staff_role }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الأولوية</label>
+                            <select name="priority" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                                <option value="low">منخفضة</option>
+                                <option value="medium" selected>متوسطة</option>
+                                <option value="high">عالية</option>
+                                <option value="urgent">عاجلة</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">المهلة (ساعات)</label>
+                            <input type="number" name="deadline_hours" value="48" min="1" max="720" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                        </div>
+                    </div>
+                    <div class="pt-4">
+                        <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">تعيين المهمة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- مودال رفض التسليم --}}
+    <div x-show="rejectModal" x-cloak class="fixed inset-0 z-[100]">
+        <div @click="rejectModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
+            <div x-show="rejectModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
+                <div class="p-6 border-b border-slate-100">
+                    <h3 class="font-black text-lg text-slate-900">رفض التسليم</h3>
+                </div>
+                <form :action="'/staff/manage/' + rejectTaskId + '/reject'" method="POST" class="p-6 space-y-4">
+                    @csrf
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">سبب الرفض / ملاحظات</label>
+                        <textarea name="rejection_reason" required rows="4" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-rose-500 text-white py-3.5 rounded-xl font-black text-sm hover:bg-rose-600 shadow-lg transition-all">إرجاع المهمة للموظف</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

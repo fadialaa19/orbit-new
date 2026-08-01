@@ -198,6 +198,13 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::resource('admins', AdminAdminController::class);
         Route::resource('settings', AdminSettingsController::class)->only(['index', 'update']);
     });
+
+    // 8️⃣ إدارة حسابات نظام مهام الموظفين الداخلي (منفصل تماماً عن حسابات
+    // الأدمن/الطلاب - هاي بس صفحة إنشاء/تعديل الحسابات، تسجيل الدخول
+    // والاستخدام الفعلي يصير من /staff بحارس مختلف بالكامل)
+    Route::middleware(['check.permission:staff-accounts'])->group(function () {
+        Route::resource('staff', \App\Http\Controllers\Admin\AdminStaffController::class)->only(['index', 'store', 'update', 'destroy']);
+    });
 });
 
 
@@ -308,3 +315,45 @@ Route::post('/api/chat/clear', [GroqChatController::class, 'clearHistory'])
 Route::post('/api/chat/clear-ban', [GroqChatController::class, 'clearBan'])
     ->name('api.chat.clear-ban')
     ->middleware('throttle:groq-chat');
+
+
+/*
+|--------------------------------------------------------------------------
+| نظام مهام الموظفين الداخلي (Staff Task Tracker)
+|--------------------------------------------------------------------------
+| منفصل تماماً عن حسابات الطلاب/الأدمن: حارس مصادقة (guard) وجدول مستخدمين
+| مستقلان بالكامل (StaffMember على guard 'staff')، حتى موظف الأداء
+| (monitor) ما بيقدر يوصل لأي جزء من لوحة تحكم الموقع أو العكس.
+*/
+use App\Http\Controllers\Staff\StaffAuthController;
+use App\Http\Controllers\Staff\StaffTaskController;
+use App\Http\Controllers\Staff\StaffManageController;
+use App\Http\Controllers\Staff\StaffPerformanceController;
+
+Route::prefix('staff')->name('staff.')->group(function () {
+    Route::get('login', [StaffAuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [StaffAuthController::class, 'login'])->name('login.attempt');
+    Route::post('logout', [StaffAuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('auth:staff')->group(function () {
+        // مهامي - لكل موظف بغض النظر عن دوره
+        Route::get('tasks', [StaffTaskController::class, 'index'])->name('tasks.index');
+        Route::get('tasks/{task}', [StaffTaskController::class, 'show'])->name('tasks.show');
+        Route::post('tasks/{task}/start', [StaffTaskController::class, 'startWork'])->name('tasks.start');
+        Route::post('tasks/{task}/submit', [StaffTaskController::class, 'submit'])->name('tasks.submit');
+
+        // تعيين واعتماد المهام - للمدير فقط
+        Route::middleware('staff.role:manager')->group(function () {
+            Route::get('manage', [StaffManageController::class, 'index'])->name('manage.index');
+            Route::post('manage', [StaffManageController::class, 'store'])->name('manage.store');
+            Route::post('manage/{task}/approve', [StaffManageController::class, 'approve'])->name('manage.approve');
+            Route::post('manage/{task}/reject', [StaffManageController::class, 'reject'])->name('manage.reject');
+            Route::delete('manage/{task}', [StaffManageController::class, 'destroy'])->name('manage.destroy');
+        });
+
+        // لوحة الأداء - للمدير ومراقب الأداء
+        Route::middleware('staff.role:manager,monitor')->group(function () {
+            Route::get('performance', [StaffPerformanceController::class, 'index'])->name('performance');
+        });
+    });
+});

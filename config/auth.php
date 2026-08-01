@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\StaffMember;
 
 return [
 
@@ -42,6 +43,14 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // نظام مهام الموظفين الداخلي: حراسة (guard) وجدول مستخدمين منفصلان
+        // تماماً عن حسابات الطلاب/الأدمن، حتى لو صار خطأ برمجي بمكان تاني
+        // ما فيه أي احتمال يوصل موظف للوحة تحكم الموقع أو العكس.
+        'staff' => [
+            'driver' => 'session',
+            'provider' => 'staff_members',
+        ],
     ],
 
     /*
@@ -65,6 +74,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'staff_members' => [
+            'driver' => 'eloquent',
+            'model' => StaffMember::class,
         ],
 
         // 'users' => [

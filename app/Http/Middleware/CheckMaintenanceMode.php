@@ -36,8 +36,9 @@ class CheckMaintenanceMode
                 return $next($request);
             }
 
-            // استثناء صفحات الإدارة واللوجن لضمان قدرتك على الدخول
-            if ($request->is('admin*') || $request->is('login') || $request->is('logout')) {
+            // استثناء صفحات الإدارة واللوجن ونظام مهام الموظفين الداخلي (منفصل
+            // عن الموقع العام) لضمان قدرتك على الدخول أثناء الصيانة
+            if ($request->is('admin*') || $request->is('login') || $request->is('logout') || $request->is('staff*')) {
                 return $next($request);
             }
 

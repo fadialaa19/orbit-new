@@ -81,7 +81,7 @@
                     <button type="submit" class="font-bold hover:text-gold-600 transition">تسجيل الخروج</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="text-gray-700">تسجيل الدخول</a>
+                <a href="{{ route('login') }}" class="text-gray-700 font-bold hover:text-gold-600 transition">تسجيل الدخول</a>
                 <a href="{{ route('register') }}" class="bg-main text-white px-6 py-2 rounded-full hover:bg-gold-700">إنشاء حساب</a>
             @endauth
         </div>
@@ -107,7 +107,7 @@
                     <button type="submit" class="font-bold hover:text-gold-600 transition">تسجيل الخروج</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="text-gray-700">تسجيل الدخول</a>
+                <a href="{{ route('login') }}" class="text-gray-700 font-bold hover:text-gold-600 transition">تسجيل الدخول</a>
                 <a href="{{ route('register') }}" class="inline-block bg-main text-white px-6 py-2 rounded-full hover:bg-gold-700 w-fit">إنشاء حساب</a>
             @endauth
             </div>

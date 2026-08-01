@@ -466,7 +466,30 @@
                             <input type="file" id="avatar_upload" name="avatar" class="hidden" accept="image/*">
                         </div>
                         <h2 class="text-xl font-black text-slate-800 mb-1">{{ $user->name }}</h2>
-                        <p class="text-slate-400 text-xs font-bold mb-8">{{ $user->degree ?? 'طالب' }}</p>
+                        <p class="text-slate-400 text-xs font-bold mb-4">{{ $user->degree ?? 'طالب' }}</p>
+
+                        <div class="bg-navy-100 rounded-2xl p-4 mb-8" x-data="{ copied: false }">
+                            <p class="text-navy-700 text-[10px] font-bold mb-1">معرف الطالب (ID)</p>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-navy-900 font-black text-sm" dir="ltr">#ORB-{{ $user->id }}</span>
+                                <button type="button"
+                                        @click="navigator.clipboard.writeText('#ORB-{{ $user->id }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                        class="flex items-center gap-1 bg-white text-navy-700 px-2.5 py-1.5 rounded-xl text-[10px] font-black hover:bg-navy-50 transition shrink-0">
+                                    <template x-if="!copied">
+                                        <span class="flex items-center gap-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                            نسخ
+                                        </span>
+                                    </template>
+                                    <template x-if="copied">
+                                        <span class="flex items-center gap-1 text-emerald-600">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                            تم النسخ
+                                        </span>
+                                    </template>
+                                </button>
+                            </div>
+                        </div>
 
                         <div class="space-y-4">
                             <div class="bg-blue-50 p-4 rounded-2xl flex justify-between items-center">

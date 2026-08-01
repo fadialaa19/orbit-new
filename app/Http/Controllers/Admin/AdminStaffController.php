@@ -4,16 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\StaffMember;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class AdminStaffController extends Controller
 {
     public function index()
     {
-        $staffMembers = StaffMember::latest()->get();
+        $staffMembers = StaffMember::with('linkedAdmin')->latest()->get();
+        $admins = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->orderBy('name')->get();
 
-        return view('admin.staff', compact('staffMembers'));
+        return view('admin.staff', compact('staffMembers', 'admins'));
     }
 
     public function store(Request $request)
@@ -24,6 +27,7 @@ class AdminStaffController extends Controller
             'password' => 'required|string|min:6',
             'job_title' => 'nullable|string|max:255',
             'staff_role' => 'required|in:employee,manager,monitor',
+            'linked_admin_user_id' => 'nullable|exists:users,id|unique:staff_members,linked_admin_user_id',
         ]);
 
         StaffMember::create([
@@ -33,6 +37,7 @@ class AdminStaffController extends Controller
             'job_title' => $validated['job_title'] ?? null,
             'staff_role' => $validated['staff_role'],
             'status' => 'active',
+            'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
         ]);
 
         return redirect()->route('admin.staff.index')->with('success', 'تم إضافة الموظف بنجاح');
@@ -47,6 +52,7 @@ class AdminStaffController extends Controller
             'job_title' => 'nullable|string|max:255',
             'staff_role' => 'required|in:employee,manager,monitor',
             'status' => 'required|in:active,inactive',
+            'linked_admin_user_id' => 'nullable|exists:users,id|unique:staff_members,linked_admin_user_id,' . $staff->id,
         ]);
 
         $data = [
@@ -55,6 +61,7 @@ class AdminStaffController extends Controller
             'job_title' => $validated['job_title'] ?? null,
             'staff_role' => $validated['staff_role'],
             'status' => $validated['status'],
+            'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
         ];
 
         if (!empty($validated['password'])) {
@@ -71,5 +78,24 @@ class AdminStaffController extends Controller
         $staff->delete();
 
         return redirect()->route('admin.staff.index')->with('success', 'تم حذف الموظف بنجاح');
+    }
+
+    /**
+     * جسر بين الحسابين: أدمن عنده حساب موظف مربوط بحسابه يقدر يوصل للوحة
+     * مهامه بدون تسجيل دخول ثانٍ - الربط نفسه ما بينعمل إلا من سوبر أدمن
+     * موثوق (من صفحة إدارة الموظفين)، فمافي احتمال أدمن يربط حسابه بنفسه
+     * بشكل غير مصرح.
+     */
+    public function bridgeToTasks()
+    {
+        $staff = StaffMember::where('linked_admin_user_id', auth()->id())->first();
+
+        if (!$staff || $staff->status !== 'active') {
+            return redirect()->back()->with('error', 'حسابك غير مرتبط بحساب موظف نشط في نظام مهام الموظفين.');
+        }
+
+        Auth::guard('staff')->login($staff);
+
+        return redirect()->route('staff.tasks.index');
     }
 }

@@ -18,6 +18,7 @@ class StaffMember extends Authenticatable
         'staff_role',
         'status',
         'avatar',
+        'linked_admin_user_id',
     ];
 
     protected $hidden = [
@@ -59,5 +60,15 @@ class StaffMember extends Authenticatable
     public function createdTasks()
     {
         return $this->hasMany(StaffTask::class, 'assigned_by');
+    }
+
+    /**
+     * حساب الأدمن (على لوحة تحكم الموقع) المرتبط بهذا الموظف، لو كان نفس
+     * الشخص عنده الحسابين - يُستخدم لعرض زر "لوحة مهامي" داخل لوحة الأدمن
+     * بدون ما يحتاج يسجّل دخول مرتين.
+     */
+    public function linkedAdmin()
+    {
+        return $this->belongsTo(User::class, 'linked_admin_user_id');
     }
 }

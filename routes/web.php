@@ -205,6 +205,10 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::middleware(['check.permission:staff-accounts'])->group(function () {
         Route::resource('staff', \App\Http\Controllers\Admin\AdminStaffController::class)->only(['index', 'store', 'update', 'destroy']);
     });
+
+    // متاح لأي أدمن مسجّل دخول (بدون شرط صلاحية staff-accounts) لأنه خاص
+    // بحسابه الشخصي المرتبط هو، مش بإدارة حسابات الموظفين الآخرين
+    Route::post('staff-bridge', [\App\Http\Controllers\Admin\AdminStaffController::class, 'bridgeToTasks'])->name('staff.bridge');
 });
 
 

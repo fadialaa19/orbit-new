@@ -135,6 +135,8 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::post('students/{id}/verify-email', [AdminStudentController::class, 'verifyEmail'])->name('students.verify-email');
         Route::patch('students/{student}/documents/{document}', [AdminStudentController::class, 'updateDocumentStatus'])->name('students.documents.status');
         Route::delete('students/{student}/documents/{document}', [AdminStudentController::class, 'deleteDocument'])->name('students.documents.delete');
+        Route::get('students/{id}/edit-data', [AdminStudentController::class, 'editData'])->name('students.edit-data');
+        Route::put('students/{id}/edit-data', [AdminStudentController::class, 'updateData'])->name('students.update-data');
     });
 
     // 4️⃣ طلبات التقديم (Orders)

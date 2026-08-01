@@ -137,6 +137,63 @@ class AdminStudentController extends Controller
         return redirect()->back()->with('success', 'تم تحديث بيانات الطالب بنجاح');
     }
 
+    /**
+     * صفحة "مساعدة الطالب على تعبئة بياناته" - تعديل شامل من الأدمن لنفس
+     * الحقول اللي الطالب بيعبيها بنفسه بملفه الشخصي (فيديو مكالمة/تواصل مباشر
+     * مثلاً)، بدون ما يحتاج الأدمن يسجّل دخول كالطالب.
+     */
+    public function editData($id)
+    {
+        $student = User::where('role', 'student')->findOrFail($id);
+        return view('admin.students.edit', compact('student'));
+    }
+
+    public function updateData(Request $request, $id)
+    {
+        $student = User::where('role', 'student')->findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'name_en' => 'nullable|string|max:255',
+            'gender' => 'nullable|in:male,female',
+            'phone' => 'nullable|string|max:20',
+            'birthdate' => 'nullable|date',
+            'country' => 'nullable|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'national_id' => 'nullable|string|max:50',
+            'passport_number' => 'nullable|string|max:50',
+            'passport_expiry' => 'nullable|date',
+            'passport_country' => 'nullable|string|max:100',
+            'high_school_name' => 'nullable|string|max:200',
+            'high_school_country' => 'nullable|string|max:100',
+            'high_school_year' => 'nullable|integer|min:1950|max:2030',
+            'high_school_gpa' => 'nullable|numeric|min:0|max:100',
+            'high_school_branch' => 'nullable|string|max:100',
+            'diploma_institute' => 'nullable|string|max:200',
+            'diploma_country' => 'nullable|string|max:100',
+            'diploma_year' => 'nullable|integer|min:1950|max:2030',
+            'diploma_degree' => 'nullable|string|max:200',
+            'diploma_gpa' => 'nullable|numeric|min:0|max:100',
+            'bachelor_university' => 'nullable|string|max:200',
+            'bachelor_country' => 'nullable|string|max:100',
+            'bachelor_year' => 'nullable|integer|min:1950|max:2030',
+            'bachelor_degree' => 'nullable|string|max:200',
+            'bachelor_gpa' => 'nullable|numeric|min:0|max:100',
+            'master_university' => 'nullable|string|max:200',
+            'master_country' => 'nullable|string|max:100',
+            'master_year' => 'nullable|integer|min:1950|max:2030',
+            'master_degree' => 'nullable|string|max:200',
+            'master_gpa' => 'nullable|numeric|min:0|max:100',
+            'bio' => 'nullable|string|max:1000',
+        ]);
+
+        $student->fill($validated);
+        $student->profile_completion = $student->calculateProfileCompletion();
+        $student->save();
+
+        return redirect()->route('admin.students.show', $student->id)->with('success', 'تم تحديث بيانات الطالب بنجاح');
+    }
+
     // دالة الحذف (Destroy)
     public function destroy($id)
     {

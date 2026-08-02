@@ -31,8 +31,10 @@ class CheckMaintenanceMode
 
         // 3. إذا كان وضع الصيانة مفعلاً (ولم ينتهِ وقته بعد)
         if ($maintenanceMode) {
-            // السماح للأدمن بالدخول (تعديل حسب نظام الأدمن عندك)
-            if (Auth::check() && Auth::user()->isAdmin()) {
+            // السماح للأدمن بالدخول - استخدام Auth::guard('web') صراحة (وليس
+            // Auth::check() بدون تحديد) لأن ميدل وير auth:staff بمسارات
+            // /staff ممكن يكون غيّر الحارس الافتراضي لهذا الطلب لـ 'staff'
+            if (Auth::guard('web')->check() && Auth::guard('web')->user()->isAdmin()) {
                 return $next($request);
             }
 

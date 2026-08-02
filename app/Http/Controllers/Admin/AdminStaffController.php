@@ -88,7 +88,7 @@ class AdminStaffController extends Controller
      */
     public function bridgeToTasks()
     {
-        $staff = StaffMember::where('linked_admin_user_id', auth()->id())->first();
+        $staff = StaffMember::where('linked_admin_user_id', Auth::guard('web')->id())->first();
 
         if (!$staff || $staff->status !== 'active') {
             return redirect()->back()->with('error', 'حسابك غير مرتبط بحساب موظف نشط في نظام مهام الموظفين.');

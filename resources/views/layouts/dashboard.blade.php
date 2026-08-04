@@ -64,6 +64,11 @@
                 if (!\App\Models\Setting::get('document_service_enabled', true)) {
                     $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.document-requests'));
                 }
+
+                // إخفاء رابط "المجتمع" بالكامل لو الأدمن أوقف خدمة المجتمعات
+                if (!\App\Models\Setting::get('communities_enabled', true)) {
+                    $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.community'));
+                }
             @endphp
 
             @foreach($navLinks as $link)
@@ -168,7 +173,7 @@
 
     @include('layouts.partials._toast')
 
-@unless(request()->routeIs('dashboard.communications', 'dashboard.community'))
+@unless(request()->routeIs('dashboard.communications', 'dashboard.community') || !\App\Models\Setting::get('ai_chat_enabled', true))
     @include('components.groq-chat')
 @endunless
 

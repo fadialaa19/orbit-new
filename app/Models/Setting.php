@@ -26,6 +26,8 @@ class Setting extends Model
         'whatsapp_url',
         'telegram_url',
         'document_service_enabled',
+        'communities_enabled',
+        'ai_chat_enabled',
         'campaign_banner_headline',
         'campaign_banner_target_at',
         'campaign_banner_expired_title',
@@ -39,6 +41,8 @@ class Setting extends Model
         'payment_gateways' => 'array',
         'maintenance_mode' => 'boolean',
         'document_service_enabled' => 'boolean',
+        'communities_enabled' => 'boolean',
+        'ai_chat_enabled' => 'boolean',
         'campaign_banner_target_at' => 'datetime',
     ];
 

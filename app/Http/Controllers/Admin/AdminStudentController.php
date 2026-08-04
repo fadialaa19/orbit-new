@@ -64,6 +64,31 @@ class AdminStudentController extends Controller
         return redirect()->back()->with('success', 'تم تحديث حالة المستند بنجاح');
     }
 
+    /**
+     * رفع مستند من الأدمن مباشرة على صفحة الطالب (بديل عن استخدام درايف
+     * خارجي) - يُعتبر مقبولاً تلقائياً لأنه مرفوع من جهة موثوقة.
+     */
+    public function uploadDocument(Request $request, $studentId)
+    {
+        $student = User::where('role', 'student')->findOrFail($studentId);
+
+        $validated = $request->validate([
+            'label' => 'required|string|max:100',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:10240',
+        ]);
+
+        $path = $request->file('file')->store('documents', 'public');
+
+        \App\Models\StudentDocument::create([
+            'user_id' => $student->id,
+            'label' => $validated['label'],
+            'file_path' => $path,
+            'status' => 'approved',
+        ]);
+
+        return redirect()->back()->with('success', 'تم رفع المستند بنجاح');
+    }
+
     public function deleteDocument($studentId, \App\Models\StudentDocument $document)
     {
         abort_unless((int) $document->user_id === (int) $studentId, 404);

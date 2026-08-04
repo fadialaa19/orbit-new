@@ -183,6 +183,8 @@
   window.addEventListener('load', () => AOS.refresh());
 </script>
 
-@include('components.groq-chat')
+@if(\App\Models\Setting::get('ai_chat_enabled', true))
+    @include('components.groq-chat')
+@endif
 </body>
 </html>

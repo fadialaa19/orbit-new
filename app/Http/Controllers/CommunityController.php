@@ -15,6 +15,8 @@ class CommunityController extends Controller
 {
     public function index()
     {
+        abort_unless(\App\Models\Setting::get('communities_enabled', true), 404);
+
         $communities = Community::active()->orderBy('name')->get()->map(function ($community) {
             $lastMessage = $community->messages()->where('is_removed', false)->latest()->first();
             return [
@@ -64,6 +66,8 @@ class CommunityController extends Controller
 
     public function send(Request $request, Community $community)
     {
+        abort_unless(\App\Models\Setting::get('communities_enabled', true), 404);
+
         $request->validate([
             'message' => 'required|string|max:2000',
             'reply_to_message_id' => 'nullable|integer|exists:chat_messages,id',

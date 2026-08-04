@@ -133,6 +133,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::resource('students', AdminStudentController::class);
         Route::patch('students/{user}/toggle', [AdminStudentController::class, 'toggleStatus'])->name('students.toggle');
         Route::post('students/{id}/verify-email', [AdminStudentController::class, 'verifyEmail'])->name('students.verify-email');
+        Route::post('students/{student}/documents', [AdminStudentController::class, 'uploadDocument'])->name('students.documents.upload');
         Route::patch('students/{student}/documents/{document}', [AdminStudentController::class, 'updateDocumentStatus'])->name('students.documents.status');
         Route::delete('students/{student}/documents/{document}', [AdminStudentController::class, 'deleteDocument'])->name('students.documents.delete');
         Route::get('students/{id}/edit-data', [AdminStudentController::class, 'editData'])->name('students.edit-data');

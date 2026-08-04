@@ -28,7 +28,20 @@
         @endif
 
         <div class="flex-1">
-            <h1 class="text-2xl font-black text-slate-900">{{ $student->name }}</h1>
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                <h1 class="text-2xl font-black text-slate-900">{{ $student->name }}</h1>
+                <span x-data="{ copied: false }" class="inline-flex items-center gap-1.5 bg-navy-100 text-navy-700 px-2.5 py-1 rounded-lg text-xs font-black">
+                    <span dir="ltr">#ORB-{{ $student->id }}</span>
+                    <button type="button" @click="navigator.clipboard.writeText('#ORB-{{ $student->id }}'); copied = true; setTimeout(() => copied = false, 1500)" class="hover:text-navy-900 transition" title="نسخ المعرف">
+                        <template x-if="!copied">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        </template>
+                        <template x-if="copied">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        </template>
+                    </button>
+                </span>
+            </div>
             @if($student->name_en)
                 <p class="text-slate-400 font-bold text-sm">{{ $student->name_en }}</p>
             @endif
@@ -242,6 +255,18 @@
             @endforeach
         </div>
         @endif
+
+        {{-- رفع مستند من الأدمن مباشرة (بديل عن مشاركة رابط درايف خارجي) --}}
+        <div class="mt-6 pt-6 border-t border-slate-100">
+            <h3 class="text-sm font-black text-slate-700 mb-3">رفع مستند جديد للطالب</h3>
+            <form action="{{ route('admin.students.documents.upload', $student->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-stretch gap-3">
+                @csrf
+                <input type="text" name="label" required placeholder="اسم المستند (مثال: قبول جامعي)" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500">
+                <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-xs font-bold">
+                <button type="submit" class="bg-navy-900 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-navy-800 transition shrink-0">رفع المستند</button>
+            </form>
+            <p class="text-[10px] text-slate-400 mt-2">المستندات المرفوعة من الأدمن تُعتبر مقبولة تلقائياً.</p>
+        </div>
     </div>
 
 </div>

@@ -21,6 +21,16 @@ class GroqChatController extends Controller
 
     public function chat(Request $request)
     {
+        if (!\App\Models\Setting::get('ai_chat_enabled', true)) {
+            return response()->json([
+                'success' => false,
+                'reply' => 'المساعد الذكي متوقف حالياً.',
+                'force_close' => false,
+                'trigger_support' => false,
+                'support_ticket_id' => null,
+            ], 404);
+        }
+
         $key = 'groq-chat:' . $request->ip();
         if (RateLimiter::tooManyAttempts($key, 10)) {
             return response()->json([

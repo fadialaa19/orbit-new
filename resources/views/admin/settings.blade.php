@@ -114,6 +114,38 @@
         </div>
 
         <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-teal-100 text-teal-600 rounded-lg flex items-center justify-center text-sm">👥</span>
+                    المجتمعات
+                </h2>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="communities_enabled" {{ $setting->communities_enabled ? 'checked' : '' }} class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+            </div>
+            <p class="text-xs font-bold text-slate-400 -mt-2">
+                لو أوقفتها، رابط "المجتمع" بيختفي كلياً من لوحة الطالب وصفحة المجتمع ما تعود متاحة - بدون ما يأثر على إدارتك للمجتمعات من لوحة الأدمن.
+            </p>
+        </div>
+
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-sm">🤖</span>
+                    مساعد الذكاء الصناعي
+                </h2>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="ai_chat_enabled" {{ $setting->ai_chat_enabled ? 'checked' : '' }} class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+            </div>
+            <p class="text-xs font-bold text-slate-400 -mt-2">
+                لو أوقفته، فقاعة الدردشة الذكية بتختفي كلياً من كل صفحات الموقع (للزوار والطلاب).
+            </p>
+        </div>
+
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
             <h2 class="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
                 <span class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-sm">04</span>
                 بيانات التواصل والروابط الاجتماعية

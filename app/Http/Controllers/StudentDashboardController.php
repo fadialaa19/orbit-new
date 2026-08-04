@@ -565,6 +565,8 @@ class StudentDashboardController extends Controller
 
     public function community()
     {
+        abort_unless(\App\Models\Setting::get('communities_enabled', true), 404);
+
         return view('dashboard.community');
     }
 

@@ -21,10 +21,18 @@ class SearchController extends Controller
         ];
 
         if ($q !== '') {
+            // بيقبل البحث بالمعرف بأي صيغة: 233 أو ORB-233 أو #ORB-233
+            $possibleId = preg_replace('/^#?orb-?/i', '', $q);
+            $studentId = ctype_digit($possibleId) ? (int) $possibleId : null;
+
             $results['students'] = User::where('role', 'student')
-                ->where('name', 'LIKE', "%{$q}%")
-                ->orWhere(function ($query) use ($q) {
-                    $query->where('role', 'student')->where('email', 'LIKE', "%{$q}%");
+                ->where(function ($query) use ($q, $studentId) {
+                    $query->where('name', 'LIKE', "%{$q}%")
+                        ->orWhere('email', 'LIKE', "%{$q}%");
+
+                    if ($studentId !== null) {
+                        $query->orWhere('id', $studentId);
+                    }
                 })
                 ->take(10)->get();
 

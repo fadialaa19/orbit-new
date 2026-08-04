@@ -16,10 +16,10 @@
         </div>
         <div class="divide-y divide-slate-50">
             @forelse($results['students'] as $student)
-                <a href="{{ route('admin.students.index', ['search' => $student->name]) }}" class="flex items-center justify-between p-5 hover:bg-slate-50/80 transition">
+                <a href="{{ route('admin.students.show', $student->id) }}" class="flex items-center justify-between p-5 hover:bg-slate-50/80 transition">
                     <div>
                         <p class="text-sm font-black text-slate-800">{{ $student->name }}</p>
-                        <p class="text-xs font-bold text-slate-400 mt-1">{{ $student->email }}</p>
+                        <p class="text-xs font-bold text-slate-400 mt-1" dir="ltr">{{ $student->email }} • #ORB-{{ $student->id }}</p>
                     </div>
                     <span class="text-gold-600 font-black text-sm">←</span>
                 </a>

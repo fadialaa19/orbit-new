@@ -55,6 +55,20 @@
             </a>
             @endif
 
+            <p class="text-xs font-black text-slate-400 mb-2 mt-6 px-4 uppercase tracking-widest">التواصل</p>
+
+            <a href="{{ route('staff.team-chat.index') }}"
+               class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.team-chat.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
+                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <span>شات الفريق</span>
+            </a>
+
+            <a href="{{ route('staff.messages.index') }}"
+               class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.messages.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
+                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                <span>الرسائل الخاصة</span>
+            </a>
+
             <form method="POST" action="{{ route('staff.logout') }}" id="staff-logout-form" class="hidden">@csrf</form>
             <button onclick="document.getElementById('staff-logout-form').submit()" class="w-full group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm text-rose-500 hover:bg-rose-50 transition-all mt-4">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
@@ -63,16 +77,27 @@
         </nav>
 
         @if($staff)
-        <div class="p-6 border-t border-slate-50 bg-slate-50/30">
+        <div class="p-6 border-t border-slate-50 bg-slate-50/30" x-data="{ statusOpen: false, status: @js($staff->custom_status) }">
             <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
                 <div class="w-10 h-10 bg-navy-800 rounded-xl flex items-center justify-center text-white text-sm font-black uppercase shrink-0">
                     {{ mb_substr($staff->name, 0, 1) }}
                 </div>
-                <div class="truncate">
+                <div class="truncate flex-1">
                     <p class="text-xs font-black text-slate-900 leading-none">{{ $staff->name }}</p>
                     <p class="text-[10px] text-slate-400 font-bold mt-1">{{ $staff->job_title ?: match($staff->staff_role) { 'manager' => 'مدير المهام', 'monitor' => 'مراقب الأداء', default => 'موظف' } }}</p>
                 </div>
+                <button @click="statusOpen = !statusOpen" class="p-1.5 text-slate-300 hover:text-gold-600 transition shrink-0" title="تغيير الحالة">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a4 4 0 01-1.414.94l-3.114 1.212a.5.5 0 01-.65-.65l1.212-3.114a4 4 0 01.94-1.414z"/></svg>
+                </button>
             </div>
+            <p x-show="status" x-text="status" class="text-[10px] text-slate-400 font-bold mt-2 px-1"></p>
+            <div x-show="statusOpen" x-cloak class="mt-2 grid grid-cols-2 gap-1.5">
+                <template x-for="opt in ['🔴 في اجتماع', '💻 أبرمج الآن', '☕ استراحة', '🚀 مهمة عاجلة']" :key="opt">
+                    <button type="button" @click="status = opt; statusOpen = false; $refs.statusForm.submit()" class="text-[10px] font-bold bg-slate-50 hover:bg-gold-100 text-slate-600 rounded-lg px-2 py-1.5 transition" x-text="opt"></button>
+                </template>
+                <button type="button" @click="status = null; statusOpen = false; $refs.statusForm.submit()" class="col-span-2 text-[10px] font-bold text-rose-400 hover:text-rose-600 transition py-1">مسح الحالة</button>
+            </div>
+            <form x-ref="statusForm" @submit.prevent="fetch('{{ route('staff.profile.status') }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ custom_status: status }) })"></form>
         </div>
         @endif
     </aside>

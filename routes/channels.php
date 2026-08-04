@@ -20,3 +20,16 @@ Broadcast::channel('community.{communityId}', function ($user, $communityId) {
 Broadcast::channel('admin.team-chat', function ($user) {
     return $user->isAdmin();
 });
+
+// قنوات نظام مهام الموظفين (guard منفصل 'staff') - ملاحظة: مصادقة القنوات
+// الخاصة (private channels) بتتحقق افتراضياً عبر الحارس الافتراضي 'web'،
+// فحسابات الموظفين (StaffMember) يلي ما إلها جلسة web أصلاً ممكن ما
+// تنجح بمصادقة هاي القنوات تحديداً - الرسائل بتوصل برضه عن طريق الـ
+// polling الاحتياطي كل ٥-٨ ثواني بكل صفحات الشات عندنا كخط دفاع ثانٍ.
+Broadcast::channel('staff.team-chat', function ($user) {
+    return $user instanceof \App\Models\StaffMember;
+}, ['guards' => ['staff']]);
+
+Broadcast::channel('staff.member.{id}', function ($user, $id) {
+    return $user instanceof \App\Models\StaffMember && (int) $user->id === (int) $id;
+}, ['guards' => ['staff']]);

@@ -13,6 +13,10 @@ class StaffNotificationController extends Controller
     {
         $member = Auth::guard('staff')->user();
 
+        // نستغل نفس نداء الـ polling الدوري (كل 30 ثانية) عشان نحدّث "آخر
+        // ظهور" بدل ما نضيف endpoint منفصل بس لهيك الغرض
+        $member->update(['last_seen_at' => now()]);
+
         $notifications = StaffNotification::where('staff_member_id', $member->id)
             ->latest()
             ->limit(15)

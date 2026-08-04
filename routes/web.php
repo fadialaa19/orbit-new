@@ -358,6 +358,19 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('notifications/latest', [\App\Http\Controllers\Staff\StaffNotificationController::class, 'latest'])->name('notifications.latest');
         Route::post('notifications/mark-read', [\App\Http\Controllers\Staff\StaffNotificationController::class, 'markRead'])->name('notifications.mark-read');
 
+        // شات الفريق الجماعي - كل الموظفين مع بعض
+        Route::get('team-chat', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'index'])->name('team-chat.index');
+        Route::get('team-chat/messages', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'messages'])->name('team-chat.messages');
+        Route::post('team-chat/send', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'send'])->name('team-chat.send');
+
+        // الرسائل الخاصة (1-on-1) بين أي موظفين
+        Route::get('messages', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'index'])->name('messages.index');
+        Route::get('messages/{staffMember}', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'show'])->name('messages.show');
+        Route::get('messages/{staffMember}/fetch', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'messages'])->name('messages.fetch');
+        Route::post('messages/{staffMember}/send', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'send'])->name('messages.send');
+
+        Route::post('profile/status', [\App\Http\Controllers\Staff\StaffProfileController::class, 'updateStatus'])->name('profile.status');
+
         // تعيين واعتماد المهام - للمدير فقط
         Route::middleware('staff.role:manager')->group(function () {
             Route::get('manage', [StaffManageController::class, 'index'])->name('manage.index');

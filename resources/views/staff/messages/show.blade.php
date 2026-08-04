@@ -1,0 +1,166 @@
+@extends('layouts.staff')
+
+@section('title', $otherMember->name)
+@section('breadcrumb', 'محادثة مع ' . $otherMember->name)
+
+@section('content')
+<div class="max-w-3xl mx-auto" x-data="staffDirectMessages()" x-init="init()">
+    <a href="{{ route('staff.messages.index') }}" class="flex items-center gap-2 text-slate-500 hover:text-gold-600 font-bold transition text-sm w-fit mb-4">
+        <span>العودة للرسائل</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+    </a>
+
+    <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col" style="height: calc(100vh - 220px);">
+        <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
+            <div class="relative shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-gold-100 text-gold-700 flex items-center justify-center text-sm font-black overflow-hidden">
+                    @if($otherMember->avatar)
+                        <img src="{{ $otherMember->avatar }}" class="w-full h-full object-cover">
+                    @else
+                        {{ mb_substr($otherMember->name, 0, 1) }}
+                    @endif
+                </div>
+                @if($otherMember->is_online)
+                    <span class="absolute -bottom-0.5 -left-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
+                @endif
+            </div>
+            <div>
+                <h1 class="font-black text-slate-900">{{ $otherMember->name }}</h1>
+                <p class="text-[10px] text-slate-400 font-bold">{{ $otherMember->custom_status ?: ($otherMember->is_online ? 'متصل الآن' : 'غير متصل') }}</p>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-4" x-ref="scrollBox">
+            <template x-if="messages.length === 0">
+                <p class="text-center text-slate-300 text-xs font-bold py-10">ابدأ المحادثة 👋</p>
+            </template>
+            <template x-for="msg in messages" :key="msg.id">
+                <div class="flex gap-3" :class="msg.sender_id === currentUserId ? 'flex-row-reverse' : ''">
+                    <div class="max-w-[75%]">
+                        <div class="rounded-2xl px-4 py-2.5 text-sm font-bold relative"
+                             :class="[msg.sender_id === currentUserId ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700', msg.is_urgent ? 'ring-2 ring-rose-400' : '']">
+                            <span x-show="msg.is_urgent" class="block text-[10px] font-black text-rose-400 mb-1">🚨 مستعجلة</span>
+                            <p x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
+                            <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender_id === currentUserId ? 'text-white' : 'text-gold-600'">📎 مرفق</a>
+                        </div>
+                        <p class="text-[9px] text-slate-300 font-bold mt-1" :class="msg.sender_id === currentUserId ? 'text-left' : ''" x-text="msg.sender_id === currentUserId ? (msg.read_at ? '✓✓ تمت القراءة' : '✓ تم الإرسال') : ''"></p>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <form @submit.prevent="send()" class="p-4 border-t border-slate-100 space-y-2">
+            <div class="flex items-center gap-3">
+                <input type="file" x-ref="fileInput" class="hidden" @change="fileSelected = $event.target.files[0]">
+                <button type="button" @click="$refs.fileInput.click()" class="p-2.5 text-slate-400 hover:text-gold-600 transition shrink-0" title="إرفاق ملف">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                </button>
+                <input type="text" x-model="input" placeholder="اكتب رسالة..." class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500 outline-none">
+                <button type="submit" class="bg-gold-600 hover:bg-gold-700 text-white px-5 py-3 rounded-2xl font-black text-sm transition shrink-0">إرسال</button>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer w-fit">
+                <input type="checkbox" x-model="isUrgent" class="w-4 h-4 rounded text-rose-500">
+                <span class="text-[11px] font-black text-rose-500">🚨 إرسال كرسالة مستعجلة (بتنبيه صوتي للمستلم)</span>
+            </label>
+        </form>
+    </div>
+</div>
+
+<script>
+function staffDirectMessages() {
+    return {
+        messages: [],
+        input: '',
+        fileSelected: null,
+        isUrgent: false,
+        currentUserId: {{ auth()->guard('staff')->id() }},
+        otherMemberId: {{ $otherMember->id }},
+
+        async init() {
+            await this.loadMessages();
+            this.subscribeToEcho();
+            this.pollInterval = setInterval(() => this.loadMessages(true), 6000);
+        },
+
+        async loadMessages(silent = false) {
+            try {
+                const res = await fetch(`/staff/messages/${this.otherMemberId}/fetch`);
+                const data = await res.json();
+                if (silent) {
+                    const existingIds = new Set(this.messages.map(m => m.id));
+                    const fresh = (data.messages || []).filter(m => !existingIds.has(m.id));
+                    if (fresh.length) { this.messages.push(...fresh); this.scrollToBottom(); }
+                } else {
+                    this.messages = data.messages || [];
+                    this.scrollToBottom();
+                }
+            } catch (e) { console.error('Load DM messages error', e); }
+        },
+
+        subscribeToEcho() {
+            if (!window.Echo || typeof window.Echo.private !== 'function') return;
+            window.Echo.private('staff.member.' + this.currentUserId)
+                .listen('StaffDirectMessageSent', (e) => {
+                    if (e.message.sender_id !== this.otherMemberId) return;
+                    if (this.messages.some(m => m.id === e.message.id)) return;
+                    this.messages.push(e.message);
+                    this.scrollToBottom();
+                    if (e.message.is_urgent) {
+                        this.playUrgentBeep();
+                    }
+                });
+        },
+
+        async send() {
+            if (!this.input.trim() && !this.fileSelected) return;
+            const formData = new FormData();
+            if (this.input.trim()) formData.append('message', this.input.trim());
+            if (this.fileSelected) formData.append('file', this.fileSelected);
+            if (this.isUrgent) formData.append('is_urgent', '1');
+
+            const token = document.querySelector('meta[name="csrf-token"]').content;
+            try {
+                const res = await fetch(`/staff/messages/${this.otherMemberId}/send`, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                    body: formData,
+                });
+                const data = await res.json();
+                if (data.success) {
+                    this.messages.push(data.message);
+                    this.input = '';
+                    this.fileSelected = null;
+                    this.isUrgent = false;
+                    this.$refs.fileInput.value = '';
+                    this.scrollToBottom();
+                }
+            } catch (e) { console.error('Send DM error', e); }
+        },
+
+        scrollToBottom() {
+            this.$nextTick(() => {
+                if (this.$refs.scrollBox) this.$refs.scrollBox.scrollTop = this.$refs.scrollBox.scrollHeight;
+            });
+        },
+
+        playUrgentBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [0, 0.18].forEach((delay) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = 880;
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.15);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + delay);
+                    osc.stop(ctx.currentTime + delay + 0.15);
+                });
+            } catch (e) { console.error('Urgent beep error', e); }
+        },
+    };
+}
+</script>
+@endsection

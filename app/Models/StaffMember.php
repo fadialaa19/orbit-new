@@ -19,6 +19,8 @@ class StaffMember extends Authenticatable
         'status',
         'avatar',
         'linked_admin_user_id',
+        'last_seen_at',
+        'custom_status',
     ];
 
     protected $hidden = [
@@ -30,7 +32,17 @@ class StaffMember extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'last_seen_at' => 'datetime',
         ];
+    }
+
+    /**
+     * "متصل الآن" لو آخر ظهور خلال آخر دقيقتين - نفس فكرة heartbeat بسيطة
+     * بدل نظام presence حقيقي عبر WebSocket.
+     */
+    public function getIsOnlineAttribute(): bool
+    {
+        return $this->last_seen_at && $this->last_seen_at->gt(now()->subMinutes(2));
     }
 
     public function isManager(): bool

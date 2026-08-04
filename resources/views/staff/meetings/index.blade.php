@@ -106,6 +106,17 @@
                         <input type="datetime-local" name="scheduled_at" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
                     <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رابط الاجتماع</label>
+                        <div class="flex items-center gap-2 mb-2">
+                            <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg font-black text-[11px] transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                <span>افتح Google Meet لإنشاء رابط</span>
+                            </a>
+                        </div>
+                        <input type="text" name="meet_url" required dir="ltr" placeholder="https://meet.google.com/xxx-xxxx-xxx" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                        <p class="text-[10px] text-slate-400 mt-1">افتح الرابط اللي فوق، انسخ الرابط اللي يطلعلك، وألصقه هون - عشان يكون رابط حقيقي شغّال</p>
+                    </div>
+                    <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">المدعوون</label>
                         <div class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto bg-slate-50 border-2 border-slate-100 rounded-xl p-3">
                             @foreach($members as $m)

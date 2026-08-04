@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class StaffMeeting extends Model
 {
-    protected $fillable = ['title', 'description', 'scheduled_at', 'meet_code', 'created_by', 'cancelled_at'];
+    protected $fillable = ['title', 'description', 'scheduled_at', 'meet_url', 'created_by', 'cancelled_at'];
 
     protected $casts = [
         'scheduled_at' => 'datetime',
@@ -23,11 +23,6 @@ class StaffMeeting extends Model
     public function attendees(): BelongsToMany
     {
         return $this->belongsToMany(StaffMember::class, 'staff_meeting_attendees');
-    }
-
-    public function getMeetUrlAttribute(): string
-    {
-        return 'https://meet.google.com/' . $this->meet_code;
     }
 
     public function getIsCancelledAttribute(): bool

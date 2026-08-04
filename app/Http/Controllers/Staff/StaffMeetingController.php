@@ -36,6 +36,7 @@ class StaffMeetingController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
             'scheduled_at' => 'required|date|after:now',
+            'meet_url' => 'required|url|starts_with:https://meet.google.com/',
             'attendees' => 'required|array|min:1',
             'attendees.*' => 'exists:staff_members,id',
         ]);
@@ -46,7 +47,7 @@ class StaffMeetingController extends Controller
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'scheduled_at' => $validated['scheduled_at'],
-            'meet_code' => $this->generateCode(),
+            'meet_url' => $validated['meet_url'],
             'created_by' => $member->id,
         ]);
 
@@ -86,12 +87,5 @@ class StaffMeetingController extends Controller
         }
 
         return redirect()->route('staff.meetings.index')->with('success', 'تم إلغاء الاجتماع وإشعار المدعوين.');
-    }
-
-    private function generateCode(): string
-    {
-        $part = fn (int $len) => collect(range(1, $len))->map(fn () => chr(random_int(97, 122)))->implode('');
-
-        return $part(3) . '-' . $part(4) . '-' . $part(3);
     }
 }

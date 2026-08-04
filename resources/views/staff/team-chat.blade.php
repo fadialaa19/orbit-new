@@ -8,10 +8,14 @@
     <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col" style="height: calc(100vh - 180px);">
         <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
             <div class="w-11 h-11 bg-gold-600 rounded-2xl flex items-center justify-center text-white text-lg">👥</div>
-            <div>
+            <div class="flex-1 min-w-0">
                 <h1 class="font-black text-slate-900">شات الفريق</h1>
                 <p class="text-[10px] text-slate-400 font-bold">اكتب @ متبوعاً باسم زميلك لتنبيهه مباشرة</p>
             </div>
+            <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs transition shrink-0" title="بدء مكالمة جماعية عبر Google Meet">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span class="hidden sm:inline">بدء مكالمة</span>
+            </a>
         </div>
 
         <div class="flex-1 overflow-y-auto p-5 space-y-4" x-ref="scrollBox">

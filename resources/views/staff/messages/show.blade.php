@@ -24,10 +24,14 @@
                     <span class="absolute -bottom-0.5 -left-0.5 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
                 @endif
             </div>
-            <div>
+            <div class="flex-1 min-w-0">
                 <h1 class="font-black text-slate-900">{{ $otherMember->name }}</h1>
                 <p class="text-[10px] text-slate-400 font-bold">{{ $otherMember->custom_status ?: ($otherMember->is_online ? 'متصل الآن' : 'غير متصل') }}</p>
             </div>
+            <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs transition shrink-0" title="بدء مكالمة عبر Google Meet">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span class="hidden sm:inline">بدء مكالمة</span>
+            </a>
         </div>
 
         <div class="flex-1 overflow-y-auto p-5 space-y-4" x-ref="scrollBox">

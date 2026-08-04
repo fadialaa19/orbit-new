@@ -377,6 +377,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
 
         Route::post('profile/status', [\App\Http\Controllers\Staff\StaffProfileController::class, 'updateStatus'])->name('profile.status');
 
+        // الاجتماعات - أي موظف يشوف اجتماعاته، والجدولة/الإلغاء للمدير فقط
+        Route::get('meetings', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'index'])->name('meetings.index');
+
         // تعيين واعتماد المهام - للمدير فقط
         Route::middleware('staff.role:manager')->group(function () {
             Route::get('manage', [StaffManageController::class, 'index'])->name('manage.index');
@@ -384,6 +387,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::post('manage/{task}/approve', [StaffManageController::class, 'approve'])->name('manage.approve');
             Route::post('manage/{task}/reject', [StaffManageController::class, 'reject'])->name('manage.reject');
             Route::delete('manage/{task}', [StaffManageController::class, 'destroy'])->name('manage.destroy');
+
+            Route::post('meetings', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'store'])->name('meetings.store');
+            Route::delete('meetings/{meeting}', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'destroy'])->name('meetings.destroy');
         });
 
         // لوحة الأداء - للمدير ومراقب الأداء

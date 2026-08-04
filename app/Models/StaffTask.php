@@ -12,6 +12,7 @@ class StaffTask extends Model
     protected $fillable = [
         'title',
         'description',
+        'attachment_path',
         'assigned_to',
         'assigned_by',
         'priority',
@@ -65,5 +66,10 @@ class StaffTask extends Model
     public function comments()
     {
         return $this->hasMany(StaffTaskComment::class)->orderBy('created_at');
+    }
+
+    public function getAttachmentUrlAttribute(): ?string
+    {
+        return $this->attachment_path ? \Storage::disk('public')->url($this->attachment_path) : null;
     }
 }

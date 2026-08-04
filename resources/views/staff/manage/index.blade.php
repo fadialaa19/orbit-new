@@ -141,7 +141,7 @@
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
-                <form action="{{ route('staff.manage.store') }}" method="POST" class="p-6 space-y-4">
+                <form action="{{ route('staff.manage.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                     @csrf
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">عنوان المهمة</label>
@@ -150,6 +150,11 @@
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف (اختياري)</label>
                         <textarea name="description" rows="3" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ملف مرفق (اختياري)</label>
+                        <input type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-gold-100 file:text-gold-700 file:font-black file:text-xs">
+                        <p class="text-[10px] text-slate-400 mt-1">PDF, Word, Excel, PowerPoint، صور، أو ملف مضغوط - حتى 10 ميجابايت</p>
                     </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">تعيين إلى</label>

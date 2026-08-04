@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\StaffMember;
 use App\Models\StaffNotification;
 use App\Models\StaffTask;
+use App\Notifications\StaffTaskAssigned;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,16 +41,23 @@ class StaffManageController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
+            'attachment' => 'nullable|file|max:10240|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip',
             'assigned_to' => 'required|exists:staff_members,id',
             'priority' => 'required|in:low,medium,high,urgent',
             'deadline_hours' => 'nullable|integer|min:1|max:720',
         ]);
+
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')->store('staff_task_attachments', 'public');
+        }
 
         $hours = (int) ($validated['deadline_hours'] ?? 48);
 
         $task = StaffTask::create([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
+            'attachment_path' => $attachmentPath,
             'assigned_to' => $validated['assigned_to'],
             'assigned_by' => Auth::guard('staff')->id(),
             'priority' => $validated['priority'],
@@ -64,6 +72,12 @@ class StaffManageController extends Controller
             'الموعد النهائي: ' . $task->deadline_at->format('Y-m-d H:i'),
             $task->id
         );
+
+        try {
+            $task->assignee->notify(new StaffTaskAssigned($task));
+        } catch (\Throwable $e) {
+            \Log::warning('Task assignment email failed: ' . $e->getMessage());
+        }
 
         return redirect()->route('staff.manage.index')->with('success', 'تم تعيين المهمة بنجاح');
     }

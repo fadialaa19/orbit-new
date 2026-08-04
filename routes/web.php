@@ -210,6 +210,12 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // متاح لأي أدمن مسجّل دخول (بدون شرط صلاحية staff-accounts) لأنه خاص
     // بحسابه الشخصي المرتبط هو، مش بإدارة حسابات الموظفين الآخرين
     Route::post('staff-bridge', [\App\Http\Controllers\Admin\AdminStaffController::class, 'bridgeToTasks'])->name('staff.bridge');
+
+    // شات المدراء الداخلي - متاح لأي حساب أدمن (التفعيل/الإيقاف نفسه محصور
+    // بالمدير العام من صفحة الإعدادات، مش من هون)
+    Route::get('team-chat', [\App\Http\Controllers\Admin\AdminTeamChatController::class, 'index'])->name('team-chat.index');
+    Route::get('team-chat/messages', [\App\Http\Controllers\Admin\AdminTeamChatController::class, 'messages'])->name('team-chat.messages');
+    Route::post('team-chat/send', [\App\Http\Controllers\Admin\AdminTeamChatController::class, 'send'])->name('team-chat.send');
 });
 
 

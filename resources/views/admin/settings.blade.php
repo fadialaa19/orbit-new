@@ -145,6 +145,24 @@
             </p>
         </div>
 
+        @if(auth()->user()->role === 'super_admin')
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-navy-100 text-navy-700 rounded-lg flex items-center justify-center text-sm">💼</span>
+                    شات المدراء الداخلي
+                </h2>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="admin_chat_enabled" {{ $setting->admin_chat_enabled ? 'checked' : '' }} class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+            </div>
+            <p class="text-xs font-bold text-slate-400 -mt-2">
+                مساحة دردشة داخلية بين حسابات الأدمن فقط (زي قروب واتساب للإدارة) - هذا التفعيل محصور بالمدير العام حصرياً.
+            </p>
+        </div>
+        @endif
+
         <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
             <h2 class="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
                 <span class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-sm">04</span>

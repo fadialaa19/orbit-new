@@ -37,6 +37,12 @@ class AdminSettingsController extends Controller
         $setting->document_service_enabled = $request->has('document_service_enabled');
         $setting->communities_enabled = $request->has('communities_enabled');
         $setting->ai_chat_enabled = $request->has('ai_chat_enabled');
+
+        // شات المدراء الداخلي: التفعيل/الإيقاف محصور بالمدير العام فقط، حتى
+        // لو أدمن آخر عنده صلاحية "admins" الأشمل ما يقدر يلمسه من هون.
+        if (auth()->user()->role === 'super_admin') {
+            $setting->admin_chat_enabled = $request->has('admin_chat_enabled');
+        }
         
         if ($setting->maintenance_mode && $request->filled('maintenance_until')) {
             $setting->maintenance_until = $request->maintenance_until;

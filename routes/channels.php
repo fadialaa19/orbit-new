@@ -15,3 +15,8 @@ Broadcast::channel('admin.support', function ($user) {
 Broadcast::channel('community.{communityId}', function ($user, $communityId) {
     return true;
 });
+
+// قناة شات المدراء الداخلي - أي حساب أدمن فقط (مش طلاب)
+Broadcast::channel('admin.team-chat', function ($user) {
+    return $user->isAdmin();
+});

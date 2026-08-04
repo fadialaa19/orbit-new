@@ -28,6 +28,7 @@ class Setting extends Model
         'document_service_enabled',
         'communities_enabled',
         'ai_chat_enabled',
+        'admin_chat_enabled',
         'campaign_banner_headline',
         'campaign_banner_target_at',
         'campaign_banner_expired_title',
@@ -43,6 +44,7 @@ class Setting extends Model
         'document_service_enabled' => 'boolean',
         'communities_enabled' => 'boolean',
         'ai_chat_enabled' => 'boolean',
+        'admin_chat_enabled' => 'boolean',
         'campaign_banner_target_at' => 'datetime',
     ];
 

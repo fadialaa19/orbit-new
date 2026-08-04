@@ -48,6 +48,16 @@
             </div>
         </div>
 
+        <div x-show="pendingShare" x-cloak class="p-4 bg-sky-50 border-b border-sky-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <p class="text-[11px] font-bold text-sky-700 shrink-0">📋 الصق رابط الاجتماع اللي فتحناه بتاب جديد:</p>
+            <input type="text" x-model="pendingUrl" placeholder="https://meet.google.com/xxx-xxxx-xxx" dir="ltr"
+                   class="flex-1 bg-white border-2 border-sky-100 rounded-xl px-3 py-2 text-xs font-bold focus:border-sky-400 outline-none transition">
+            <div class="flex gap-2 shrink-0">
+                <button type="button" @click="shareCallLink()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl font-black text-xs transition">مشاركة</button>
+                <button type="button" @click="pendingShare = false; pendingUrl = ''" class="px-3 py-2 text-slate-400 hover:text-slate-600 font-bold text-xs transition">إلغاء</button>
+            </div>
+        </div>
+
         <div class="flex-1 overflow-y-auto p-5 space-y-4" x-ref="scrollBox">
             <template x-if="messages.length === 0">
                 <p class="text-center text-slate-300 text-xs font-bold py-10">ابدأ المحادثة 👋</p>
@@ -94,8 +104,11 @@ function staffDirectMessages() {
         currentUserId: {{ auth()->guard('staff')->id() }},
         otherMemberId: {{ $otherMember->id }},
         callActive: false,
+        callUrl: null,
         callStartedBy: null,
         callScope: 'dm:' + [{{ auth()->guard('staff')->id() }}, {{ $otherMember->id }}].sort((a, b) => a - b).join('-'),
+        pendingShare: false,
+        pendingUrl: '',
 
         async init() {
             await this.loadMessages();
@@ -110,24 +123,44 @@ function staffDirectMessages() {
                 const res = await fetch(`/staff/messages/${this.otherMemberId}/call`);
                 const data = await res.json();
                 this.callActive = !!data.active;
+                this.callUrl = data.meet_url || null;
                 this.callStartedBy = data.started_by || null;
             } catch (e) { console.error('Load call status error', e); }
         },
 
-        async startOrJoinCall() {
+        // مافي طريقة نولّد رابط Google Meet صالح من عندنا - لازم أول شخص
+        // يبدأ مكالمة يفتح meet.google.com/new بنفسه وينسخ الرابط الحقيقي.
+        startOrJoinCall() {
+            if (this.callActive) {
+                window.open(this.callUrl, '_blank', 'noopener');
+                return;
+            }
+            window.open('https://meet.google.com/new', '_blank', 'noopener');
+            this.pendingShare = true;
+        },
+
+        async shareCallLink() {
+            const url = this.pendingUrl.trim();
+            if (!url.startsWith('https://meet.google.com/')) {
+                alert('الرجاء لصق رابط Google Meet صحيح (يبدأ بـ https://meet.google.com/)');
+                return;
+            }
             const token = document.querySelector('meta[name="csrf-token"]').content;
             try {
                 const res = await fetch(`/staff/messages/${this.otherMemberId}/call/start`, {
                     method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ meet_url: url }),
                 });
                 const data = await res.json();
                 if (data.active) {
                     this.callActive = true;
+                    this.callUrl = data.meet_url;
                     this.callStartedBy = data.started_by;
-                    window.open(data.meet_url, '_blank', 'noopener');
+                    this.pendingShare = false;
+                    this.pendingUrl = '';
                 }
-            } catch (e) { console.error('Start call error', e); }
+            } catch (e) { console.error('Share call link error', e); }
         },
 
         async endCall() {
@@ -139,6 +172,7 @@ function staffDirectMessages() {
                 });
             } catch (e) { console.error('End call error', e); }
             this.callActive = false;
+            this.callUrl = null;
             this.callStartedBy = null;
         },
 
@@ -163,11 +197,13 @@ function staffDirectMessages() {
                 .listen('StaffCallStarted', (e) => {
                     if (e.scope !== this.callScope) return;
                     this.callActive = true;
+                    this.callUrl = e.meet_url;
                     this.callStartedBy = e.started_by;
                 })
                 .listen('StaffCallEnded', (e) => {
                     if (e.scope !== this.callScope) return;
                     this.callActive = false;
+                    this.callUrl = null;
                     this.callStartedBy = null;
                 })
                 .listen('StaffDirectMessageSent', (e) => {

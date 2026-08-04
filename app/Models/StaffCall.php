@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StaffCall extends Model
 {
-    protected $fillable = ['scope', 'meet_code', 'started_by', 'started_at'];
+    protected $fillable = ['scope', 'meet_url', 'started_by', 'started_at'];
 
     protected $casts = [
         'started_at' => 'datetime',

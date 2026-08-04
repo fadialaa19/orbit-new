@@ -24,11 +24,15 @@ class StaffTeamChatController extends Controller
         return response()->json($calls->status(self::CALL_SCOPE));
     }
 
-    public function callStart(StaffCallService $calls)
+    public function callStart(Request $request, StaffCallService $calls)
     {
+        $validated = $request->validate([
+            'meet_url' => 'required|url|starts_with:https://meet.google.com/',
+        ]);
+
         $member = Auth::guard('staff')->user();
 
-        return response()->json($calls->start(self::CALL_SCOPE, $member, StaffCallService::channelsFor(self::CALL_SCOPE)));
+        return response()->json($calls->start(self::CALL_SCOPE, $member, $validated['meet_url'], StaffCallService::channelsFor(self::CALL_SCOPE)));
     }
 
     public function callEnd(StaffCallService $calls)

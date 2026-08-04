@@ -17,18 +17,19 @@ class StaffCallService
         return $this->format($call);
     }
 
-    // لو في مكالمة نشطة أصلاً على نفس الـ scope، منرجع نفس الرابط بالضبط
-    // عشان الكل يدخل لنفس الغرفة بدل ما كل واحد يعمل مكالمة جديدة.
-    public function start(string $scope, StaffMember $member, array $channels): array
+    // مهم: ما فيه طريقة نولّد رابط Google Meet صالح من عندنا - أي كود
+    // نخترعه إحنا (xxx-yyyy-zzz) بيرفضه Google كـ"غير صالح" لأنه ما انولد
+    // فعلياً من عندهم. فبدل ما نخمّن رابط، أول شخص يبدأ مكالمة لازم يفتح
+    // meet.google.com/new بنفسه وينسخ الرابط الحقيقي يلي طلع له، وهو يلي
+    // منخزّنه ومنشاركه مع الباقي - عشان الكل يدخل لنفس الاجتماع الحقيقي.
+    public function start(string $scope, StaffMember $member, string $meetUrl, array $channels): array
     {
         $call = StaffCall::firstOrCreate(['scope' => $scope]);
 
         if (!$call->isActive()) {
             $call->started_by = $member->id;
             $call->started_at = now();
-            if (!$call->meet_code) {
-                $call->meet_code = $this->generateCode();
-            }
+            $call->meet_url = $meetUrl;
             $call->save();
 
             broadcast(new StaffCallStarted($scope, $call->fresh('starter'), $channels))->toOthers();
@@ -82,15 +83,8 @@ class StaffCallService
 
         return [
             'active' => true,
-            'meet_url' => 'https://meet.google.com/' . $call->meet_code,
+            'meet_url' => $call->meet_url,
             'started_by' => $call->starter?->name,
         ];
-    }
-
-    private function generateCode(): string
-    {
-        $part = fn (int $len) => collect(range(1, $len))->map(fn () => chr(random_int(97, 122)))->implode('');
-
-        return $part(3) . '-' . $part(4) . '-' . $part(3);
     }
 }

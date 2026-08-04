@@ -21,12 +21,16 @@ class StaffDirectMessageController extends Controller
         return response()->json($calls->status($scope));
     }
 
-    public function callStart(StaffMember $staffMember, StaffCallService $calls)
+    public function callStart(Request $request, StaffMember $staffMember, StaffCallService $calls)
     {
+        $validated = $request->validate([
+            'meet_url' => 'required|url|starts_with:https://meet.google.com/',
+        ]);
+
         $member = Auth::guard('staff')->user();
         $scope = StaffCallService::dmScope($member->id, $staffMember->id);
 
-        return response()->json($calls->start($scope, $member, StaffCallService::channelsFor($scope)));
+        return response()->json($calls->start($scope, $member, $validated['meet_url'], StaffCallService::channelsFor($scope)));
     }
 
     public function callEnd(StaffMember $staffMember, StaffCallService $calls)

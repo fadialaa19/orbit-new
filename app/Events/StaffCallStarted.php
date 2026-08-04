@@ -37,7 +37,7 @@ class StaffCallStarted implements ShouldBroadcast
     {
         return [
             'scope' => $this->scope,
-            'meet_url' => 'https://meet.google.com/' . $this->call->meet_code,
+            'meet_url' => $this->call->meet_url,
             'started_by' => $this->call->starter?->name,
         ];
     }

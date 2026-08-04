@@ -10,11 +10,12 @@ use Illuminate\Notifications\Notifiable;
 use App\Models\Room;
 use App\Models\ScholarshipApplication;
 use App\Traits\ResolvesImageUrl;
+use Laravel\Sanctum\HasApiTokens;
 
 
 class User extends Authenticatable
 {
-    use ResolvesImageUrl;
+    use ResolvesImageUrl, HasApiTokens;
 
     /**
      * Required by Laravel's verification logic.

@@ -31,7 +31,7 @@
         ::-webkit-scrollbar-thumb { background: #DB8A47; border-radius: 10px; }
     </style>
 </head>
-<body class="bg-slate-50" x-data="studentLayout()">
+<body class="bg-slate-50" x-data="studentLayout()" x-init="init()">
 
     {{-- الشريط الجانبي: ثابت وقابل للطي لأيقونات فقط على الشاشات الكبيرة،
          وقائمة منزلقة كاملة على الجوال (نفس نمط لوحة الأدمن). --}}
@@ -48,43 +48,96 @@
 
         <nav class="flex-1 px-3 py-2 space-y-1.5 overflow-y-auto overflow-x-hidden">
             @php
-                $navLinks = [
-                    ['route' => 'dashboard.student', 'is' => 'dashboard/student', 'label' => 'لوحة التحكم', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-                    ['route' => 'dashboard.scholarships', 'is' => 'dashboard/scholarships*', 'label' => 'المنح', 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.577 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
-                    ['route' => 'dashboard.favorites', 'is' => 'dashboard/favorites*', 'label' => 'المفضلات', 'icon' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'],
-                    ['route' => 'dashboard.communications', 'is' => 'dashboard/communications*', 'label' => 'مركز التواصل', 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
-                    ['route' => 'dashboard.community', 'is' => 'dashboard/community*', 'label' => 'المجتمع', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
-                    ['route' => 'dashboard.document-requests', 'is' => 'dashboard/document-requests*', 'label' => 'الأوراق الرسمية', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-                    ['route' => 'dashboard.testimonial', 'is' => 'dashboard/testimonial*', 'label' => 'شارك تجربتك', 'icon' => 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z'],
-                    ['route' => 'dashboard.xp', 'is' => 'dashboard/xp*', 'label' => 'نقاطي', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
+                $navSections = [
+                    ['type' => 'link', 'route' => 'dashboard.student', 'is' => 'dashboard/student', 'label' => 'لوحة التحكم', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+                    ['type' => 'group', 'key' => 'scholarships', 'label' => 'المنح والمفضلات', 'links' => [
+                        ['route' => 'dashboard.scholarships', 'is' => 'dashboard/scholarships*', 'label' => 'المنح', 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.577 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
+                        ['route' => 'dashboard.favorites', 'is' => 'dashboard/favorites*', 'label' => 'المفضلات', 'icon' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'],
+                    ]],
+                    ['type' => 'group', 'key' => 'community', 'label' => 'التواصل والمجتمع', 'links' => [
+                        ['route' => 'dashboard.communications', 'is' => 'dashboard/communications*', 'label' => 'مركز التواصل', 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
+                        ['route' => 'dashboard.community', 'is' => 'dashboard/community*', 'label' => 'المجتمع', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
+                    ]],
+                    ['type' => 'group', 'key' => 'services', 'label' => 'الخدمات', 'links' => [
+                        ['route' => 'dashboard.document-requests', 'is' => 'dashboard/document-requests*', 'label' => 'الأوراق الرسمية', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+                        ['route' => 'dashboard.testimonial', 'is' => 'dashboard/testimonial*', 'label' => 'شارك تجربتك', 'icon' => 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z'],
+                    ]],
+                    ['type' => 'link', 'route' => 'dashboard.xp', 'is' => 'dashboard/xp*', 'label' => 'نقاطي', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
                 ];
 
                 // إخفاء رابط "الأوراق الرسمية" بالكامل من القائمة الجانبية لو الأدمن
                 // أوقف خدمة استخراج الأوراق من الإعدادات.
                 if (!\App\Models\Setting::get('document_service_enabled', true)) {
-                    $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.document-requests'));
+                    foreach ($navSections as &$section) {
+                        if (($section['type'] ?? null) === 'group') {
+                            $section['links'] = array_values(array_filter($section['links'], fn ($link) => $link['route'] !== 'dashboard.document-requests'));
+                        }
+                    }
+                    unset($section);
                 }
 
                 // إخفاء رابط "المجتمع" بالكامل لو الأدمن أوقف خدمة المجتمعات
                 if (!\App\Models\Setting::get('communities_enabled', true)) {
-                    $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.community'));
+                    foreach ($navSections as &$section) {
+                        if (($section['type'] ?? null) === 'group') {
+                            $section['links'] = array_values(array_filter($section['links'], fn ($link) => $link['route'] !== 'dashboard.community'));
+                        }
+                    }
+                    unset($section);
+                }
+
+                // إزالة أي مجموعة أصبحت فارغة بالكامل بعد الفلترة أعلاه
+                $navSections = array_values(array_filter($navSections, fn ($s) => $s['type'] !== 'group' || count($s['links']) > 0));
+
+                // حساب أي مجموعة تحتوي الصفحة الحالية لفتحها تلقائياً
+                $groupInitial = [];
+                foreach ($navSections as $section) {
+                    if ($section['type'] === 'group') {
+                        $groupInitial[$section['key']] = collect($section['links'])->contains(fn ($l) => request()->is($l['is']));
+                    }
                 }
             @endphp
 
-            @foreach($navLinks as $link)
-            <div class="relative" x-data="{ hovering: false }" @mouseenter="hovering = true" @mouseleave="hovering = false">
-                <a href="{{ route($link['route']) }}"
-                   class="flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm transition-all {{ request()->is($link['is']) ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}"
-                   :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
-                    <svg class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $link['icon'] }}"/></svg>
-                    <span x-show="!sidebarCollapsed">{{ $link['label'] }}</span>
-                </a>
-                {{-- تلميح يظهر بجانب الأيقونة فقط لما القائمة تكون مطوية على شاشة كبيرة --}}
-                <span x-show="sidebarCollapsed && hovering" x-cloak
-                      class="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 right-full mr-3 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg whitespace-nowrap z-50">
-                    {{ $link['label'] }}
-                </span>
-            </div>
+            @foreach($navSections as $section)
+                @if($section['type'] === 'link')
+                    <div class="relative" x-data="{ hovering: false }" @mouseenter="hovering = true" @mouseleave="hovering = false">
+                        <a href="{{ route($section['route']) }}"
+                           class="flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm transition-all {{ request()->is($section['is']) ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}"
+                           :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
+                            <svg class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $section['icon'] }}"/></svg>
+                            <span x-show="!sidebarCollapsed">{{ $section['label'] }}</span>
+                        </a>
+                        <span x-show="sidebarCollapsed && hovering" x-cloak
+                              class="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 right-full mr-3 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg whitespace-nowrap z-50">
+                            {{ $section['label'] }}
+                        </span>
+                    </div>
+                @else
+                    <div>
+                        <button type="button" @click="toggleGroup('{{ $section['key'] }}')" x-show="!sidebarCollapsed"
+                                class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-black text-slate-400 uppercase tracking-wider hover:bg-slate-50 hover:text-slate-600 transition">
+                            <svg class="w-3.5 h-3.5 transition-transform shrink-0" :class="groupOpen.{{ $section['key'] }} ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            <span class="flex-1 text-right">{{ $section['label'] }}</span>
+                        </button>
+                        <div x-show="sidebarCollapsed || groupOpen.{{ $section['key'] }}"
+                             class="space-y-1.5 mt-1">
+                            @foreach($section['links'] as $link)
+                            <div class="relative" x-data="{ hovering: false }" @mouseenter="hovering = true" @mouseleave="hovering = false">
+                                <a href="{{ route($link['route']) }}"
+                                   class="flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm transition-all {{ request()->is($link['is']) ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}"
+                                   :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
+                                    <svg class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $link['icon'] }}"/></svg>
+                                    <span x-show="!sidebarCollapsed">{{ $link['label'] }}</span>
+                                </a>
+                                <span x-show="sidebarCollapsed && hovering" x-cloak
+                                      class="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 right-full mr-3 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg whitespace-nowrap z-50">
+                                    {{ $link['label'] }}
+                                </span>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             @endforeach
 
             <form method="POST" action="{{ route('logout') }}" id="logout-form" class="hidden">@csrf</form>
@@ -185,6 +238,18 @@
             toggleCollapse() {
                 this.sidebarCollapsed = !this.sidebarCollapsed;
                 localStorage.setItem('studentSidebarCollapsed', this.sidebarCollapsed);
+            },
+            groupOpen: @json($groupInitial ?? []),
+            toggleGroup(key) {
+                this.groupOpen[key] = !this.groupOpen[key];
+                localStorage.setItem('studentGroup_' + key, JSON.stringify(this.groupOpen[key]));
+            },
+            init() {
+                Object.keys(this.groupOpen).forEach((key) => {
+                    if (this.groupOpen[key]) return;
+                    const stored = localStorage.getItem('studentGroup_' + key);
+                    if (stored !== null) this.groupOpen[key] = JSON.parse(stored);
+                });
             },
         };
     }

@@ -41,26 +41,79 @@ class AdminDashboardController extends Controller
 }
 
     /**
-     * تصدير تقرير CSV بأسماء الطلاب وأرقام هوياتهم (إن وُجدت) وإيميلاتهم.
+     * تصدير تقرير CSV بكامل بيانات الطلاب - للمدير العام فقط.
      */
     public function exportStudentsReport()
     {
-        $filename = 'students-report-' . now()->format('Y-m-d') . '.csv';
+        abort_unless(auth()->user()->role === 'super_admin', 403);
 
-        $callback = function () {
+        $filename = 'students-full-report-' . now()->format('Y-m-d') . '.csv';
+
+        $headers = [
+            'الاسم', 'الاسم بالإنجليزي', 'البريد الإلكتروني', 'الهاتف', 'الجنس', 'تاريخ الميلاد',
+            'الدولة', 'المدينة', 'رقم الهوية', 'رقم جواز السفر', 'دولة جواز السفر', 'تاريخ انتهاء الجواز',
+            'الدرجة العلمية الحالية', 'مجال الدراسة', 'الجامعة الحالية', 'سنة التخرج',
+            'مدرسة الثانوية', 'دولة الثانوية', 'فرع الثانوية', 'سنة الثانوية', 'معدل الثانوية',
+            'معهد الدبلوم', 'دولة الدبلوم', 'درجة الدبلوم', 'سنة الدبلوم', 'معدل الدبلوم',
+            'جامعة البكالوريوس', 'دولة البكالوريوس', 'درجة البكالوريوس', 'سنة البكالوريوس', 'معدل البكالوريوس',
+            'جامعة الماجستير', 'دولة الماجستير', 'درجة الماجستير', 'سنة الماجستير', 'معدل الماجستير',
+            'نسبة اكتمال الملف', 'نقاط الخبرة XP', 'المستوى', 'حالة الحساب', 'تاريخ التسجيل',
+        ];
+
+        $callback = function () use ($headers) {
             $handle = fopen('php://output', 'w');
             // BOM حتى تنفتح الأحرف العربية صح داخل Excel
             fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, ['الاسم', 'رقم الهوية', 'البريد الإلكتروني']);
+            fputcsv($handle, $headers);
+
+            $na = 'غير متوفر';
 
             User::where('role', 'student')
                 ->orderBy('name')
-                ->chunk(200, function ($students) use ($handle) {
+                ->chunk(200, function ($students) use ($handle, $na) {
                     foreach ($students as $student) {
                         fputcsv($handle, [
                             $student->name,
-                            $student->national_id ?: 'غير متوفر',
+                            $student->name_en ?: $na,
                             $student->email,
+                            $student->phone ?: $na,
+                            $student->gender ?: $na,
+                            $student->birthdate ?: $na,
+                            $student->country ?: $na,
+                            $student->city ?: $na,
+                            $student->national_id ?: $na,
+                            $student->passport_number ?: $na,
+                            $student->passport_country ?: $na,
+                            $student->passport_expiry ?: $na,
+                            $student->degree ?: $na,
+                            $student->field_of_study ?: $na,
+                            $student->university ?: $na,
+                            $student->graduation_year ?: $na,
+                            $student->high_school_name ?: $na,
+                            $student->high_school_country ?: $na,
+                            $student->high_school_branch ?: $na,
+                            $student->high_school_year ?: $na,
+                            $student->high_school_gpa ?: $na,
+                            $student->diploma_institute ?: $na,
+                            $student->diploma_country ?: $na,
+                            $student->diploma_degree ?: $na,
+                            $student->diploma_year ?: $na,
+                            $student->diploma_gpa ?: $na,
+                            $student->bachelor_university ?: $na,
+                            $student->bachelor_country ?: $na,
+                            $student->bachelor_degree ?: $na,
+                            $student->bachelor_year ?: $na,
+                            $student->bachelor_gpa ?: $na,
+                            $student->master_university ?: $na,
+                            $student->master_country ?: $na,
+                            $student->master_degree ?: $na,
+                            $student->master_year ?: $na,
+                            $student->master_gpa ?: $na,
+                            ($student->profile_completion ?? 0) . '%',
+                            $student->xp ?? 0,
+                            $student->level ?? 1,
+                            $student->status ?: $na,
+                            $student->created_at?->format('Y-m-d') ?: $na,
                         ]);
                     }
                 });

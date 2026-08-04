@@ -362,6 +362,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('team-chat', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'index'])->name('team-chat.index');
         Route::get('team-chat/messages', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'messages'])->name('team-chat.messages');
         Route::post('team-chat/send', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'send'])->name('team-chat.send');
+        Route::delete('team-chat/{message}', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'destroy'])->name('team-chat.destroy');
         Route::get('team-chat/call', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'callStatus'])->name('team-chat.call.status');
         Route::post('team-chat/call/start', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'callStart'])->name('team-chat.call.start');
         Route::post('team-chat/call/end', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'callEnd'])->name('team-chat.call.end');

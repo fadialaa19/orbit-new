@@ -47,16 +47,22 @@
                 <p class="text-center text-slate-300 text-xs font-bold py-10">لا توجد رسائل بعد، ابدأ المحادثة 👋</p>
             </template>
             <template x-for="msg in messages" :key="msg.id">
-                <div class="flex gap-3" :class="msg.sender?.id === currentUserId ? 'flex-row-reverse' : ''">
+                <div class="flex gap-3 group/msg" :class="msg.sender?.id === currentUserId ? 'flex-row-reverse' : ''">
                     <div class="w-9 h-9 rounded-xl bg-gold-100 text-gold-700 flex items-center justify-center text-xs font-black shrink-0 overflow-hidden">
                         <template x-if="msg.sender?.avatar"><img :src="msg.sender.avatar" class="w-full h-full object-cover"></template>
                         <template x-if="!msg.sender?.avatar" x-text="(msg.sender?.name || '؟').charAt(0)"></template>
                     </div>
                     <div class="max-w-[75%]" :class="msg.sender?.id === currentUserId ? 'items-end text-left' : ''">
                         <p class="text-[10px] font-black text-slate-400 mb-1" x-text="msg.sender?.name || 'موظف'"></p>
-                        <div class="rounded-2xl px-4 py-2.5 text-sm font-bold" :class="msg.sender?.id === currentUserId ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700'">
-                            <p x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
-                            <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender?.id === currentUserId ? 'text-white' : 'text-gold-600'">📎 مرفق</a>
+                        <div class="flex items-center gap-1.5" :class="msg.sender?.id === currentUserId ? 'flex-row-reverse' : ''">
+                            <div class="rounded-2xl px-4 py-2.5 text-sm font-bold" :class="msg.sender?.id === currentUserId ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700'">
+                                <p x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
+                                <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender?.id === currentUserId ? 'text-white' : 'text-gold-600'">📎 مرفق</a>
+                            </div>
+                            <button type="button" x-show="msg.sender?.id === currentUserId || isManager" @click="deleteMessage(msg.id)"
+                                    class="opacity-0 group-hover/msg:opacity-100 p-1.5 text-slate-300 hover:text-rose-500 transition shrink-0" title="حذف الرسالة">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -82,6 +88,7 @@ function staffTeamChat() {
         input: '',
         fileSelected: null,
         currentUserId: {{ auth()->guard('staff')->id() }},
+        isManager: {{ auth()->guard('staff')->user()->isManager() ? 'true' : 'false' }},
         callActive: false,
         callUrl: null,
         callStartedBy: null,
@@ -178,6 +185,9 @@ function staffTeamChat() {
                     this.messages.push(e.message);
                     this.scrollToBottom();
                 })
+                .listen('StaffTeamMessageDeleted', (e) => {
+                    this.messages = this.messages.filter(m => m.id !== e.id);
+                })
                 .listen('StaffCallStarted', (e) => {
                     this.callActive = true;
                     this.callUrl = e.meet_url;
@@ -212,6 +222,21 @@ function staffTeamChat() {
                     this.scrollToBottom();
                 }
             } catch (e) { console.error('Send team chat message error', e); }
+        },
+
+        async deleteMessage(id) {
+            if (!confirm('حذف هذه الرسالة نهائياً؟')) return;
+            const token = document.querySelector('meta[name="csrf-token"]').content;
+            try {
+                const res = await fetch(`/staff/team-chat/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                });
+                const data = await res.json();
+                if (data.success) {
+                    this.messages = this.messages.filter(m => m.id !== id);
+                }
+            } catch (e) { console.error('Delete team chat message error', e); }
         },
 
         scrollToBottom() {

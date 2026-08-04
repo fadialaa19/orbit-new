@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Events\StaffTeamMessageDeleted;
 use App\Http\Controllers\Controller;
 use App\Models\StaffMember;
 use App\Models\StaffNotification;
@@ -9,6 +10,7 @@ use App\Models\StaffTeamMessage;
 use App\Services\StaffCallService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class StaffTeamChatController extends Controller
 {
@@ -84,6 +86,28 @@ class StaffTeamChatController extends Controller
         }
 
         return response()->json(['success' => true, 'message' => $this->format($message)]);
+    }
+
+    // السماح بالحذف لصاحب الرسالة نفسه، أو للمدير كصلاحية إشراف على الشات.
+    public function destroy(StaffTeamMessage $message)
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless($message->sender_id === $member->id || $member->isManager(), 403);
+
+        if ($message->file_path) {
+            Storage::disk('public')->delete($message->file_path);
+        }
+
+        $messageId = $message->id;
+        $message->delete();
+
+        try {
+            broadcast(new StaffTeamMessageDeleted($messageId))->toOthers();
+        } catch (\Throwable $e) {
+            \Log::warning('Staff team chat delete broadcast failed: ' . $e->getMessage());
+        }
+
+        return response()->json(['success' => true]);
     }
 
     /**

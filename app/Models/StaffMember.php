@@ -71,4 +71,9 @@ class StaffMember extends Authenticatable
     {
         return $this->belongsTo(User::class, 'linked_admin_user_id');
     }
+
+    public function notifications()
+    {
+        return $this->hasMany(StaffNotification::class)->latest();
+    }
 }

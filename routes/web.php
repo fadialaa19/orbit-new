@@ -349,9 +349,14 @@ Route::prefix('staff')->name('staff.')->group(function () {
     Route::middleware('auth:staff')->group(function () {
         // مهامي - لكل موظف بغض النظر عن دوره
         Route::get('tasks', [StaffTaskController::class, 'index'])->name('tasks.index');
+        Route::post('tasks/reorder', [StaffTaskController::class, 'reorder'])->name('tasks.reorder');
         Route::get('tasks/{task}', [StaffTaskController::class, 'show'])->name('tasks.show');
         Route::post('tasks/{task}/start', [StaffTaskController::class, 'startWork'])->name('tasks.start');
         Route::post('tasks/{task}/submit', [StaffTaskController::class, 'submit'])->name('tasks.submit');
+        Route::post('tasks/{task}/comments', [StaffTaskController::class, 'addComment'])->name('tasks.comments.store');
+
+        Route::get('notifications/latest', [\App\Http\Controllers\Staff\StaffNotificationController::class, 'latest'])->name('notifications.latest');
+        Route::post('notifications/mark-read', [\App\Http\Controllers\Staff\StaffNotificationController::class, 'markRead'])->name('notifications.mark-read');
 
         // تعيين واعتماد المهام - للمدير فقط
         Route::middleware('staff.role:manager')->group(function () {

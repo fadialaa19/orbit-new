@@ -100,6 +100,7 @@
                         </td>
                         <td class="px-6 py-5 text-left">
                             <div class="flex items-center gap-2 justify-end">
+                                <a href="{{ route('staff.tasks.show', $task) }}" class="px-4 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black hover:bg-slate-200 shadow-sm transition-all">عرض</a>
                                 @if($task->status === 'submitted')
                                     <form action="{{ route('staff.manage.approve', $task) }}" method="POST" class="inline">
                                         @csrf

@@ -21,7 +21,10 @@ class StaffTask extends Model
         'approved_at',
         'submission_note',
         'submission_file',
+        'submission_link',
         'rejection_reason',
+        'employee_sort_order',
+        'reminder_sent_at',
     ];
 
     protected function casts(): array
@@ -30,6 +33,7 @@ class StaffTask extends Model
             'deadline_at' => 'datetime',
             'submitted_at' => 'datetime',
             'approved_at' => 'datetime',
+            'reminder_sent_at' => 'datetime',
         ];
     }
 
@@ -56,5 +60,10 @@ class StaffTask extends Model
     public function scopeForAssignee($query, $staffMemberId)
     {
         return $query->where('assigned_to', $staffMemberId);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(StaffTaskComment::class)->orderBy('created_at');
     }
 }

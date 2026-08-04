@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
 use App\Models\StaffMember;
+use App\Models\StaffNotification;
 use App\Models\StaffTask;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,7 @@ class StaffManageController extends Controller
 
         $hours = (int) ($validated['deadline_hours'] ?? 48);
 
-        StaffTask::create([
+        $task = StaffTask::create([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'assigned_to' => $validated['assigned_to'],
@@ -55,6 +56,14 @@ class StaffManageController extends Controller
             'status' => 'pending',
             'deadline_at' => now()->addHours($hours),
         ]);
+
+        StaffNotification::notify(
+            $task->assigned_to,
+            'task_assigned',
+            'مهمة جديدة: ' . $task->title,
+            'الموعد النهائي: ' . $task->deadline_at->format('Y-m-d H:i'),
+            $task->id
+        );
 
         return redirect()->route('staff.manage.index')->with('success', 'تم تعيين المهمة بنجاح');
     }
@@ -67,6 +76,14 @@ class StaffManageController extends Controller
             'status' => 'approved',
             'approved_at' => now(),
         ]);
+
+        StaffNotification::notify(
+            $task->assigned_to,
+            'task_approved',
+            'تم اعتماد مهمتك: ' . $task->title,
+            null,
+            $task->id
+        );
 
         return redirect()->back()->with('success', 'تم اعتماد المهمة.');
     }
@@ -84,6 +101,14 @@ class StaffManageController extends Controller
             'rejection_reason' => $validated['rejection_reason'],
             'submitted_at' => null,
         ]);
+
+        StaffNotification::notify(
+            $task->assigned_to,
+            'task_rejected',
+            'تم إرجاع مهمة لتحتاج تعديل: ' . $task->title,
+            $validated['rejection_reason'],
+            $task->id
+        );
 
         return redirect()->back()->with('success', 'تم إرجاع المهمة للموظف مع الملاحظات.');
     }

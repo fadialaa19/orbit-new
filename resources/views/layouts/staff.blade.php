@@ -78,11 +78,35 @@
     </aside>
 
     <div class="flex-1 flex flex-col min-h-screen lg:mr-72 transition-all">
-        <header class="bg-white/80 backdrop-blur-xl border-b border-slate-100 px-8 py-4 sticky top-0 z-40 flex items-center justify-between">
+        <header class="bg-white/80 backdrop-blur-xl border-b border-slate-100 px-8 py-4 sticky top-0 z-40 flex items-center justify-between" x-data="staffNotifications()" x-init="init()">
             <button @click="sidebarOpen = true" class="lg:hidden text-slate-600 p-2 hover:bg-slate-50 rounded-xl transition">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
             <span class="text-xs font-black text-slate-800">@yield('breadcrumb')</span>
+
+            <div class="relative">
+                <button @click="open = !open; if (open) markRead()" @click.away="open = false" class="relative p-2.5 bg-slate-50 text-slate-400 hover:text-gold-600 hover:bg-gold-100 rounded-2xl transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    <span x-show="unreadCount > 0" x-text="unreadCount" class="absolute top-1 left-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center"></span>
+                </button>
+
+                <div x-show="open" x-cloak x-transition class="absolute left-0 mt-3 w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden z-[60]">
+                    <div class="p-4 border-b border-slate-50 bg-slate-50/50">
+                        <span class="font-black text-xs text-slate-900 uppercase">الإشعارات</span>
+                    </div>
+                    <div class="max-h-96 overflow-y-auto">
+                        <template x-if="notifications.length === 0">
+                            <p class="p-6 text-center text-[11px] text-slate-300 font-bold">لا توجد إشعارات</p>
+                        </template>
+                        <template x-for="n in notifications" :key="n.id">
+                            <div class="p-4 border-b border-slate-50 hover:bg-slate-50 transition">
+                                <p class="text-[11px] font-black text-slate-900" x-text="n.title"></p>
+                                <p x-show="n.body" class="text-[10px] font-bold text-slate-400 mt-1" x-text="n.body"></p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
         </header>
 
         <main class="flex-1 p-8">
@@ -97,5 +121,40 @@
     </div>
 
     <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden"></div>
+
+<script>
+function staffNotifications() {
+    return {
+        open: false,
+        notifications: [],
+        unreadCount: 0,
+
+        init() {
+            this.fetchNotifications();
+            setInterval(() => this.fetchNotifications(), 30000);
+        },
+
+        async fetchNotifications() {
+            try {
+                const res = await fetch('{{ route('staff.notifications.latest') }}');
+                const data = await res.json();
+                this.notifications = data.notifications || [];
+                this.unreadCount = data.unread_count || 0;
+            } catch (e) { console.error('Fetch staff notifications error', e); }
+        },
+
+        async markRead() {
+            if (this.unreadCount === 0) return;
+            this.unreadCount = 0;
+            try {
+                await fetch('{{ route('staff.notifications.mark-read') }}', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                });
+            } catch (e) { console.error('Mark read error', e); }
+        },
+    };
+}
+</script>
 </body>
 </html>

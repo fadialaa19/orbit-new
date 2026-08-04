@@ -28,10 +28,24 @@
                 <h1 class="font-black text-slate-900">{{ $otherMember->name }}</h1>
                 <p class="text-[10px] text-slate-400 font-bold">{{ $otherMember->custom_status ?: ($otherMember->is_online ? 'متصل الآن' : 'غير متصل') }}</p>
             </div>
-            <a href="https://meet.google.com/new" target="_blank" rel="noopener" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs transition shrink-0" title="بدء مكالمة عبر Google Meet">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                <span class="hidden sm:inline">بدء مكالمة</span>
-            </a>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" @click="startOrJoinCall()"
+                        x-show="!callActive"
+                        class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs transition" title="بدء مكالمة عبر Google Meet">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span class="hidden sm:inline">بدء مكالمة</span>
+                </button>
+                <button type="button" @click="startOrJoinCall()" x-show="callActive" x-cloak
+                        class="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs transition animate-pulse"
+                        :title="'مكالمة جارية بدأها ' + callStartedBy">
+                    <span class="w-2 h-2 bg-white rounded-full shrink-0"></span>
+                    <span class="hidden sm:inline">انضم للمكالمة</span>
+                </button>
+                <button type="button" @click="endCall()" x-show="callActive" x-cloak title="إنهاء المكالمة"
+                        class="p-2.5 text-slate-300 hover:text-rose-500 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
         </div>
 
         <div class="flex-1 overflow-y-auto p-5 space-y-4" x-ref="scrollBox">
@@ -79,11 +93,53 @@ function staffDirectMessages() {
         isUrgent: false,
         currentUserId: {{ auth()->guard('staff')->id() }},
         otherMemberId: {{ $otherMember->id }},
+        callActive: false,
+        callStartedBy: null,
+        callScope: 'dm:' + [{{ auth()->guard('staff')->id() }}, {{ $otherMember->id }}].sort((a, b) => a - b).join('-'),
 
         async init() {
             await this.loadMessages();
+            await this.loadCallStatus();
             this.subscribeToEcho();
             this.pollInterval = setInterval(() => this.loadMessages(true), 6000);
+            this.callPollInterval = setInterval(() => this.loadCallStatus(), 6000);
+        },
+
+        async loadCallStatus() {
+            try {
+                const res = await fetch(`/staff/messages/${this.otherMemberId}/call`);
+                const data = await res.json();
+                this.callActive = !!data.active;
+                this.callStartedBy = data.started_by || null;
+            } catch (e) { console.error('Load call status error', e); }
+        },
+
+        async startOrJoinCall() {
+            const token = document.querySelector('meta[name="csrf-token"]').content;
+            try {
+                const res = await fetch(`/staff/messages/${this.otherMemberId}/call/start`, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                });
+                const data = await res.json();
+                if (data.active) {
+                    this.callActive = true;
+                    this.callStartedBy = data.started_by;
+                    window.open(data.meet_url, '_blank', 'noopener');
+                }
+            } catch (e) { console.error('Start call error', e); }
+        },
+
+        async endCall() {
+            const token = document.querySelector('meta[name="csrf-token"]').content;
+            try {
+                await fetch(`/staff/messages/${this.otherMemberId}/call/end`, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                });
+            } catch (e) { console.error('End call error', e); }
+            this.callActive = false;
+            this.callStartedBy = null;
         },
 
         async loadMessages(silent = false) {
@@ -104,6 +160,16 @@ function staffDirectMessages() {
         subscribeToEcho() {
             if (!window.Echo || typeof window.Echo.private !== 'function') return;
             window.Echo.private('staff.member.' + this.currentUserId)
+                .listen('StaffCallStarted', (e) => {
+                    if (e.scope !== this.callScope) return;
+                    this.callActive = true;
+                    this.callStartedBy = e.started_by;
+                })
+                .listen('StaffCallEnded', (e) => {
+                    if (e.scope !== this.callScope) return;
+                    this.callActive = false;
+                    this.callStartedBy = null;
+                })
                 .listen('StaffDirectMessageSent', (e) => {
                     if (e.message.sender_id !== this.otherMemberId) return;
                     if (this.messages.some(m => m.id === e.message.id)) return;

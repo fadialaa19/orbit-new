@@ -7,11 +7,36 @@ use App\Http\Controllers\Controller;
 use App\Models\StaffDirectMessage;
 use App\Models\StaffMember;
 use App\Models\StaffNotification;
+use App\Services\StaffCallService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class StaffDirectMessageController extends Controller
 {
+    public function callStatus(StaffMember $staffMember, StaffCallService $calls)
+    {
+        $member = Auth::guard('staff')->user();
+        $scope = StaffCallService::dmScope($member->id, $staffMember->id);
+
+        return response()->json($calls->status($scope));
+    }
+
+    public function callStart(StaffMember $staffMember, StaffCallService $calls)
+    {
+        $member = Auth::guard('staff')->user();
+        $scope = StaffCallService::dmScope($member->id, $staffMember->id);
+
+        return response()->json($calls->start($scope, $member, StaffCallService::channelsFor($scope)));
+    }
+
+    public function callEnd(StaffMember $staffMember, StaffCallService $calls)
+    {
+        $member = Auth::guard('staff')->user();
+        $scope = StaffCallService::dmScope($member->id, $staffMember->id);
+
+        return response()->json($calls->end($scope, StaffCallService::channelsFor($scope)));
+    }
+
     public function index()
     {
         $member = Auth::guard('staff')->user();

@@ -6,14 +6,34 @@ use App\Http\Controllers\Controller;
 use App\Models\StaffMember;
 use App\Models\StaffNotification;
 use App\Models\StaffTeamMessage;
+use App\Services\StaffCallService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class StaffTeamChatController extends Controller
 {
+    private const CALL_SCOPE = 'team';
+
     public function index()
     {
         return view('staff.team-chat');
+    }
+
+    public function callStatus(StaffCallService $calls)
+    {
+        return response()->json($calls->status(self::CALL_SCOPE));
+    }
+
+    public function callStart(StaffCallService $calls)
+    {
+        $member = Auth::guard('staff')->user();
+
+        return response()->json($calls->start(self::CALL_SCOPE, $member, StaffCallService::channelsFor(self::CALL_SCOPE)));
+    }
+
+    public function callEnd(StaffCallService $calls)
+    {
+        return response()->json($calls->end(self::CALL_SCOPE, StaffCallService::channelsFor(self::CALL_SCOPE)));
     }
 
     public function messages()

@@ -362,12 +362,18 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('team-chat', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'index'])->name('team-chat.index');
         Route::get('team-chat/messages', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'messages'])->name('team-chat.messages');
         Route::post('team-chat/send', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'send'])->name('team-chat.send');
+        Route::get('team-chat/call', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'callStatus'])->name('team-chat.call.status');
+        Route::post('team-chat/call/start', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'callStart'])->name('team-chat.call.start');
+        Route::post('team-chat/call/end', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'callEnd'])->name('team-chat.call.end');
 
         // الرسائل الخاصة (1-on-1) بين أي موظفين
         Route::get('messages', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'index'])->name('messages.index');
         Route::get('messages/{staffMember}', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'show'])->name('messages.show');
         Route::get('messages/{staffMember}/fetch', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'messages'])->name('messages.fetch');
         Route::post('messages/{staffMember}/send', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'send'])->name('messages.send');
+        Route::get('messages/{staffMember}/call', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'callStatus'])->name('messages.call.status');
+        Route::post('messages/{staffMember}/call/start', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'callStart'])->name('messages.call.start');
+        Route::post('messages/{staffMember}/call/end', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'callEnd'])->name('messages.call.end');
 
         Route::post('profile/status', [\App\Http\Controllers\Staff\StaffProfileController::class, 'updateStatus'])->name('profile.status');
 

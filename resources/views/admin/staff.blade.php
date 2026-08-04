@@ -96,12 +96,12 @@
         <div @click="addModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
             <div x-show="addModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg pointer-events-auto">
-                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col pointer-events-auto">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
                     <h3 class="font-black text-lg text-slate-900">إضافة موظف جديد</h3>
                     <button @click="addModal = false" class="p-2 hover:bg-slate-50 rounded-xl transition">✕</button>
                 </div>
-                <form action="{{ route('admin.staff.store') }}" method="POST" class="p-6 space-y-4">
+                <form action="{{ route('admin.staff.store') }}" method="POST" class="p-6 space-y-4 overflow-y-auto">
                     @csrf
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الاسم</label>
@@ -150,12 +150,12 @@
         <div @click="editModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
             <div x-show="editModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg pointer-events-auto">
-                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col pointer-events-auto">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
                     <h3 class="font-black text-lg text-slate-900">تعديل بيانات الموظف</h3>
                     <button @click="editModal = false" class="p-2 hover:bg-slate-50 rounded-xl transition">✕</button>
                 </div>
-                <form :action="'/admin/staff/' + current.id" method="POST" class="p-6 space-y-4">
+                <form :action="'/admin/staff/' + current.id" method="POST" class="p-6 space-y-4 overflow-y-auto">
                     @csrf
                     @method('PUT')
                     <div>

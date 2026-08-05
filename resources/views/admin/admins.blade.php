@@ -34,7 +34,7 @@
     roleDefaults: {
         super_admin: ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'admins'],
         scholarship_admin: ['dashboard', 'scholarships', 'students', 'applications'],
-        support_admin: ['dashboard', 'support', 'communities', 'official-documents', 'announcements', 'contacts']
+        support_admin: ['dashboard', 'scholarships-view', 'support', 'communities', 'official-documents', 'announcements', 'contacts']
     },
 
     // الصلاحيات المحددة تلقائياً عند فتح الواجهة لأول مرة (أو المحتفظ بها بعد فشل التحقق)
@@ -409,8 +409,8 @@
                         <template x-for="page in systemPages" :key="page.key">
                             <label class="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-100 shadow-sm cursor-pointer hover:border-navy-100 transition-all select-none">
                                 {{-- نقوم بفحص مصفوفة الـ permissions الخاصة بالمسؤول الحالي المختار عبر الـ Alpine --}}
-                                <input type="checkbox" name="permissions[]" :value="page.key" 
-                                       :checked="currentAdmin.permissions && currentAdmin.permissions.includes(page.key)"
+                                <input type="checkbox" name="permissions[]" :value="page.key"
+                                       :checked="currentAdmin.role === 'super_admin' || (currentAdmin.permissions && currentAdmin.permissions.includes(page.key))"
                                        @change="
                                             if(!currentAdmin.permissions) currentAdmin.permissions = [];
                                             if($el.checked) {

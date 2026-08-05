@@ -14,6 +14,16 @@ class AdminAdminController extends Controller
     // يغيّر صلاحياتها أو حالتها - فقط صاحب الحساب نفسه (مسجّل دخول بنفس الإيميل).
     private const PROTECTED_ADMIN_EMAILS = ['fadialaa@gmail.com', 'khaledelhobe@gmail.com'];
 
+    // يجب أن تطابق هذه القائمة تماماً مفاتيح systemPages بملف admins.blade.php
+    // - أي صفحة/صلاحية جديدة تُضاف بالواجهة لازم تُضاف هون كمان، وإلا المدير
+    // العام (اللي المفروض يملك كل الصلاحيات دايماً) رح يفقدها عند أي إضافة
+    // أو تعديل لحسابه.
+    private const ALL_PERMISSIONS = [
+        'dashboard', 'scholarships', 'scholarships-view', 'students', 'applications',
+        'support', 'communities', 'official-documents', 'announcements', 'contacts',
+        'xp', 'staff-accounts', 'export-reports', 'admins',
+    ];
+
     private function isProtectedFromOthers(User $admin): bool
     {
         foreach (self::PROTECTED_ADMIN_EMAILS as $protectedEmail) {
@@ -63,7 +73,7 @@ class AdminAdminController extends Controller
 
         // إذا كان مدير عام، بنعطيه كل الصلاحيات تلقائياً
         $permissions = $request->role === 'super_admin'
-            ? ['dashboard', 'scholarships', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'admins']
+            ? self::ALL_PERMISSIONS
             : $request->input('permissions', []);
 
         // "مخصص" مجرد خيار واجهة يعني "لا تطبّق صلاحيات افتراضية جاهزة"، وليس
@@ -132,7 +142,7 @@ class AdminAdminController extends Controller
         ]);
 
         $permissions = $request->role === 'super_admin'
-            ? ['dashboard', 'scholarships', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'admins']
+            ? self::ALL_PERMISSIONS
             : $request->input('permissions', []);
 
         // "مخصص" خيار واجهة فقط، مش قيمة صالحة في عمود role (enum) - راجع نفس الشرح في store()

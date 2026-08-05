@@ -8,6 +8,10 @@
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
 
+@php
+    $canEditScholarships = auth()->user()->role === 'super_admin' || in_array('scholarships', auth()->user()->permissions ?? []);
+@endphp
+
 <div class="max-w-full mx-auto space-y-6" x-data="{ activeTab: '{{ request()->routeIs('*.create') ? 'builder' : 'list' }}' }">
 
     @if(session('success'))
@@ -25,6 +29,7 @@
             <p class="text-xs font-bold text-slate-400 mt-1">قم بنشر منح جديدة وتعديلها أو توليد الأقسام بالذكاء الاصطناعي</p>
         </div>
 
+        @if($canEditScholarships)
         <div class="flex items-center gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-100 w-full lg:w-auto">
             <button @click="activeTab = 'list'" :class="activeTab === 'list' ? 'bg-white text-gold-600 shadow-sm font-black' : 'text-slate-400 font-bold hover:text-slate-600'" class="flex-1 lg:flex-none px-6 py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
                 📋 قائمة المنح الحالية
@@ -33,12 +38,18 @@
                 ✨ منشئ المنح الذكي
             </button>
         </div>
+        @endif
     </div>
 
     <div x-show="activeTab === 'list'" x-transition class="bg-white rounded-[2rem] shadow-sm border border-slate-50 overflow-hidden">
-        <div class="p-6 border-b border-slate-50 flex items-center justify-between">
+        <div class="p-6 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h2 class="text-sm font-black text-slate-700">قائمة المنح المنشورة بالموقع</h2>
-            <span class="bg-slate-50 border text-slate-500 font-black text-[10px] px-3 py-1 rounded-full">العدد الإجمالي: {{ $stats['total'] }}</span>
+            <div class="flex items-center gap-3">
+                <form method="GET" class="relative">
+                    <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="🔍 ابحث باسم المنحة أو الجامعة أو الدولة..." class="w-full sm:w-72 bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 transition-all">
+                </form>
+                <span class="bg-slate-50 border text-slate-500 font-black text-[10px] px-3 py-1 rounded-full whitespace-nowrap">العدد الإجمالي: {{ $stats['total'] }}</span>
+            </div>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-right border-collapse">
@@ -93,11 +104,14 @@
                                     <span x-show="!copied">🔗</span>
                                     <span x-show="copied" x-cloak class="text-emerald-600">✅</span>
                                 </button>
+                                <a href="{{ route('admin.scholarships.show', $item) }}" class="p-2 bg-slate-50 hover:bg-navy-100 hover:text-navy-700 text-slate-400 rounded-xl border transition-all" title="عرض التفاصيل الكاملة">👁️</a>
+                                @if($canEditScholarships)
                                 <a href="{{ route('admin.scholarships.edit', $item) }}" class="p-2 bg-slate-50 hover:bg-gold-100 hover:text-gold-600 text-slate-400 rounded-xl border transition-all">✏️</a>
                                 <form action="{{ route('admin.scholarships.destroy', $item) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذه المنحة نهائياً؟')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="p-2 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 text-slate-400 rounded-xl border transition-all">🗑️</button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -116,6 +130,7 @@
         @endif
     </div>
 
+    @if($canEditScholarships)
     <div x-show="activeTab === 'builder'" x-transition class="bg-white rounded-[2rem] shadow-sm border border-slate-50 overflow-hidden">
         <form action="{{ route('admin.scholarships.store') }}" method="POST" id="scholarshipForm" enctype="multipart/form-data">
             @csrf
@@ -349,6 +364,7 @@
             </div>
         </form>
     </div>
+    @endif
 </div>
 
 <style>
@@ -362,6 +378,7 @@
     .word-editor-card .ql-editor img { max-width: 100%; height: auto; border-radius: 0.5rem; }
 </style>
 
+@if($canEditScholarships)
 <script>
 const editors = {};
 
@@ -623,4 +640,5 @@ function setupCoverImageResize(inputId, targetW, targetH) {
 setupCoverImageResize('main_image_input', 1600, 320);
 setupCoverImageResize('main_image_mobile_input', 800, 400);
 </script>
+@endif
 @endsection

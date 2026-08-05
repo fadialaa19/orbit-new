@@ -128,15 +128,19 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
 
     // 2️⃣ إدارة المنح الدراسية - العرض (index/show) متاح لصلاحية scholarships
     // الكاملة أو scholarships-view للقراءة فقط، أما الإضافة/التعديل/الحذف
-    // فتبقى محصورة بصلاحية scholarships الكاملة
-    Route::middleware(['check.permission:scholarships,scholarships-view'])->group(function () {
-        Route::resource('scholarships', AdminScholarshipController::class)->only(['index', 'show']);
-    });
+    // فتبقى محصورة بصلاحية scholarships الكاملة.
+    // ملاحظة مهمة: مجموعة except (فيها create بمسار ثابت admin/scholarships/create)
+    // يجب أن تُسجَّل قبل مجموعة only(['index','show']) (فيها show بمسار متغيّر
+    // admin/scholarships/{scholarship})، وإلا Laravel رح يفسّر "create" كقيمة
+    // {scholarship} لأن الراوت الديناميكي سُجّل أولاً، فتطلع 404.
     Route::middleware(['check.permission:scholarships'])->group(function () {
         Route::resource('scholarships', AdminScholarshipController::class)->except(['index', 'show']);
         Route::post('/scholarships/generate-sections', [AdminScholarshipController::class, 'generateAllSections'])->name('scholarships.generate-sections');
         Route::post('/scholarships/ai-autofill-text', [AdminScholarshipController::class, 'aiAutofillFromText'])->name('scholarships.ai-autofill-text');
         Route::post('/scholarships/rich-text/upload-image', [ScholarshipRichTextUploadController::class, 'uploadImage'])->name('scholarships.rich-text.upload-image');
+    });
+    Route::middleware(['check.permission:scholarships,scholarships-view'])->group(function () {
+        Route::resource('scholarships', AdminScholarshipController::class)->only(['index', 'show']);
     });
 
     // 3️⃣ إدارة الطلاب

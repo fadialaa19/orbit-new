@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 class AdminScholarshipController extends Controller
 {
     // دالة خاصة لتجهيز البيانات المشتركة للصفحة مع تحديث فوري للمنح المنتهية
-    private function getCommonData()
+    private function getCommonData(?string $search = null)
     {
         // خطوة ذكية ولحظية: تحويل أي منحة نشطة وتجاوزت الـ deadline إلى closed فوراً عند تحميل الصفحة
         Scholarship::where('status', 'active')
@@ -19,9 +19,21 @@ class AdminScholarshipController extends Controller
             ->where('deadline', '<', now()->startOfDay())
             ->update(['status' => 'closed']);
 
+        $query = Scholarship::latest();
+
+        if (filled($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title_ar', 'like', "%{$search}%")
+                  ->orWhere('title_en', 'like', "%{$search}%")
+                  ->orWhere('university', 'like', "%{$search}%")
+                  ->orWhere('country', 'like', "%{$search}%");
+            });
+        }
+
         // الآن نقوم بجلب البيانات والإحصائيات وهي محدثة 100% وبشكل صحيح
         return [
-            'scholarships' => Scholarship::latest()->paginate(10),
+            'scholarships' => $query->paginate(10)->withQueryString(),
+            'search' => $search,
             'stats' => [
                 'total' => Scholarship::count(),
                 'active' => Scholarship::where('status', 'active')->count(),
@@ -30,14 +42,24 @@ class AdminScholarshipController extends Controller
         ];
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.scholarships', $this->getCommonData());
+        return view('admin.scholarships', $this->getCommonData($request->search));
     }
 
     public function create()
     {
         return view('admin.scholarships', $this->getCommonData());
+    }
+
+    /**
+     * عرض مختصر ومنسّق لتفاصيل منحة واحدة - مخصص لمساعدة الدعم الفني
+     * بإعطاء الطلاب سعر التقديم من خلالنا وباقي التفاصيل بسرعة، بدون
+     * الحاجة لصلاحية التعديل الكاملة (متاح لصلاحية scholarships-view).
+     */
+    public function show(Scholarship $scholarship)
+    {
+        return view('admin.scholarships.show', compact('scholarship'));
     }
 
     public function store(Request $request)

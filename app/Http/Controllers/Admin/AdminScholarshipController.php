@@ -86,6 +86,7 @@ class AdminScholarshipController extends Controller
         'tags' => 'nullable|array',
         'application_url' => 'nullable|url|max:500',
         'apply_via_us_link' => 'nullable|url|max:500',
+        'price' => 'nullable|numeric|min:0|max:99999999.99',
         'main_image' => 'nullable|image|max:2048',
         'main_image_mobile' => 'nullable|image|max:2048',
         'logo_image' => 'nullable|image|max:1048',
@@ -114,13 +115,11 @@ class AdminScholarshipController extends Controller
         $data['recommended_tags'] = [];
     }
 
-    // ملاحظة: عمود price مخصص لسعر خدمة "التقديم عن طريقنا" (راجع تعليق العمود
-    // بالمايجريشن: "Price for Apply via Us service; NULL means free grant") - لا
-    // علاقة له بنص financial_value الوصفي (زي "راتب شهري 1800 يورو، عقد 3 سنوات").
-    // محاولة استخراج رقم من هذا النص عبر تجريد كل شي غير رقمي كانت تلصق كل الأرقام
-    // المتفرقة ببعض (سنوات + مبلغ + نسبة%) فتنتج رقماً ضخماً يتجاوز حجم العمود
-    // ويُسقط الحفظ بالكامل (SQL Out of range). العمود يبقى فارغاً (يعني منحة
-    // مجانية) ما لم تتوفر لاحقاً خانة إدخال مخصصة فعلاً لسعر الخدمة.
+    // عمود price مخصص لسعر خدمة "التقديم عن طريقنا" (راجع تعليق العمود بالمايجريشن:
+    // "Price for Apply via Us service; NULL means free grant") - لا علاقة له بنص
+    // financial_value الوصفي (زي "راتب شهري 1800 يورو، عقد 3 سنوات"). يُدخله الأدمن
+    // يدوياً من خانة مخصصة فقط، ولا يُستنتج أبداً من نص حر لتفادي أرقام خاطئة.
+    $data['price'] = $request->filled('price') ? $request->input('price') : null;
 
     // ضمان عدم تصفير الفلاتر الأساسية
     $data['tags'] = $request->has('tags') ? $request->input('tags') : [];
@@ -202,6 +201,7 @@ public function update(Request $request, Scholarship $scholarship)
         'tags' => 'nullable|array',
         'application_url' => 'nullable|url|max:500',
         'apply_via_us_link' => 'nullable|url|max:500',
+        'price' => 'nullable|numeric|min:0|max:99999999.99',
         'status' => 'required|in:active,closed',
         'main_image' => 'nullable|image|max:2048',
         'main_image_mobile' => 'nullable|image|max:2048',
@@ -229,9 +229,9 @@ public function update(Request $request, Scholarship $scholarship)
         $data['recommended_tags'] = [];
     }
 
-    // ملاحظة: عمود price مخصص لسعر خدمة "التقديم عن طريقنا" ولا علاقة له بنص
-    // financial_value الوصفي - راجع نفس الشرح المفصّل في store() أعلاه. لا نلمسه
-    // هون فيبقى محتفظاً بقيمته الحالية بدل ما نستنتج رقماً خاطئاً من النص.
+    // عمود price - راجع نفس الشرح المفصّل في store() أعلاه. يُحدَّث فقط من خانة
+    // الإدخال المخصصة؛ ترك الخانة فارغة يعني منحة مجانية (NULL) وليس "بدون تغيير".
+    $data['price'] = $request->filled('price') ? $request->input('price') : null;
 
     // حماية الفلاتر عند التعديل: إذا لم يتم اختيار أي checkbox، نحتفظ بالقديم ولا نحذفه بالكامل
     $data['tags'] = $request->has('tags') ? $request->input('tags') : $scholarship->tags;

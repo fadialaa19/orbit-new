@@ -100,6 +100,12 @@
                             <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">رابط "التقديم عن طريقنا" (واتساب / تيليجرام)</label>
                             <input type="url" name="apply_via_us_link" value="{{ old('apply_via_us_link', $scholarship->apply_via_us_link) }}" placeholder="https://wa.me/9705xxxxxxx" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none text-left">
                         </div>
+
+                        <div>
+                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">سعر خدمة "التقديم عن طريقنا" ($)</label>
+                            <input type="number" name="price" min="0" step="1" value="{{ old('price', $scholarship->price) }}" placeholder="مثال: 150" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none">
+                            <p class="text-[10px] text-slate-400 mt-1.5">اتركه فارغاً إذا كانت المنحة مجانية بالكامل. هذا هو السعر الذي يظهر للدعم الفني بصفحة تفاصيل المنحة.</p>
+                        </div>
                     </div>
 
                     {{-- قسم رفع ملفات وصور المنحة --}}

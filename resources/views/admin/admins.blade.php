@@ -15,7 +15,8 @@
     // 1️⃣ تم تحديث الصفحات لتطابق الباك إند تماماً
     systemPages: [
         { key: 'dashboard', name: 'الرئيسية والإحصائيات', icon: '📊', color: 'indigo' },
-        { key: 'scholarships', name: 'إدارة المنح الدراسية', icon: '🎓', color: 'emerald' },
+        { key: 'scholarships', name: 'إدارة المنح الدراسية (إضافة وتعديل)', icon: '🎓', color: 'emerald' },
+        { key: 'scholarships-view', name: 'عرض تفاصيل المنح فقط (بدون تعديل)', icon: '👁️', color: 'emerald' },
         { key: 'students', name: 'إدارة الطلاب', icon: '👨‍🎓', color: 'blue' },
         { key: 'applications', name: 'طلبات التقديم والعمليات', icon: '📥', color: 'amber' },
         { key: 'support', name: 'الدعم الفني والرسائل', icon: '💬', color: 'purple' },
@@ -25,19 +26,20 @@
         { key: 'contacts', name: 'رسائل اتصل بنا والآراء', icon: '✉️', color: 'rose' },
         { key: 'xp', name: 'التحكم بنقاط XP للطلاب', icon: '🎮', color: 'gold' },
         { key: 'staff-accounts', name: 'إدارة حسابات نظام مهام الموظفين', icon: '🧑‍💼', color: 'indigo' },
+        { key: 'export-reports', name: 'تصدير تقرير بيانات الطلاب الكامل', icon: '📤', color: 'lime' },
         { key: 'admins', name: 'إدارة المدراء والصلاحيات والإعدادات', icon: '🔐', color: 'slate' }
     ],
 
     // 2️⃣ تصحيح المسميات الافتراضية للأدوار لتطابق الـ keys بالكتب تماماً
     roleDefaults: {
-        super_admin: ['dashboard', 'scholarships', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'admins'],
+        super_admin: ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'admins'],
         scholarship_admin: ['dashboard', 'scholarships', 'students', 'applications'],
         support_admin: ['dashboard', 'support', 'communities', 'official-documents', 'announcements', 'contacts']
     },
 
     // الصلاحيات المحددة تلقائياً عند فتح الواجهة لأول مرة (أو المحتفظ بها بعد فشل التحقق)
     addRole: @js(old('form_name') === 'add' ? old('role', 'super_admin') : 'super_admin'),
-    addPermissions: @js(old('form_name') === 'add' ? old('permissions', ['dashboard', 'scholarships', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'admins']) : ['dashboard', 'scholarships', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'admins']),
+    addPermissions: @js(old('form_name') === 'add' ? old('permissions', ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'admins']) : ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'admins']),
     
     // دالة لتحديث الصلاحيات تلقائياً عند تغيير الدور في الإضافة
     updateAddPermissions() {
@@ -170,6 +172,7 @@
                                             $labels = [
                                                 'dashboard' => 'الرئيسية',
                                                 'scholarships' => 'المنح',
+                                                'scholarships-view' => 'عرض المنح',
                                                 'students' => 'الطلاب',
                                                 'applications' => 'الطلبات',
                                                 'support' => 'الدعم',
@@ -179,6 +182,7 @@
                                                 'contacts' => 'اتصل بنا',
                                                 'xp' => 'نقاط XP',
                                                 'staff-accounts' => 'حسابات الموظفين',
+                                                'export-reports' => 'تصدير التقارير',
                                                 'admins' => 'الصلاحيات'
                                             ];
                                         @endphp

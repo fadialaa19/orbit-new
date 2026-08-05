@@ -8,6 +8,12 @@
     assignModal: false,
     rejectModal: false,
     rejectTaskId: null,
+    editModal: false,
+    editTask: {},
+    openEdit(task) {
+        this.editTask = { ...task };
+        this.editModal = true;
+    },
 }">
     <style>[x-cloak] { display: none !important; }</style>
 
@@ -101,6 +107,14 @@
                         <td class="px-6 py-5 text-left">
                             <div class="flex items-center gap-2 justify-end">
                                 <a href="{{ route('staff.tasks.show', $task) }}" class="px-4 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black hover:bg-slate-200 shadow-sm transition-all">عرض</a>
+                                <button @click="openEdit(@js([
+                                    'id' => $task->id,
+                                    'title' => $task->title,
+                                    'description' => $task->description,
+                                    'assigned_to' => $task->assigned_to,
+                                    'priority' => $task->priority,
+                                    'deadline_at' => $task->deadline_at->format('Y-m-d\TH:i'),
+                                ]))" class="px-4 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black hover:bg-slate-200 shadow-sm transition-all">تعديل</button>
                                 @if($task->status === 'submitted')
                                     <form action="{{ route('staff.manage.approve', $task) }}" method="POST" class="inline">
                                         @csrf
@@ -182,6 +196,65 @@
                     </div>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">تعيين المهمة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- مودال تعديل مهمة --}}
+    <div x-show="editModal" x-cloak class="fixed inset-0 z-[100]">
+        <div @click="editModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
+            <div x-show="editModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto pointer-events-auto">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-black text-lg text-slate-900">تعديل المهمة</h3>
+                    <button @click="editModal = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <form :action="'/staff/manage/' + editTask.id" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
+                    @csrf
+                    @method('PUT')
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">عنوان المهمة</label>
+                        <input type="text" name="title" x-model="editTask.title" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف (اختياري)</label>
+                        <textarea name="description" x-model="editTask.description" rows="3" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">استبدال الملف المرفق (اختياري)</label>
+                        <input type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-gold-100 file:text-gold-700 file:font-black file:text-xs">
+                        <p class="text-[10px] text-slate-400 mt-1">اتركه فارغاً للإبقاء على الملف الحالي (إن وُجد)</p>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">تعيين إلى</label>
+                        <select name="assigned_to" x-model="editTask.assigned_to" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                            @foreach($members as $m)
+                                <option value="{{ $m->id }}">{{ $m->name }} ({{ $m->job_title ?: $m->staff_role }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الأولوية</label>
+                            <select name="priority" x-model="editTask.priority" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                                <option value="low">منخفضة</option>
+                                <option value="medium">متوسطة</option>
+                                <option value="high">عالية</option>
+                                <option value="urgent">عاجلة</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الموعد النهائي</label>
+                            <input type="datetime-local" name="deadline_at" x-model="editTask.deadline_at" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                        </div>
+                    </div>
+                    <div class="pt-4">
+                        <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">حفظ التعديلات</button>
                     </div>
                 </form>
             </div>

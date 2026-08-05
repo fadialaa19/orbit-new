@@ -32,7 +32,8 @@ Route::get('/sitemap.xml', function () {
 
 Route::get('/', function () {
     $testimonials = \App\Models\Testimonial::active()->latest()->take(3)->get();
-    $teamMembers = \App\Models\User::admins()->where('status', 'active')->where('show_on_team', true)->get();
+    $teamMembers = \App\Models\User::admins()->where('status', 'active')->where('show_on_team', true)->get()
+        ->concat(\App\Models\StaffMember::where('status', 'active')->where('show_on_site', true)->get());
 
     $stats = [
         'students' => \App\Models\User::where('role', 'student')->count(),
@@ -112,6 +113,11 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // 1️⃣ لوحة التحكم الرئيسية (متاحة لكل من يملك صلاحية dashboard)
     Route::middleware(['check.permission:dashboard'])->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    });
+
+    // تصدير تقرير بيانات الطلاب - صلاحية مستقلة تُمنح لمن نحدده، بغض النظر
+    // عن صلاحية dashboard
+    Route::middleware(['check.permission:export-reports'])->group(function () {
         Route::get('/dashboard/export-students', [AdminDashboardController::class, 'exportStudentsReport'])->name('dashboard.export-students');
     });
 
@@ -120,9 +126,14 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications.index');
     Route::get('/search', [\App\Http\Controllers\Admin\SearchController::class, 'globalSearch'])->name('search');
 
-    // 2️⃣ إدارة المنح الدراسية
+    // 2️⃣ إدارة المنح الدراسية - العرض (index/show) متاح لصلاحية scholarships
+    // الكاملة أو scholarships-view للقراءة فقط، أما الإضافة/التعديل/الحذف
+    // فتبقى محصورة بصلاحية scholarships الكاملة
+    Route::middleware(['check.permission:scholarships,scholarships-view'])->group(function () {
+        Route::resource('scholarships', AdminScholarshipController::class)->only(['index', 'show']);
+    });
     Route::middleware(['check.permission:scholarships'])->group(function () {
-        Route::resource('scholarships', AdminScholarshipController::class);
+        Route::resource('scholarships', AdminScholarshipController::class)->except(['index', 'show']);
         Route::post('/scholarships/generate-sections', [AdminScholarshipController::class, 'generateAllSections'])->name('scholarships.generate-sections');
         Route::post('/scholarships/ai-autofill-text', [AdminScholarshipController::class, 'aiAutofillFromText'])->name('scholarships.ai-autofill-text');
         Route::post('/scholarships/rich-text/upload-image', [ScholarshipRichTextUploadController::class, 'uploadImage'])->name('scholarships.rich-text.upload-image');
@@ -372,11 +383,15 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('messages/{staffMember}', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'show'])->name('messages.show');
         Route::get('messages/{staffMember}/fetch', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'messages'])->name('messages.fetch');
         Route::post('messages/{staffMember}/send', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'send'])->name('messages.send');
+        Route::delete('messages/message/{message}', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'destroy'])->name('messages.destroy');
         Route::get('messages/{staffMember}/call', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'callStatus'])->name('messages.call.status');
         Route::post('messages/{staffMember}/call/start', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'callStart'])->name('messages.call.start');
         Route::post('messages/{staffMember}/call/end', [\App\Http\Controllers\Staff\StaffDirectMessageController::class, 'callEnd'])->name('messages.call.end');
 
         Route::post('profile/status', [\App\Http\Controllers\Staff\StaffProfileController::class, 'updateStatus'])->name('profile.status');
+        Route::get('profile', [\App\Http\Controllers\Staff\StaffProfileController::class, 'edit'])->name('profile.edit');
+        Route::post('profile', [\App\Http\Controllers\Staff\StaffProfileController::class, 'update'])->name('profile.update');
+        Route::post('profile/password', [\App\Http\Controllers\Staff\StaffProfileController::class, 'updatePassword'])->name('profile.password');
 
         // الاجتماعات - أي موظف يشوف اجتماعاته، والجدولة/الإلغاء للمدير فقط
         Route::get('meetings', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'index'])->name('meetings.index');
@@ -385,12 +400,15 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::middleware('staff.role:manager')->group(function () {
             Route::get('manage', [StaffManageController::class, 'index'])->name('manage.index');
             Route::post('manage', [StaffManageController::class, 'store'])->name('manage.store');
+            Route::put('manage/{task}', [StaffManageController::class, 'update'])->name('manage.update');
             Route::post('manage/{task}/approve', [StaffManageController::class, 'approve'])->name('manage.approve');
             Route::post('manage/{task}/reject', [StaffManageController::class, 'reject'])->name('manage.reject');
             Route::delete('manage/{task}', [StaffManageController::class, 'destroy'])->name('manage.destroy');
 
             Route::post('meetings', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'store'])->name('meetings.store');
             Route::delete('meetings/{meeting}', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'destroy'])->name('meetings.destroy');
+
+            Route::post('team-chat/purge-files', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'purgeAllFiles'])->name('team-chat.purge-files');
         });
 
         // لوحة الأداء - للمدير ومراقب الأداء

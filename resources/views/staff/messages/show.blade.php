@@ -63,13 +63,19 @@
                 <p class="text-center text-slate-300 text-xs font-bold py-10">ابدأ المحادثة 👋</p>
             </template>
             <template x-for="msg in messages" :key="msg.id">
-                <div class="flex gap-3" :class="msg.sender_id === currentUserId ? 'flex-row-reverse' : ''">
+                <div class="flex gap-3 group/msg" :class="msg.sender_id === currentUserId ? 'flex-row-reverse' : ''">
                     <div class="max-w-[75%]">
-                        <div class="rounded-2xl px-4 py-2.5 text-sm font-bold relative"
-                             :class="[msg.sender_id === currentUserId ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700', msg.is_urgent ? 'ring-2 ring-rose-400' : '']">
-                            <span x-show="msg.is_urgent" class="block text-[10px] font-black text-rose-400 mb-1">🚨 مستعجلة</span>
-                            <p x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
-                            <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender_id === currentUserId ? 'text-white' : 'text-gold-600'">📎 مرفق</a>
+                        <div class="flex items-center gap-1.5" :class="msg.sender_id === currentUserId ? 'flex-row-reverse' : ''">
+                            <div class="rounded-2xl px-4 py-2.5 text-sm font-bold relative"
+                                 :class="[msg.sender_id === currentUserId ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700', msg.is_urgent ? 'ring-2 ring-rose-400' : '']">
+                                <span x-show="msg.is_urgent" class="block text-[10px] font-black text-rose-400 mb-1">🚨 مستعجلة</span>
+                                <p x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
+                                <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender_id === currentUserId ? 'text-white' : 'text-gold-600'">📎 مرفق</a>
+                            </div>
+                            <button type="button" x-show="msg.sender_id === currentUserId" @click="deleteMessage(msg.id)"
+                                    class="opacity-0 group-hover/msg:opacity-100 p-1.5 text-slate-300 hover:text-rose-500 transition shrink-0" title="حذف الرسالة">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
                         </div>
                         <p class="text-[9px] text-slate-300 font-bold mt-1" :class="msg.sender_id === currentUserId ? 'text-left' : ''" x-text="msg.sender_id === currentUserId ? (msg.read_at ? '✓✓ تمت القراءة' : '✓ تم الإرسال') : ''"></p>
                     </div>
@@ -214,7 +220,25 @@ function staffDirectMessages() {
                     if (e.message.is_urgent) {
                         this.playUrgentBeep();
                     }
+                })
+                .listen('StaffDirectMessageDeleted', (e) => {
+                    this.messages = this.messages.filter(m => m.id !== e.id);
                 });
+        },
+
+        async deleteMessage(id) {
+            if (!confirm('حذف هذه الرسالة نهائياً؟')) return;
+            const token = document.querySelector('meta[name="csrf-token"]').content;
+            try {
+                const res = await fetch(`/staff/messages/message/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                });
+                const data = await res.json();
+                if (data.success) {
+                    this.messages = this.messages.filter(m => m.id !== id);
+                }
+            } catch (e) { console.error('Delete DM error', e); }
         },
 
         async send() {

@@ -26,10 +26,18 @@
             <h1 class="text-2xl font-black text-slate-900 leading-tight">إدارة الطلاب</h1>
             <p class="text-xs font-bold text-slate-400 mt-1">عرض وتحليل بيانات جميع المنتسبين للنظام</p>
         </div>
-        <button @click="addModal = true" class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm shadow-lg shadow-gold-100 hover:bg-gold-700 hover:-translate-y-0.5 transition-all flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
-            إضافة طالب جديد
-        </button>
+        <div class="flex items-center gap-3">
+            @if(auth()->user()->role === 'super_admin' || in_array('export-reports', auth()->user()->permissions ?? []))
+            <a href="{{ route('admin.dashboard.export-students') }}" class="bg-white text-slate-700 border border-slate-200 px-6 py-3 rounded-2xl font-black text-sm shadow-sm hover:bg-slate-50 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                تصدير التقارير
+            </a>
+            @endif
+            <button @click="addModal = true" class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm shadow-lg shadow-gold-100 hover:bg-gold-700 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+                إضافة طالب جديد
+            </button>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">

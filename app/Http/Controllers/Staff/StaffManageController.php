@@ -82,6 +82,48 @@ class StaffManageController extends Controller
         return redirect()->route('staff.manage.index')->with('success', 'تم تعيين المهمة بنجاح');
     }
 
+    public function update(Request $request, StaffTask $task)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string|max:2000',
+            'attachment' => 'nullable|file|max:10240|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip',
+            'assigned_to' => 'required|exists:staff_members,id',
+            'priority' => 'required|in:low,medium,high,urgent',
+            'deadline_at' => 'required|date',
+        ]);
+
+        if ($request->hasFile('attachment')) {
+            if ($task->attachment_path) {
+                \Storage::disk('public')->delete($task->attachment_path);
+            }
+            $validated['attachment_path'] = $request->file('attachment')->store('staff_task_attachments', 'public');
+        }
+        unset($validated['attachment']);
+
+        $reassigned = (int) $validated['assigned_to'] !== $task->assigned_to;
+
+        $task->update($validated);
+
+        if ($reassigned) {
+            StaffNotification::notify(
+                $task->assigned_to,
+                'task_assigned',
+                'مهمة جديدة: ' . $task->title,
+                'الموعد النهائي: ' . $task->deadline_at->format('Y-m-d H:i'),
+                $task->id
+            );
+
+            try {
+                $task->assignee->notify(new StaffTaskAssigned($task));
+            } catch (\Throwable $e) {
+                \Log::warning('Task reassignment email failed: ' . $e->getMessage());
+            }
+        }
+
+        return redirect()->route('staff.manage.index')->with('success', 'تم تعديل المهمة.');
+    }
+
     public function approve(StaffTask $task)
     {
         abort_unless($task->status === 'submitted', 422, 'المهمة لسا ما تسلّمت.');

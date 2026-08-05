@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Events\StaffDirectMessageDeleted;
 use App\Events\StaffDirectMessageSent;
 use App\Http\Controllers\Controller;
 use App\Models\StaffDirectMessage;
@@ -10,6 +11,7 @@ use App\Models\StaffNotification;
 use App\Services\StaffCallService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class StaffDirectMessageController extends Controller
 {
@@ -136,6 +138,28 @@ class StaffDirectMessageController extends Controller
         }
 
         return response()->json(['success' => true, 'message' => $this->format($message)]);
+    }
+
+    public function destroy(StaffDirectMessage $message)
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless($message->sender_id === $member->id, 403);
+
+        if ($message->file_path) {
+            Storage::disk('public')->delete($message->file_path);
+        }
+
+        $messageId = $message->id;
+        $otherPartyId = $message->recipient_id;
+        $message->delete();
+
+        try {
+            broadcast(new StaffDirectMessageDeleted($messageId, $otherPartyId));
+        } catch (\Throwable $e) {
+            \Log::warning('Staff DM delete broadcast failed: ' . $e->getMessage());
+        }
+
+        return response()->json(['success' => true]);
     }
 
     private function format(StaffDirectMessage $m): array

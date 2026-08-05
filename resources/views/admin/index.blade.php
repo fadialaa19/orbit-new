@@ -151,12 +151,6 @@
             <span class="font-black text-sm">تسجيل طالب يدوياً</span>
         </a>
 @endif
-        @if(auth()->user()->role === 'super_admin')
-        <a href="{{ route('admin.dashboard.export-students') }}" class="flex items-center justify-center gap-3 p-5 bg-white text-slate-700 border border-slate-200 rounded-[1.5rem] hover:bg-slate-50 transition-all shadow-sm">
-            <svg class="w-5 h-5 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            <span class="font-black text-sm">تصدير التقارير</span>
-        </a>
-        @endif
     </div>
 </div>
 @endsection

@@ -38,6 +38,7 @@ class AdminStaffController extends Controller
             'staff_role' => $validated['staff_role'],
             'status' => 'active',
             'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
+            'show_on_site' => $request->boolean('show_on_site'),
         ]);
 
         return redirect()->route('admin.staff.index')->with('success', 'تم إضافة الموظف بنجاح');
@@ -62,6 +63,7 @@ class AdminStaffController extends Controller
             'staff_role' => $validated['staff_role'],
             'status' => $validated['status'],
             'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
+            'show_on_site' => $request->boolean('show_on_site'),
         ];
 
         if (!empty($validated['password'])) {

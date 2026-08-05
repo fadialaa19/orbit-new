@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Staff;
 
 use App\Events\StaffTeamMessageDeleted;
 use App\Http\Controllers\Controller;
+use App\Models\StaffDirectMessage;
 use App\Models\StaffMember;
 use App\Models\StaffNotification;
 use App\Models\StaffTeamMessage;
@@ -18,7 +19,14 @@ class StaffTeamChatController extends Controller
 
     public function index()
     {
-        return view('staff.team-chat');
+        $member = Auth::guard('staff')->user();
+
+        $members = StaffMember::where('id', '!=', $member->id)
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        return view('staff.team-chat', compact('members'));
     }
 
     public function callStatus(StaffCallService $calls)
@@ -40,6 +48,27 @@ class StaffTeamChatController extends Controller
     public function callEnd(StaffCallService $calls)
     {
         return response()->json($calls->end(self::CALL_SCOPE, StaffCallService::channelsFor(self::CALL_SCOPE)));
+    }
+
+    // إجراء أمني: تفريغ كل الملفات المرسلة سابقاً (شات الفريق + الرسائل
+    // الخاصة كلها) دفعة وحدة، بدون حذف نص الرسائل - تحسباً لأي تسريب
+    // بيانات. متاح للمدير فقط.
+    public function purgeAllFiles()
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless($member->isManager(), 403);
+
+        $deleted = 0;
+
+        foreach ([StaffTeamMessage::class, StaffDirectMessage::class] as $model) {
+            $model::whereNotNull('file_path')->each(function ($row) use (&$deleted) {
+                Storage::disk('public')->delete($row->file_path);
+                $row->update(['file_path' => null]);
+                $deleted++;
+            });
+        }
+
+        return redirect()->back()->with('success', "تم تفريغ {$deleted} ملف من كل المحادثات نهائياً.");
     }
 
     public function messages()

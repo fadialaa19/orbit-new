@@ -45,8 +45,6 @@ class AdminDashboardController extends Controller
      */
     public function exportStudentsReport()
     {
-        abort_unless(auth()->user()->role === 'super_admin', 403);
-
         $filename = 'students-full-report-' . now()->format('Y-m-d') . '.csv';
 
         $headers = [

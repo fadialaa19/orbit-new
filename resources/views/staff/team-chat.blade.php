@@ -5,6 +5,9 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto" x-data="staffTeamChat()" x-init="init()">
+    @if(session('success'))
+        <div class="bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-bold px-5 py-3 rounded-2xl mb-4">{{ session('success') }}</div>
+    @endif
     <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col" style="height: calc(100vh - 180px);">
         <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
             <div class="w-11 h-11 bg-gold-600 rounded-2xl flex items-center justify-center text-white text-lg">👥</div>
@@ -31,6 +34,17 @@
                 </button>
             </div>
         </div>
+
+        @if(auth()->guard('staff')->user()->isManager())
+        <form action="{{ route('staff.team-chat.purge-files') }}" method="POST" class="px-4 py-2 border-b border-slate-50 flex items-center justify-end"
+              onsubmit="return confirm('تحذير: هذا الإجراء سيحذف نهائياً كل الملفات المرسلة سابقاً بشات الفريق وكل الرسائل الخاصة، بدون إمكانية التراجع. متأكد؟');">
+            @csrf
+            <button type="submit" class="text-[10px] font-black text-rose-400 hover:text-rose-600 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <span>تفريغ كل الملفات المرسلة (شات الفريق + الرسائل الخاصة)</span>
+            </button>
+        </form>
+        @endif
 
         <div x-show="pendingShare" x-cloak class="p-4 bg-sky-50 border-b border-sky-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <p class="text-[11px] font-bold text-sky-700 shrink-0">📋 الصق رابط الاجتماع اللي فتحناه بتاب جديد:</p>
@@ -69,12 +83,20 @@
             </template>
         </div>
 
-        <form @submit.prevent="send()" class="p-4 border-t border-slate-100 flex items-center gap-3">
+        <form @submit.prevent="send()" class="p-4 border-t border-slate-100 flex items-center gap-3 relative">
+            <div x-show="showMentions" x-cloak class="absolute bottom-full right-4 mb-2 w-56 max-h-48 overflow-y-auto bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-20">
+                <template x-if="mentionResults.length === 0">
+                    <p class="px-4 py-2 text-[11px] font-bold text-slate-300">لا يوجد تطابق</p>
+                </template>
+                <template x-for="m in mentionResults" :key="m.id">
+                    <button type="button" @click="pickMention(m)" class="w-full text-right px-4 py-2 text-xs font-bold text-slate-700 hover:bg-gold-50 hover:text-gold-700 transition" x-text="m.name"></button>
+                </template>
+            </div>
             <input type="file" x-ref="fileInput" class="hidden" @change="fileSelected = $event.target.files[0]">
             <button type="button" @click="$refs.fileInput.click()" class="p-2.5 text-slate-400 hover:text-gold-600 transition shrink-0" title="إرفاق ملف">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
             </button>
-            <input type="text" x-model="input" placeholder="اكتب رسالة... (@اسم للتنبيه)" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500 outline-none">
+            <input type="text" x-ref="messageInput" x-model="input" @input="onInputChange()" @keydown.escape="showMentions = false" placeholder="اكتب رسالة... (@اسم للتنبيه)" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500 outline-none">
             <button type="submit" class="bg-gold-600 hover:bg-gold-700 text-white px-5 py-3 rounded-2xl font-black text-sm transition shrink-0">إرسال</button>
         </form>
         <p x-show="fileSelected" class="px-4 pb-3 text-[10px] text-slate-400 font-bold" x-text="fileSelected ? '📎 ' + fileSelected.name : ''"></p>
@@ -89,6 +111,9 @@ function staffTeamChat() {
         fileSelected: null,
         currentUserId: {{ auth()->guard('staff')->id() }},
         isManager: {{ auth()->guard('staff')->user()->isManager() ? 'true' : 'false' }},
+        members: @json($members),
+        showMentions: false,
+        mentionResults: [],
         callActive: false,
         callUrl: null,
         callStartedBy: null,
@@ -200,6 +225,24 @@ function staffTeamChat() {
                 });
         },
 
+        onInputChange() {
+            const match = this.input.match(/@([\p{L}\p{N}_]*)$/u);
+            if (!match) {
+                this.showMentions = false;
+                return;
+            }
+            const query = match[1].toLowerCase();
+            this.mentionResults = this.members.filter(m => m.name.toLowerCase().includes(query)).slice(0, 6);
+            this.showMentions = true;
+        },
+
+        pickMention(member) {
+            const firstName = member.name.trim().split(' ')[0];
+            this.input = this.input.replace(/@([\p{L}\p{N}_]*)$/u, '@' + firstName + ' ');
+            this.showMentions = false;
+            this.$nextTick(() => this.$refs.messageInput.focus());
+        },
+
         async send() {
             if (!this.input.trim() && !this.fileSelected) return;
             const formData = new FormData();
@@ -218,6 +261,7 @@ function staffTeamChat() {
                     this.messages.push(data.message);
                     this.input = '';
                     this.fileSelected = null;
+                    this.showMentions = false;
                     this.$refs.fileInput.value = '';
                     this.scrollToBottom();
                 }

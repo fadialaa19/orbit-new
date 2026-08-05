@@ -85,13 +85,17 @@
         @if($staff)
         <div class="p-6 border-t border-slate-50 bg-slate-50/30" x-data="{ statusOpen: false, status: @js($staff->custom_status) }">
             <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
-                <div class="w-10 h-10 bg-navy-800 rounded-xl flex items-center justify-center text-white text-sm font-black uppercase shrink-0">
-                    {{ mb_substr($staff->name, 0, 1) }}
-                </div>
-                <div class="truncate flex-1">
+                <a href="{{ route('staff.profile.edit') }}" class="w-10 h-10 bg-navy-800 rounded-xl flex items-center justify-center text-white text-sm font-black uppercase shrink-0 overflow-hidden" title="ملفي الشخصي">
+                    @if($staff->avatar)
+                        <img src="{{ $staff->avatar }}" class="w-full h-full object-cover">
+                    @else
+                        {{ mb_substr($staff->name, 0, 1) }}
+                    @endif
+                </a>
+                <a href="{{ route('staff.profile.edit') }}" class="truncate flex-1">
                     <p class="text-xs font-black text-slate-900 leading-none">{{ $staff->name }}</p>
                     <p class="text-[10px] text-slate-400 font-bold mt-1">{{ $staff->job_title ?: match($staff->staff_role) { 'manager' => 'مدير المهام', 'monitor' => 'مراقب الأداء', default => 'موظف' } }}</p>
-                </div>
+                </a>
                 <button @click="statusOpen = !statusOpen" class="p-1.5 text-slate-300 hover:text-gold-600 transition shrink-0" title="تغيير الحالة">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a4 4 0 01-1.414.94l-3.114 1.212a.5.5 0 01-.65-.65l1.212-3.114a4 4 0 01.94-1.414z"/></svg>
                 </button>

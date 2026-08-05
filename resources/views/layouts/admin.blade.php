@@ -44,7 +44,7 @@
         @php
             $canDashboard = auth()->user()->role === 'super_admin' || in_array('dashboard', auth()->user()->permissions ?? []);
             $canStudents = auth()->user()->role === 'super_admin' || in_array('students', auth()->user()->permissions ?? []);
-            $canScholarships = auth()->user()->role === 'super_admin' || in_array('scholarships', auth()->user()->permissions ?? []);
+            $canScholarships = auth()->user()->role === 'super_admin' || in_array('scholarships', auth()->user()->permissions ?? []) || in_array('scholarships-view', auth()->user()->permissions ?? []);
             $canSupport = auth()->user()->role === 'super_admin' || in_array('support', auth()->user()->permissions ?? []);
             $canOfficialDocs = auth()->user()->role === 'super_admin' || in_array('official-documents', auth()->user()->permissions ?? []);
             $canContacts = auth()->user()->role === 'super_admin' || in_array('contacts', auth()->user()->permissions ?? []);

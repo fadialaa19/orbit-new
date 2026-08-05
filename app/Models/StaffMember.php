@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\ResolvesImageUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class StaffMember extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, ResolvesImageUrl;
 
     protected $fillable = [
         'name',
@@ -21,6 +22,17 @@ class StaffMember extends Authenticatable
         'linked_admin_user_id',
         'last_seen_at',
         'custom_status',
+        'location',
+        'phone',
+        'backup_phone',
+        'backup_email',
+        'team_bio',
+        'instagram_url',
+        'facebook_url',
+        'telegram_url',
+        'twitter_url',
+        'linkedin_url',
+        'show_on_site',
     ];
 
     protected $hidden = [
@@ -33,7 +45,13 @@ class StaffMember extends Authenticatable
         return [
             'password' => 'hashed',
             'last_seen_at' => 'datetime',
+            'show_on_site' => 'boolean',
         ];
+    }
+
+    public function getAvatarAttribute(?string $value): ?string
+    {
+        return $this->resolveImageUrl($value);
     }
 
     /**

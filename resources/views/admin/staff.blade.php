@@ -69,7 +69,7 @@
                         </td>
                         <td class="px-6 py-5 text-left">
                             <div class="flex items-center gap-2 justify-end">
-                                <button @click="editModal = true; current = {{ json_encode($member->only(['id','name','email','job_title','staff_role','status','linked_admin_user_id']), JSON_UNESCAPED_UNICODE) }};"
+                                <button @click="editModal = true; current = {{ json_encode($member->only(['id','name','email','job_title','staff_role','status','linked_admin_user_id','show_on_site']), JSON_UNESCAPED_UNICODE) }};"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
@@ -113,7 +113,18 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">كلمة المرور</label>
-                        <input type="password" name="password" required dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                        <div class="relative" x-data="{ pwShow: false }">
+                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" required dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 pr-11 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                            <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 right-3 flex items-center text-slate-300 hover:text-gold-600 transition-colors">
+                                <svg x-show="!pwShow" x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                                <svg x-show="pwShow" x-cloak x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 -rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 012.132-3.411m3.132-2.507A9.958 9.958 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.964 9.964 0 01-1.563 3.029M3 3l18 18"></path>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اللقب الوظيفي (اختياري)</label>
@@ -137,6 +148,10 @@
                         </select>
                         <p class="text-[10px] text-slate-400 mt-1">لو نفس الشخص عنده حساب أدمن، اربطه هون عشان يوصل للوحة مهامه بزر واحد من لوحة تحكمه بدون تسجيل دخول ثانٍ</p>
                     </div>
+                    <label class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 cursor-pointer">
+                        <input type="checkbox" name="show_on_site" value="1" class="w-4 h-4 rounded text-gold-600">
+                        <span class="text-xs font-bold text-slate-600">إظهار هذا الموظف (صورته واسمه) للعامة على الموقع</span>
+                    </label>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 shadow-lg transition-all">إضافة الموظف</button>
                     </div>
@@ -168,7 +183,18 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">كلمة مرور جديدة (اتركها فارغة للإبقاء عليها)</label>
-                        <input type="password" name="password" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                        <div class="relative" x-data="{ pwShow: false }">
+                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 pr-11 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                            <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 right-3 flex items-center text-slate-300 hover:text-gold-600 transition-colors">
+                                <svg x-show="!pwShow" x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                                <svg x-show="pwShow" x-cloak x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 -rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 012.132-3.411m3.132-2.507A9.958 9.958 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.964 9.964 0 01-1.563 3.029M3 3l18 18"></path>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اللقب الوظيفي</label>
@@ -200,6 +226,10 @@
                             @endforeach
                         </select>
                     </div>
+                    <label class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 cursor-pointer">
+                        <input type="checkbox" name="show_on_site" value="1" x-model="current.show_on_site" class="w-4 h-4 rounded text-gold-600">
+                        <span class="text-xs font-bold text-slate-600">إظهار هذا الموظف (صورته واسمه) للعامة على الموقع</span>
+                    </label>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 shadow-lg transition-all">حفظ التعديلات</button>
                     </div>

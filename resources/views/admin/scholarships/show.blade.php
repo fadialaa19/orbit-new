@@ -14,7 +14,9 @@
     $daysLeft = $scholarship->deadline ? now()->startOfDay()->diffInDays($scholarship->deadline, false) : null;
 
     $summaryText = $scholarship->title_ar . ' - ' . $scholarship->university
-        . "\n" . 'سعر التقديم من خلالنا: ' . ($scholarship->price ? number_format((float) $scholarship->price, 0) . '$' : 'مجاني')
+        . "\n" . ($scholarship->apply_via_us_link
+            ? 'سعر التقديم من خلالنا: ' . ($scholarship->price ? number_format((float) $scholarship->price, 0) . ' ₪' : 'مجاني')
+            : 'لا نقدّم خدمة التقديم من خلالنا لهذه المنحة - التقديم مباشرة عبر الجامعة')
         . "\n" . 'الموعد النهائي: ' . $scholarship->deadline
         . "\n" . route('guest.scholarships.show', $scholarship);
 @endphp
@@ -75,11 +77,17 @@
     <div class="bg-slate-900 rounded-[2rem] shadow-xl p-8">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-                <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1">سعر التقديم من خلالنا</p>
-                @if($scholarship->price)
-                    <p class="text-3xl font-black text-gold-400">{{ number_format((float) $scholarship->price, 0) }} $</p>
+                @if($scholarship->apply_via_us_link)
+                    <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1">سعر التقديم من خلالنا</p>
+                    @if($scholarship->price)
+                        <p class="text-3xl font-black text-gold-400">{{ number_format((float) $scholarship->price, 0) }} ₪</p>
+                    @else
+                        <p class="text-2xl font-black text-emerald-400">مجاني بالكامل</p>
+                    @endif
                 @else
-                    <p class="text-2xl font-black text-emerald-400">مجاني بالكامل</p>
+                    <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1">التقديم من خلالنا</p>
+                    <p class="text-lg font-black text-rose-400">لا نقدّم خدمة التقديم عن طريقنا لهذه المنحة</p>
+                    <p class="text-[11px] font-bold text-slate-400 mt-1">الطالب يقدّم مباشرة عبر رابط الجامعة الرسمي</p>
                 @endif
             </div>
             <div class="flex flex-wrap items-center gap-2">

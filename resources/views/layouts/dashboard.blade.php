@@ -213,22 +213,35 @@
             showModal: false,
             statusText: 'وجّه الكاميرا نحو رمز QR الظاهر على تطبيق أوربيت',
             scanner: null,
-            open() {
+            async open() {
                 this.showModal = true;
-                this.statusText = 'وجّه الكاميرا نحو رمز QR الظاهر على تطبيق أوربيت';
-                this.$nextTick(() => {
+                this.statusText = 'جارِ تشغيل الكاميرا...';
+                await this.$nextTick();
+                try {
+                    // Laptops only have a front-facing webcam, phones have both -
+                    // ask for the device list (this also triggers the permission
+                    // prompt) and prefer a rear/back camera when one exists,
+                    // instead of hardcoding facingMode: 'environment' which fails
+                    // outright on devices with no rear camera.
+                    const devices = await Html5Qrcode.getCameras();
+                    if (!devices || !devices.length) {
+                        this.statusText = 'ما في كاميرا متاحة على هالجهاز.';
+                        return;
+                    }
+                    const backCamera = devices.find((d) => /back|rear|environment/i.test(d.label));
+                    const cameraId = (backCamera || devices[0]).id;
+
+                    this.statusText = 'وجّه الكاميرا نحو رمز QR الظاهر على الجهاز الآخر';
                     this.scanner = new Html5Qrcode('qr-scanner-reader');
-                    this.scanner
-                        .start(
-                            { facingMode: 'environment' },
-                            { fps: 10, qrbox: 220 },
-                            (decodedText) => this.onScan(decodedText),
-                            () => {}
-                        )
-                        .catch(() => {
-                            this.statusText = 'تعذّر الوصول إلى الكاميرا.';
-                        });
-                });
+                    await this.scanner.start(
+                        cameraId,
+                        { fps: 10, qrbox: 220 },
+                        (decodedText) => this.onScan(decodedText),
+                        () => {}
+                    );
+                } catch (e) {
+                    this.statusText = 'تعذّر الوصول إلى الكاميرا. تأكد إنك سمحت للمتصفح باستخدامها.';
+                }
             },
             async onScan(token) {
                 if (!this.scanner) return;

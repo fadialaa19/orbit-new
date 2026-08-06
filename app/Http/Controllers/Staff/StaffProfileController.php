@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class StaffProfileController extends Controller
 {
@@ -46,13 +47,37 @@ class StaffProfileController extends Controller
             'telegram_url' => 'nullable|url|max:255',
             'twitter_url' => 'nullable|url|max:255',
             'linkedin_url' => 'nullable|url|max:255',
+            'whatsapp_url' => 'nullable|url|max:255',
         ]);
 
-        if ($request->hasFile('avatar')) {
-            $validated['avatar'] = $request->file('avatar')->store('staff_avatars', 'public');
-        }
+        // حقول خاصة بسياق نظام مهام الموظفين فقط - ما إلها عمود مقابل بحساب
+        // الأدمن، فتبقى دايماً على حساب الموظف بغض النظر عن الربط.
+        $ownFields = collect($validated)->only(['location', 'phone', 'backup_phone', 'backup_email'])->all();
 
-        $member->update($validated);
+        // حقول "السجل المشترك الحي": النبذة، الصورة، وروابط التواصل - لو
+        // الحساب مرتبط بأدمن، هذه تُحفظ على حساب الأدمن مباشرة (هو المصدر
+        // الوحيد للحقيقة)، وليس على عمود StaffMember الخاص بيها.
+        $sharedFields = collect($validated)->only([
+            'team_bio', 'whatsapp_url', 'instagram_url', 'facebook_url', 'telegram_url', 'linkedin_url', 'twitter_url',
+        ])->all();
+
+        $admin = $member->linked_admin_user_id ? $member->linkedAdmin : null;
+
+        if ($admin) {
+            if ($request->hasFile('avatar')) {
+                if ($admin->getRawOriginal('avatar')) {
+                    Storage::disk('public')->delete($admin->getRawOriginal('avatar'));
+                }
+                $sharedFields['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            }
+            $admin->update($sharedFields);
+            $member->update($ownFields);
+        } else {
+            if ($request->hasFile('avatar')) {
+                $sharedFields['avatar'] = $request->file('avatar')->store('staff_avatars', 'public');
+            }
+            $member->update(array_merge($ownFields, $sharedFields));
+        }
 
         return redirect()->route('staff.profile.edit')->with('success', 'تم تحديث ملفك الشخصي.');
     }

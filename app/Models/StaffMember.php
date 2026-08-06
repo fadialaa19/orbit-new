@@ -32,7 +32,20 @@ class StaffMember extends Authenticatable
         'telegram_url',
         'twitter_url',
         'linkedin_url',
+        'whatsapp_url',
         'show_on_site',
+    ];
+
+    /**
+     * الحقول اللي بتتحول لـ "سجل مشترك حي" مع حساب الأدمن المرتبط
+     * (linked_admin_user_id): لما يكون الحساب مرتبطاً، هاي الحقول تُقرأ
+     * دايماً من حساب الأدمن نفسه (وليس من عمود StaffMember الخاص بيها) حتى
+     * ما يضطر نفس الشخص يعبّي بياناته مرتين ولا تختلف نسختين عن بعض. الكتابة
+     * (التحديث) تُدار من الكنترولر (StaffProfileController) اللي بيوجّه
+     * الحفظ لحساب الأدمن مباشرة لما يكون الحساب مرتبطاً.
+     */
+    private const LINKED_PROFILE_FIELDS = [
+        'team_bio', 'whatsapp_url', 'instagram_url', 'facebook_url', 'telegram_url', 'linkedin_url', 'twitter_url',
     ];
 
     protected $hidden = [
@@ -51,7 +64,55 @@ class StaffMember extends Authenticatable
 
     public function getAvatarAttribute(?string $value): ?string
     {
+        if ($this->linked_admin_user_id) {
+            return $this->linkedAdmin?->avatar;
+        }
+
         return $this->resolveImageUrl($value);
+    }
+
+    public function getTeamBioAttribute(?string $value): ?string
+    {
+        return $this->linked_admin_user_id ? $this->linkedAdmin?->team_bio : $value;
+    }
+
+    public function getWhatsappUrlAttribute(?string $value): ?string
+    {
+        return $this->linked_admin_user_id ? $this->linkedAdmin?->whatsapp_url : $value;
+    }
+
+    public function getInstagramUrlAttribute(?string $value): ?string
+    {
+        return $this->linked_admin_user_id ? $this->linkedAdmin?->instagram_url : $value;
+    }
+
+    public function getFacebookUrlAttribute(?string $value): ?string
+    {
+        return $this->linked_admin_user_id ? $this->linkedAdmin?->facebook_url : $value;
+    }
+
+    public function getTelegramUrlAttribute(?string $value): ?string
+    {
+        return $this->linked_admin_user_id ? $this->linkedAdmin?->telegram_url : $value;
+    }
+
+    public function getLinkedinUrlAttribute(?string $value): ?string
+    {
+        return $this->linked_admin_user_id ? $this->linkedAdmin?->linkedin_url : $value;
+    }
+
+    public function getTwitterUrlAttribute(?string $value): ?string
+    {
+        return $this->linked_admin_user_id ? $this->linkedAdmin?->twitter_url : $value;
+    }
+
+    /**
+     * هل هاي البيانات (النبذة، الصورة، روابط التواصل) مُدارة من حساب أدمن
+     * مرتبط؟ تُستخدم بالواجهة لتعطيل حقول الإدخال وتوضيح مصدر البيانات.
+     */
+    public function hasLinkedProfile(): bool
+    {
+        return (bool) $this->linked_admin_user_id;
     }
 
     /**

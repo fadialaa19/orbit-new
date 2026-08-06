@@ -66,6 +66,8 @@ protected $fillable = [
         'facebook_url',
         'telegram_url',
         'linkedin_url',
+        'whatsapp_url',
+        'twitter_url',
         'xp',          // 👈 أضف هذا السطر
         'referred_by',
         'referral_reward_granted',

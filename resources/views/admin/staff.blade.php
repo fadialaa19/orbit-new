@@ -114,7 +114,7 @@
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">كلمة المرور</label>
                         <div class="relative" x-data="{ pwShow: false }">
-                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" required dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 pr-11 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" required dir="ltr" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 pr-11 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                             <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 right-3 flex items-center text-slate-300 hover:text-gold-600 transition-colors">
                                 <svg x-show="!pwShow" x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -184,7 +184,7 @@
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">كلمة مرور جديدة (اتركها فارغة للإبقاء عليها)</label>
                         <div class="relative" x-data="{ pwShow: false }">
-                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 pr-11 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" dir="ltr" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 pr-11 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                             <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 right-3 flex items-center text-slate-300 hover:text-gold-600 transition-colors">
                                 <svg x-show="!pwShow" x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>

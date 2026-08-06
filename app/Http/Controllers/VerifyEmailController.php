@@ -38,7 +38,7 @@ class VerifyEmailController extends Controller
 
         // If user already logged in, keep; otherwise redirect to login.
         if (!Auth::check()) {
-            Auth::login($user);
+            Auth::login($user, true);
         }
 
         return redirect()->intended('/dashboard/student');

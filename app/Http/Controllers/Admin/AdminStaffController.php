@@ -96,7 +96,7 @@ class AdminStaffController extends Controller
             return redirect()->back()->with('error', 'حسابك غير مرتبط بحساب موظف نشط في نظام مهام الموظفين.');
         }
 
-        Auth::guard('staff')->login($staff);
+        Auth::guard('staff')->login($staff, true);
 
         return redirect()->route('staff.tasks.index');
     }

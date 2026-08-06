@@ -27,7 +27,9 @@ class AuthController extends Controller
             ]);
         }
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        // الجلسة تبقى محفوظة دايماً بدون ما يحتاج الطالب أو الأدمن يعمل تسجيل
+        // دخول من جديد كل مرة يرجع فيها للموقع (تجربة استخدام أسهل).
+        if (Auth::attempt($credentials, true)) {
 
             $request->session()->regenerate();
 

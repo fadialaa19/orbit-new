@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\StaffMember;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AdminAdminController extends Controller
 {
@@ -33,6 +35,38 @@ class AdminAdminController extends Controller
         }
 
         return false;
+    }
+
+    /**
+     * كل أدمن مُضاف للموقع لازم يكون عنده حساب موظف مرتبط تلقائياً (عكس
+     * ذلك غير صحيح: مش كل موظف بنعمله حساب أدمن). هذا الحساب هو يلي بيوصل
+     * الأدمن للوحة مهام الموظفين عبر bridgeToTasks() بدون تسجيل دخول ثانٍ،
+     * وبياناته الشخصية (الصورة/النبذة/روابط التواصل) تبقى مطابقة لحساب
+     * الأدمن دايماً عبر الـ accessors بموديل StaffMember.
+     */
+    private function ensureLinkedStaffAccount(User $admin): void
+    {
+        if (StaffMember::where('linked_admin_user_id', $admin->id)->exists()) {
+            return;
+        }
+
+        // لو صار وفي حساب موظف قديم بنفس الإيميل (غير مرتبط بأي أدمن)، نربطه
+        // بدل ما ننشئ حساب مكرر - عمود الإيميل بجدول staff_members فريد (unique).
+        $existing = StaffMember::whereNull('linked_admin_user_id')->where('email', $admin->email)->first();
+        if ($existing) {
+            $existing->update(['linked_admin_user_id' => $admin->id]);
+            return;
+        }
+
+        StaffMember::create([
+            'name' => $admin->name,
+            'email' => $admin->email,
+            'password' => Str::random(40),
+            'job_title' => $admin->job_title,
+            'staff_role' => 'manager',
+            'status' => 'active',
+            'linked_admin_user_id' => $admin->id,
+        ]);
     }
 
     public function index(Request $request)
@@ -69,6 +103,8 @@ class AdminAdminController extends Controller
             'facebook_url' => 'nullable|url|max:500',
             'telegram_url' => 'nullable|url|max:500',
             'linkedin_url' => 'nullable|url|max:500',
+            'whatsapp_url' => 'nullable|url|max:500',
+            'twitter_url' => 'nullable|url|max:500',
         ]);
 
         // إذا كان مدير عام، بنعطيه كل الصلاحيات تلقائياً
@@ -96,6 +132,8 @@ class AdminAdminController extends Controller
             'facebook_url' => $request->facebook_url,
             'telegram_url' => $request->telegram_url,
             'linkedin_url' => $request->linkedin_url,
+            'whatsapp_url' => $request->whatsapp_url,
+            'twitter_url' => $request->twitter_url,
             // Admin-created accounts are trusted immediately (no self-registration
             // email-ownership check needed) — otherwise the verified.ensure
             // middleware on ticket-reply routes would lock new managers out.
@@ -106,6 +144,8 @@ class AdminAdminController extends Controller
             $admin->avatar = $request->file('avatar')->store('avatars', 'public');
             $admin->save();
         }
+
+        $this->ensureLinkedStaffAccount($admin);
 
         return redirect()->back()->with('success', 'تم إضافة المدير وتخصيص صلاحياته بنجاح');
     }
@@ -139,6 +179,8 @@ class AdminAdminController extends Controller
             'facebook_url' => 'nullable|url|max:500',
             'telegram_url' => 'nullable|url|max:500',
             'linkedin_url' => 'nullable|url|max:500',
+            'whatsapp_url' => 'nullable|url|max:500',
+            'twitter_url' => 'nullable|url|max:500',
         ]);
 
         $permissions = $request->role === 'super_admin'
@@ -160,6 +202,8 @@ class AdminAdminController extends Controller
             'facebook_url' => $request->facebook_url,
             'telegram_url' => $request->telegram_url,
             'linkedin_url' => $request->linkedin_url,
+            'whatsapp_url' => $request->whatsapp_url,
+            'twitter_url' => $request->twitter_url,
         ];
 
         if ($request->filled('password')) {
@@ -174,6 +218,8 @@ class AdminAdminController extends Controller
         }
 
         $admin->update($data);
+
+        $this->ensureLinkedStaffAccount($admin);
 
         return redirect()->back()->with('success', 'تم تحديث بيانات وصلاحيات المدير بنجاح');
     }

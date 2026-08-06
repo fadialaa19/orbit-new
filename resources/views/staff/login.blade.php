@@ -43,11 +43,6 @@
                     <input type="password" name="password" placeholder="••••••••" class="w-full bg-slate-50 border-2 border-transparent focus:border-navy-300 focus:bg-white rounded-2xl py-4 px-6 outline-none transition-all font-medium text-left" dir="ltr">
                 </div>
 
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="remember" class="w-4 h-4 rounded text-navy-800">
-                    <span class="text-slate-500 text-sm font-bold">تذكرني</span>
-                </label>
-
                 <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white py-4 rounded-2xl font-black transition shadow-lg">
                     تسجيل الدخول
                 </button>

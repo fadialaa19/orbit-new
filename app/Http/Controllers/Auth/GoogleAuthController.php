@@ -64,7 +64,7 @@ class GoogleAuthController extends Controller
             }
         }
 
-        Auth::login($user);
+        Auth::login($user, true);
 
         if (in_array($user->role, ['super_admin', 'scholarship_admin', 'support_admin'], true)) {
             return redirect('/admin/dashboard');

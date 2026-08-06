@@ -269,7 +269,7 @@
                 <input type="text" name="name" value="{{ old('form_name') === 'add' ? old('name') : '' }}" placeholder="الاسم الكامل" required class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-gold-300">
                 <input type="email" name="email" value="{{ old('form_name') === 'add' ? old('email') : '' }}" placeholder="البريد الإلكتروني" required class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-gold-300">
                 <div class="relative" x-data="{ pwShow: false }">
-                    <input type="password" :type="pwShow ? 'text' : 'password'" name="password" placeholder="كلمة المرور" required class="w-full bg-slate-50 border border-slate-100 rounded-xl py-3 pl-10 pr-4 text-sm font-bold outline-none focus:border-gold-300">
+                    <input type="password" :type="pwShow ? 'text' : 'password'" name="password" placeholder="كلمة المرور" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="w-full bg-slate-50 border border-slate-100 rounded-xl py-3 pl-10 pr-4 text-sm font-bold outline-none focus:border-gold-300">
                     <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 left-3 flex items-center text-slate-300 hover:text-gold-600 transition-colors">
                         <svg x-show="!pwShow" x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -305,6 +305,8 @@
                         <input type="url" name="facebook_url" value="{{ old('form_name') === 'add' ? old('facebook_url') : '' }}" placeholder="📘 رابط فيسبوك" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
                         <input type="url" name="telegram_url" value="{{ old('form_name') === 'add' ? old('telegram_url') : '' }}" placeholder="✈️ رابط تيليجرام" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
                         <input type="url" name="linkedin_url" value="{{ old('form_name') === 'add' ? old('linkedin_url') : '' }}" placeholder="💼 رابط لينكدإن" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="whatsapp_url" value="{{ old('form_name') === 'add' ? old('whatsapp_url') : '' }}" placeholder="💬 رابط واتساب" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="twitter_url" value="{{ old('form_name') === 'add' ? old('twitter_url') : '' }}" placeholder="✖️ رابط إكس (تويتر)" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
                     </div>
                     <p class="text-[10px] text-slate-400">اترك أي رابط فاضي لإخفاء أيقونته من كارد هذا المدير بصفحة "فريقنا"</p>
                 </div>
@@ -361,7 +363,7 @@
                 <div class="space-y-1">
                     <label class="text-[10px] font-black text-slate-400 uppercase mr-2">كلمة المرور الجديدة (اتركها فارغة لعدم التغيير)</label>
                     <div class="relative" x-data="{ pwShow: false }">
-                        <input type="password" :type="pwShow ? 'text' : 'password'" name="password" placeholder="••••••••" minlength="6" class="w-full bg-slate-50 border border-slate-100 rounded-xl py-3 pl-10 pr-4 text-sm font-bold outline-none focus:border-gold-300">
+                        <input type="password" :type="pwShow ? 'text' : 'password'" name="password" placeholder="••••••••" minlength="6" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="w-full bg-slate-50 border border-slate-100 rounded-xl py-3 pl-10 pr-4 text-sm font-bold outline-none focus:border-gold-300">
                         <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 left-3 flex items-center text-slate-300 hover:text-gold-600 transition-colors">
                             <svg x-show="!pwShow" x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -397,6 +399,8 @@
                         <input type="url" name="facebook_url" x-model="currentAdmin.facebook_url" placeholder="📘 رابط فيسبوك" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
                         <input type="url" name="telegram_url" x-model="currentAdmin.telegram_url" placeholder="✈️ رابط تيليجرام" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
                         <input type="url" name="linkedin_url" x-model="currentAdmin.linkedin_url" placeholder="💼 رابط لينكدإن" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="whatsapp_url" x-model="currentAdmin.whatsapp_url" placeholder="💬 رابط واتساب" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
+                        <input type="url" name="twitter_url" x-model="currentAdmin.twitter_url" placeholder="✖️ رابط إكس (تويتر)" dir="ltr" class="w-full bg-white border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300 text-left">
                     </div>
                     <p class="text-[10px] text-slate-400">اترك أي رابط فاضي لإخفاء أيقونته من كارد هذا المدير بصفحة "فريقنا"</p>
                 </div>

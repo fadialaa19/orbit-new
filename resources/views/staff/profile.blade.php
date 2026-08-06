@@ -26,7 +26,14 @@
             </span>
         </div>
 
-        <p class="text-[11px] text-slate-400 font-bold mb-6">هذه البيانات خاصة بك وبالأدمن فقط، ولا يشوفها زملاؤك. الصورة فقط هي يلي ممكن تظهر للعامة على الموقع إذا فعّل الأدمن هذا الخيار لك.</p>
+        <p class="text-[11px] text-slate-400 font-bold mb-6">هذه البيانات خاصة بك وبالأدمن فقط، ولا يشوفها زملاؤك. الصورة والنبذة وروابط التواصل هي يلي ممكن تظهر للعامة على الموقع إذا فعّل الأدمن هذا الخيار لك.</p>
+
+        @if($member->hasLinkedProfile())
+            <div class="bg-navy-50 border border-navy-100 text-navy-700 text-[11px] font-bold px-4 py-3 rounded-xl mb-6 flex items-start gap-2">
+                <span>🔗</span>
+                <span>حسابك هذا مرتبط بحساب أدمن على نفس المنصة. الصورة والنبذة وروابط التواصل مشتركة بين الحسابين: أي تعديل تحفظه هون بينعكس مباشرة على حسابك كأدمن، والعكس صحيح.</span>
+            </div>
+        @endif
 
         <form action="{{ route('staff.profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
@@ -75,7 +82,8 @@
                     <input type="url" name="facebook_url" dir="ltr" placeholder="رابط فيسبوك" value="{{ old('facebook_url', $member->facebook_url) }}" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                     <input type="url" name="telegram_url" dir="ltr" placeholder="رابط تيليجرام" value="{{ old('telegram_url', $member->telegram_url) }}" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                     <input type="url" name="twitter_url" dir="ltr" placeholder="رابط إكس (تويتر)" value="{{ old('twitter_url', $member->twitter_url) }}" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                    <input type="url" name="linkedin_url" dir="ltr" placeholder="رابط لينكدإن" value="{{ old('linkedin_url', $member->linkedin_url) }}" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:border-gold-500 focus:bg-white outline-none transition sm:col-span-2">
+                    <input type="url" name="linkedin_url" dir="ltr" placeholder="رابط لينكدإن" value="{{ old('linkedin_url', $member->linkedin_url) }}" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                    <input type="url" name="whatsapp_url" dir="ltr" placeholder="رابط واتساب (https://wa.me/9705xxxxxxx)" value="{{ old('whatsapp_url', $member->whatsapp_url) }}" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:border-gold-500 focus:bg-white outline-none transition sm:col-span-2">
                 </div>
             </div>
 

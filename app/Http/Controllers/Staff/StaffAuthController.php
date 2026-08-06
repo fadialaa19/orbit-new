@@ -33,7 +33,9 @@ class StaffAuthController extends Controller
             ]);
         }
 
-        if (!Auth::guard('staff')->attempt($credentials, $request->boolean('remember'))) {
+        // الجلسة تبقى محفوظة دايماً بدون ما يحتاج الموظف يسجّل دخول من
+        // جديد كل مرة (تجربة استخدام أسهل).
+        if (!Auth::guard('staff')->attempt($credentials, true)) {
             throw ValidationException::withMessages([
                 'email' => ['البيانات المدخلة غير صحيحة.'],
             ]);

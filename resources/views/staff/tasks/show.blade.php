@@ -4,8 +4,12 @@
 @section('breadcrumb', 'تفاصيل المهمة')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
-    @php $member = auth()->guard('staff')->user(); @endphp
+<div class="max-w-3xl mx-auto space-y-6" x-data="{ preview: null }">
+    @php
+        $member = auth()->guard('staff')->user();
+        $previewableExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'pdf'];
+        $imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+    @endphp
 
     <a href="{{ $member->isManager() ? route('staff.manage.index') : route('staff.tasks.index') }}" class="flex items-center gap-2 text-slate-500 hover:text-gold-600 font-bold transition text-sm w-fit">
         <span>{{ $member->isManager() ? 'العودة لإدارة المهام' : 'العودة لمهامي' }}</span>
@@ -54,10 +58,17 @@
         @endif
 
         @if($task->attachment_path)
-            <a href="{{ $task->attachment_url }}" target="_blank" class="flex items-center gap-3 bg-gold-50 border border-gold-100 rounded-2xl px-4 py-3 w-fit hover:bg-gold-100 transition">
-                <svg class="w-5 h-5 text-gold-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span class="text-xs font-black text-gold-700">تحميل الملف المرفق مع المهمة</span>
-            </a>
+            @php $attExt = strtolower(pathinfo($task->attachment_path, PATHINFO_EXTENSION)); @endphp
+            <div class="flex items-center gap-2 w-fit">
+                <div class="flex items-center gap-3 bg-gold-50 border border-gold-100 rounded-2xl px-4 py-3">
+                    <svg class="w-5 h-5 text-gold-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="text-xs font-black text-gold-700">الملف المرفق مع المهمة</span>
+                    @if(in_array($attExt, $previewableExts))
+                        <button type="button" @click="preview = { url: '{{ $task->attachment_url }}', type: '{{ in_array($attExt, $imageExts) ? 'image' : 'pdf' }}' }" class="text-[11px] font-black text-navy-700 bg-navy-50 hover:bg-navy-100 px-3 py-1.5 rounded-lg transition">👁️ معاينة</button>
+                    @endif
+                    <a href="{{ $task->attachment_url }}" download target="_blank" class="text-[11px] font-black text-slate-500 hover:text-slate-700 px-2 py-1.5 transition">⬇️ تحميل</a>
+                </div>
+            </div>
         @endif
 
         <div class="grid grid-cols-2 gap-4 text-xs font-bold text-slate-500 border-t border-slate-100 pt-6">
@@ -110,7 +121,16 @@
                     <p class="text-xs">الملاحظة: {{ $task->submission_note }}</p>
                 @endif
                 @if($task->submission_file)
-                    <a href="{{ \Storage::disk('public')->url($task->submission_file) }}" target="_blank" class="block text-xs underline">📎 عرض المرفق ↗</a>
+                    @php
+                        $subExt = strtolower(pathinfo($task->submission_file, PATHINFO_EXTENSION));
+                        $subUrl = \Storage::disk('public')->url($task->submission_file);
+                    @endphp
+                    <div class="flex items-center gap-3">
+                        @if(in_array($subExt, $previewableExts))
+                            <button type="button" @click="preview = { url: '{{ $subUrl }}', type: '{{ in_array($subExt, $imageExts) ? 'image' : 'pdf' }}' }" class="text-xs underline">👁️ معاينة الملف المُسلَّم</button>
+                        @endif
+                        <a href="{{ $subUrl }}" download target="_blank" class="text-xs underline">⬇️ تحميل</a>
+                    </div>
                 @endif
                 @if($task->submission_link)
                     <a href="{{ $task->submission_link }}" target="_blank" class="block text-xs underline">🔗 {{ $task->submission_link }}</a>
@@ -172,6 +192,24 @@
             <input type="text" name="message_text" required placeholder="اكتب استفسار أو ملاحظة..." class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500">
             <button type="submit" class="bg-gold-600 hover:bg-gold-700 text-white px-6 py-3 rounded-2xl font-black text-sm transition shrink-0">إرسال</button>
         </form>
+    </div>
+
+    {{-- نافذة معاينة الملف --}}
+    <div x-show="preview" x-cloak x-transition.opacity @click.self="preview = null" @keydown.escape.window="preview = null" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[1.5rem] shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden" @click.stop>
+            <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100 shrink-0">
+                <p class="text-xs font-black text-slate-600">معاينة الملف</p>
+                <button type="button" @click="preview = null" class="text-slate-400 hover:text-slate-700 text-xl leading-none">✕</button>
+            </div>
+            <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-slate-50">
+                <template x-if="preview && preview.type === 'image'">
+                    <img :src="preview.url" class="max-w-full max-h-[70vh] object-contain rounded-xl">
+                </template>
+                <template x-if="preview && preview.type === 'pdf'">
+                    <iframe :src="preview.url" class="w-full h-[70vh] rounded-xl border-0"></iframe>
+                </template>
+            </div>
+        </div>
     </div>
 </div>
 @endsection

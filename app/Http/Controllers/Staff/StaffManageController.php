@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Models\ArchiveCategory;
+use App\Models\ArchiveDocument;
 use App\Models\StaffMember;
 use App\Models\StaffNotification;
 use App\Models\StaffTask;
@@ -25,6 +27,7 @@ class StaffManageController extends Controller
 
         $tasks = $query->paginate(15)->withQueryString();
         $members = StaffMember::where('status', 'active')->orderBy('name')->get();
+        $categories = ArchiveCategory::orderBy('name')->get();
 
         $stats = [
             'pending' => StaffTask::where('status', 'pending')->count(),
@@ -33,7 +36,7 @@ class StaffManageController extends Controller
             'late' => StaffTask::where('status', '!=', 'approved')->where('deadline_at', '<', now())->count(),
         ];
 
-        return view('staff.manage.index', compact('tasks', 'members', 'stats'));
+        return view('staff.manage.index', compact('tasks', 'members', 'stats', 'categories'));
     }
 
     public function store(Request $request)
@@ -45,6 +48,7 @@ class StaffManageController extends Controller
             'assigned_to' => 'required|exists:staff_members,id',
             'priority' => 'required|in:low,medium,high,urgent',
             'deadline_hours' => 'nullable|integer|min:1|max:720',
+            'category_id' => 'nullable|exists:archive_categories,id',
         ]);
 
         $attachmentPath = null;
@@ -63,6 +67,7 @@ class StaffManageController extends Controller
             'priority' => $validated['priority'],
             'status' => 'pending',
             'deadline_at' => now()->addHours($hours),
+            'category_id' => $validated['category_id'] ?? null,
         ]);
 
         StaffNotification::notify(
@@ -91,6 +96,7 @@ class StaffManageController extends Controller
             'assigned_to' => 'required|exists:staff_members,id',
             'priority' => 'required|in:low,medium,high,urgent',
             'deadline_at' => 'required|date',
+            'category_id' => 'nullable|exists:archive_categories,id',
         ]);
 
         if ($request->hasFile('attachment')) {
@@ -132,6 +138,23 @@ class StaffManageController extends Controller
             'status' => 'approved',
             'approved_at' => now(),
         ]);
+
+        // أرشفة تلقائية: إذا حدّد المدير تصنيفاً للمهمة عند إنشائها، وسلّم
+        // الموظف ملفاً أو رابطاً، ينزل التسليم بالأرشيف تلقائياً بدون أي
+        // خطوة يدوية إضافية - راجع StaffArchiveController للرفع المباشر
+        // (بدون ربط بمهمة) والتعديل اليدوي بعد الأرشفة.
+        if ($task->category_id && ($task->submission_file || $task->submission_link)) {
+            ArchiveDocument::create([
+                'title' => $task->title,
+                'category_id' => $task->category_id,
+                'staff_member_id' => $task->assigned_to,
+                'archived_by' => Auth::guard('staff')->id(),
+                'file_path' => $task->submission_file,
+                'external_link' => $task->submission_link,
+                'worked_at' => ($task->submitted_at ?? now())->toDateString(),
+                'source_task_id' => $task->id,
+            ]);
+        }
 
         StaffNotification::notify(
             $task->assigned_to,

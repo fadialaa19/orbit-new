@@ -34,6 +34,7 @@ class StaffMember extends Authenticatable
         'linkedin_url',
         'whatsapp_url',
         'show_on_site',
+        'can_access_archive',
     ];
 
     /**
@@ -59,6 +60,7 @@ class StaffMember extends Authenticatable
             'password' => 'hashed',
             'last_seen_at' => 'datetime',
             'show_on_site' => 'boolean',
+            'can_access_archive' => 'boolean',
         ];
     }
 
@@ -141,6 +143,24 @@ class StaffMember extends Authenticatable
     public function canViewPerformance(): bool
     {
         return $this->isManager() || $this->isMonitor();
+    }
+
+    /**
+     * المدير يملك وصولاً كاملاً للأرشيف تلقائياً؛ أي موظف عادي يحتاج صلاحية
+     * can_access_archive صريحة يمنحها له المدير من صفحة إدارة الموظفين.
+     */
+    public function canAccessArchive(): bool
+    {
+        return $this->isManager() || $this->can_access_archive;
+    }
+
+    /**
+     * إدارة الأرشيف بالكامل (تعديل/حذف أي عنصر، إدارة الأقسام) محصورة
+     * بالمدير - الموظف صاحب صلاحية العرض يقدر يرفع مستنداته هو بس.
+     */
+    public function canManageArchive(): bool
+    {
+        return $this->isManager();
     }
 
     public function assignedTasks()

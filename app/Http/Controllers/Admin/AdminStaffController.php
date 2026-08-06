@@ -39,6 +39,7 @@ class AdminStaffController extends Controller
             'status' => 'active',
             'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
             'show_on_site' => $request->boolean('show_on_site'),
+            'can_access_archive' => $request->boolean('can_access_archive'),
         ]);
 
         return redirect()->route('admin.staff.index')->with('success', 'تم إضافة الموظف بنجاح');
@@ -64,6 +65,7 @@ class AdminStaffController extends Controller
             'status' => $validated['status'],
             'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
             'show_on_site' => $request->boolean('show_on_site'),
+            'can_access_archive' => $request->boolean('can_access_archive'),
         ];
 
         if (!empty($validated['password'])) {

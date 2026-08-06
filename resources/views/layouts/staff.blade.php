@@ -60,6 +60,14 @@
             </a>
             @endif
 
+            @if($staff && $staff->canAccessArchive())
+            <a href="{{ route('staff.archive.index') }}"
+               class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.archive.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
+                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0l-2.5 3H8.5L6 13"/></svg>
+                <span>الأرشيف</span>
+            </a>
+            @endif
+
             <p class="text-xs font-black text-slate-400 mb-2 mt-6 px-4 uppercase tracking-widest">التواصل</p>
 
             <a href="{{ route('staff.meetings.index') }}"

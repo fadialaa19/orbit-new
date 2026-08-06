@@ -15,6 +15,7 @@ class StaffTask extends Model
         'attachment_path',
         'assigned_to',
         'assigned_by',
+        'category_id',
         'priority',
         'status',
         'deadline_at',
@@ -71,5 +72,10 @@ class StaffTask extends Model
     public function getAttachmentUrlAttribute(): ?string
     {
         return $this->attachment_path ? \Storage::disk('public')->url($this->attachment_path) : null;
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(ArchiveCategory::class, 'category_id');
     }
 }

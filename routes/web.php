@@ -428,5 +428,13 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::get('performance', [StaffPerformanceController::class, 'index'])->name('performance');
             Route::get('team', [\App\Http\Controllers\Staff\StaffTeamController::class, 'index'])->name('team.index');
         });
+
+        // الأرشيف - الوصول محكوم من داخل الكونترولر نفسه (canAccessArchive):
+        // المدير دايماً، وأي موظف عادي مُنح صلاحية can_access_archive صراحة
+        Route::get('archive', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'index'])->name('archive.index');
+        Route::post('archive', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'store'])->name('archive.store');
+        Route::put('archive/{document}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'update'])->name('archive.update');
+        Route::delete('archive/{document}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'destroy'])->name('archive.destroy');
+        Route::post('archive/categories', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'storeCategory'])->name('archive.categories.store');
     });
 });

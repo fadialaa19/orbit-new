@@ -114,6 +114,7 @@
                                     'assigned_to' => $task->assigned_to,
                                     'priority' => $task->priority,
                                     'deadline_at' => $task->deadline_at->format('Y-m-d\TH:i'),
+                                    'category_id' => $task->category_id,
                                 ]))" class="px-4 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black hover:bg-slate-200 shadow-sm transition-all">تعديل</button>
                                 @if($task->status === 'submitted')
                                     <form action="{{ route('staff.manage.approve', $task) }}" method="POST" class="inline">
@@ -194,6 +195,16 @@
                             <input type="number" name="deadline_hours" value="48" min="1" max="720" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                     </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">تصنيف الأرشيف (اختياري)</label>
+                        <select name="category_id" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                            <option value="">بدون تصنيف</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                        <p class="text-[10px] text-slate-400 mt-1.5">لو حدّدت تصنيفاً، تسليم الموظف يُؤرشف تلقائياً بهذا القسم عند اعتماد المهمة.</p>
+                    </div>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">تعيين المهمة</button>
                     </div>
@@ -252,6 +263,15 @@
                             <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الموعد النهائي</label>
                             <input type="datetime-local" name="deadline_at" x-model="editTask.deadline_at" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">تصنيف الأرشيف (اختياري)</label>
+                        <select name="category_id" x-model="editTask.category_id" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                            <option value="">بدون تصنيف</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">حفظ التعديلات</button>

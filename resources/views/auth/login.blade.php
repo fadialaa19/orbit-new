@@ -16,7 +16,7 @@
     <link rel="icon" href="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" type="image/png">
     <title>تسجيل الدخول - Orbit</title>
     @vite(['resources/css/app.css'])
-    <script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     @include('layouts.partials._brand-styles')
@@ -118,7 +118,7 @@
                         <h3 class="font-black text-lg text-slate-800 mb-1">تسجيل الدخول عبر QR</h3>
                         <p class="text-slate-400 text-sm mb-5" x-text="statusText"></p>
                         <div class="flex items-center justify-center bg-slate-50 rounded-2xl p-4 mb-4" style="min-height:236px">
-                            <canvas x-ref="qrCanvas" x-show="token"></canvas>
+                            <div x-ref="qrCanvas" x-show="token" class="flex items-center justify-center"></div>
                             <svg x-show="!token" class="animate-spin h-8 w-8 text-gold-500" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
@@ -145,7 +145,14 @@
                         const res = await fetch('/api/v1/qr-login/create', { method: 'POST' });
                         const data = await res.json();
                         this.token = data.token;
-                        this.$nextTick(() => QRCode.toCanvas(this.$refs.qrCanvas, this.token, { width: 200 }));
+                        this.$nextTick(() => {
+                            try {
+                                this.$refs.qrCanvas.innerHTML = '';
+                                new QRCode(this.$refs.qrCanvas, { text: this.token, width: 200, height: 200 });
+                            } catch (e) {
+                                this.statusText = 'تعذّر عرض رمز QR.';
+                            }
+                        });
                         this.pollTimer = setInterval(() => this.poll(), 2000);
                     } catch (e) {
                         this.statusText = 'تعذّر إنشاء رمز QR، حاول مرة أخرى.';

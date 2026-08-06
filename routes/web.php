@@ -239,7 +239,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
 | Student Dashboard Routes
 |--------------------------------------------------------------------------
 */
-Route::prefix('dashboard')->middleware(['auth', 'verified.ensure'])->name('dashboard.')->group(function () {
+Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.student'])->name('dashboard.')->group(function () {
 
     // Student Dashboard APIs
     Route::get('/my-tickets/api', [\App\Http\Controllers\DashboardApiController::class, 'myTickets'])->name('my-tickets-api');

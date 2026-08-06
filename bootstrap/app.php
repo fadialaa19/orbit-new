@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'scholarship.admin.api' => \App\Http\Middleware\CheckScholarshipAdminApiKey::class,
             'staff.role' => \App\Http\Middleware\EnsureStaffRole::class,
             'mobile.account.active' => \App\Http\Middleware\EnsureApiAccountActive::class,
+            'ensure.student' => \App\Http\Middleware\EnsureIsStudent::class,
         ]);
 
         // بدون هذا، middleware المصادقة الافتراضي بيوجّه أي زائر غير مسجّل

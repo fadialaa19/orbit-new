@@ -57,6 +57,14 @@ Route::post('/qr-login/{token}/consume', [\App\Http\Controllers\Api\Mobile\QrLog
     ->middleware(['guest', 'throttle:30,1'])
     ->name('qr-login.consume');
 
+Route::post('/locale/{locale}', function (Request $request, string $locale) {
+    if (in_array($locale, ['ar', 'en'], true)) {
+        $request->session()->put('locale', $locale);
+    }
+
+    return back();
+})->name('locale.switch');
+
 Route::get('/register', function (Request $request) {
     if ($request->has('ref')) {
         // تخزين ID الشخص الداعي في السيشين لمدة نصف ساعة مثلاً

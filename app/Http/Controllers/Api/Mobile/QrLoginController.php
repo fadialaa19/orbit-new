@@ -57,6 +57,32 @@ class QrLoginController extends Controller
         ]);
     }
 
+    /**
+     * Web-session counterpart to `status()`: instead of handing back a
+     * bearer token, it logs the browser's session in directly once the
+     * mobile app has approved the scan.
+     */
+    public function consumeWeb(Request $request, string $token)
+    {
+        $session = QrLoginSession::where('token', $token)->first();
+
+        if (!$session || $session->isExpired() || $session->status === 'consumed') {
+            return response()->json(['status' => 'expired']);
+        }
+
+        if ($session->status === 'pending') {
+            return response()->json(['status' => 'pending']);
+        }
+
+        $user = $session->user;
+        $session->update(['status' => 'consumed', 'auth_token' => null]);
+
+        \Illuminate\Support\Facades\Auth::login($user);
+        $request->session()->regenerate();
+
+        return response()->json(['status' => 'approved', 'redirect' => route('dashboard.student')]);
+    }
+
     public function approve(Request $request, string $token)
     {
         $session = QrLoginSession::where('token', $token)->first();

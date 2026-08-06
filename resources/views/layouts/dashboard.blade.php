@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script defer crossorigin="anonymous" src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -86,6 +87,24 @@
                 </span>
             </div>
             @endforeach
+
+            <div class="relative mt-4" x-data="qrScanner()">
+                <button @click="open()"
+                        class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 hover:bg-slate-50 transition-all"
+                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
+                    <svg class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 12h2M12 8h2v2h-2V8zM4 4h6v6H4V4zm0 10h6v6H4v-6zm10-10h6v6h-6V4z"/></svg>
+                    <span x-show="!sidebarCollapsed">تسجيل جهاز جديد (QR)</span>
+                </button>
+
+                <div x-show="showModal" x-cloak style="display:none" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" @click.self="close()">
+                    <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center">
+                        <h3 class="font-black text-lg text-slate-800 mb-1">تسجيل جهاز جديد</h3>
+                        <p class="text-slate-400 text-sm mb-4" x-text="statusText"></p>
+                        <div id="qr-scanner-reader" class="rounded-2xl overflow-hidden"></div>
+                        <button type="button" @click="close()" class="mt-4 text-slate-400 hover:text-slate-600 font-bold text-sm">إغلاق</button>
+                    </div>
+                </div>
+            </div>
 
             <form method="POST" action="{{ route('logout') }}" id="logout-form" class="hidden">@csrf</form>
             <div class="relative mt-4" x-data="{ hovering: false }" @mouseenter="hovering = true" @mouseleave="hovering = false">
@@ -185,6 +204,58 @@
             toggleCollapse() {
                 this.sidebarCollapsed = !this.sidebarCollapsed;
                 localStorage.setItem('studentSidebarCollapsed', this.sidebarCollapsed);
+            },
+        };
+    }
+
+    function qrScanner() {
+        return {
+            showModal: false,
+            statusText: 'وجّه الكاميرا نحو رمز QR الظاهر على تطبيق أوربيت',
+            scanner: null,
+            open() {
+                this.showModal = true;
+                this.statusText = 'وجّه الكاميرا نحو رمز QR الظاهر على تطبيق أوربيت';
+                this.$nextTick(() => {
+                    this.scanner = new Html5Qrcode('qr-scanner-reader');
+                    this.scanner
+                        .start(
+                            { facingMode: 'environment' },
+                            { fps: 10, qrbox: 220 },
+                            (decodedText) => this.onScan(decodedText),
+                            () => {}
+                        )
+                        .catch(() => {
+                            this.statusText = 'تعذّر الوصول إلى الكاميرا.';
+                        });
+                });
+            },
+            async onScan(token) {
+                if (!this.scanner) return;
+                this.statusText = 'جارِ تسجيل الدخول على الجهاز الآخر...';
+                try {
+                    await this.scanner.stop();
+                } catch (e) {}
+                try {
+                    const res = await fetch(`/dashboard/qr-login/${token}/approve`, {
+                        method: 'POST',
+                        headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    });
+                    const data = await res.json();
+                    this.statusText = res.ok ? (data.message || 'تم تسجيل الدخول بنجاح.') : (data.message || 'رمز غير صالح.');
+                } catch (e) {
+                    this.statusText = 'حدث خطأ، حاول مرة أخرى.';
+                }
+                setTimeout(() => this.close(), 1500);
+            },
+            async close() {
+                this.showModal = false;
+                if (this.scanner) {
+                    try {
+                        await this.scanner.stop();
+                    } catch (e) {}
+                    this.scanner = null;
+                }
             },
         };
     }

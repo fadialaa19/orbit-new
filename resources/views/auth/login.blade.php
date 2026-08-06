@@ -12,9 +12,11 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" type="image/png">
     <title>تسجيل الدخول - Orbit</title>
     @vite(['resources/css/app.css'])
+    <script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     @include('layouts.partials._brand-styles')
@@ -104,8 +106,77 @@
                 ليس لديك حساب؟
                 <a href="{{ route('register') }}" class="text-gold-600 hover:underline">إنشاء حساب جديد</a>
             </p>
+
+            <div x-data="qrLogin()" class="mt-4 text-center">
+                <button type="button" @click="open()" class="text-slate-400 hover:text-gold-600 font-bold text-sm inline-flex items-center gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 12h2M12 8h2v2h-2V8zM4 4h6v6H4V4zm0 10h6v6H4v-6zm10-10h6v6h-6V4z"></path></svg>
+                    تسجيل الدخول عبر QR
+                </button>
+
+                <div x-show="showModal" x-cloak style="display:none" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="close()">
+                    <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center">
+                        <h3 class="font-black text-lg text-slate-800 mb-1">تسجيل الدخول عبر QR</h3>
+                        <p class="text-slate-400 text-sm mb-5" x-text="statusText"></p>
+                        <div class="flex items-center justify-center bg-slate-50 rounded-2xl p-4 mb-4" style="min-height:236px">
+                            <canvas x-ref="qrCanvas" x-show="token"></canvas>
+                            <svg x-show="!token" class="animate-spin h-8 w-8 text-gold-500" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                            </svg>
+                        </div>
+                        <button type="button" @click="close()" class="text-slate-400 hover:text-slate-600 font-bold text-sm">إغلاق</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
+    <script>
+        function qrLogin() {
+            return {
+                showModal: false,
+                token: null,
+                pollTimer: null,
+                statusText: 'افتح تطبيق أوربيت على جوالك المسجّل دخوله، وامسح الرمز من صفحة "حسابي"',
+                async open() {
+                    this.showModal = true;
+                    this.token = null;
+                    try {
+                        const res = await fetch('/api/v1/qr-login/create', { method: 'POST' });
+                        const data = await res.json();
+                        this.token = data.token;
+                        this.$nextTick(() => QRCode.toCanvas(this.$refs.qrCanvas, this.token, { width: 200 }));
+                        this.pollTimer = setInterval(() => this.poll(), 2000);
+                    } catch (e) {
+                        this.statusText = 'تعذّر إنشاء رمز QR، حاول مرة أخرى.';
+                    }
+                },
+                async poll() {
+                    if (!this.token) return;
+                    try {
+                        const res = await fetch(`/qr-login/${this.token}/consume`, {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                        });
+                        const data = await res.json();
+                        if (data.status === 'approved') {
+                            clearInterval(this.pollTimer);
+                            this.statusText = 'تم تسجيل الدخول! جارِ التحويل...';
+                            window.location.href = data.redirect;
+                        } else if (data.status === 'expired') {
+                            clearInterval(this.pollTimer);
+                            this.statusText = 'انتهت صلاحية الرمز.';
+                        }
+                    } catch (e) {
+                        // Transient network hiccup - keep polling.
+                    }
+                },
+                close() {
+                    this.showModal = false;
+                    if (this.pollTimer) clearInterval(this.pollTimer);
+                },
+            };
+        }
+    </script>
 </body>
 </html>

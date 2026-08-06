@@ -367,6 +367,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('tasks/reorder', [StaffTaskController::class, 'reorder'])->name('tasks.reorder');
         Route::get('tasks/{task}', [StaffTaskController::class, 'show'])->name('tasks.show');
         Route::post('tasks/{task}/start', [StaffTaskController::class, 'startWork'])->name('tasks.start');
+        Route::post('tasks/{task}/move', [StaffTaskController::class, 'move'])->name('tasks.move');
         Route::post('tasks/{task}/submit', [StaffTaskController::class, 'submit'])->name('tasks.submit');
         Route::post('tasks/{task}/comments', [StaffTaskController::class, 'addComment'])->name('tasks.comments.store');
 

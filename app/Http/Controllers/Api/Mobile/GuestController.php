@@ -78,7 +78,37 @@ class GuestController extends Controller
             'students_count' => User::where('role', 'student')->count(),
             'scholarships_count' => Scholarship::active()->count(),
             'universities_count' => Scholarship::select('university')->distinct()->count('university'),
-            'team_members' => User::admins()->where('status', 'active')->where('show_on_team', true)->get(['id', 'name', 'avatar']),
+            'team_members' => User::admins()->where('status', 'active')->where('show_on_team', true)->get([
+                'id', 'name', 'avatar', 'role', 'job_title', 'team_bio',
+                'instagram_url', 'facebook_url', 'telegram_url', 'twitter_url', 'linkedin_url', 'whatsapp_url',
+            ])->map(function ($member) {
+                $roleLabels = [
+                    'super_admin' => 'مؤسس ومدير تنفيذي',
+                    'scholarship_admin' => 'خبير منح دراسية',
+                    'support_admin' => 'مدير دعم فني',
+                ];
+                $roleBios = [
+                    'super_admin' => 'يقود المنصة نحو تمكين آلاف الطلاب من تحقيق أحلامهم الدراسية حول العالم.',
+                    'scholarship_admin' => 'خبير في مجال المنح الدولية وشراكات الجامعات العالمية ودعم الطلاب.',
+                    'support_admin' => 'مختص في تطوير حلول الدعم الفني وتحسين تجربة المستخدم على المنصة.',
+                ];
+
+                return [
+                    'id' => $member->id,
+                    'name' => $member->name,
+                    'avatar' => $member->avatar,
+                    'job_title' => $member->job_title ?: ($roleLabels[$member->role] ?? 'عضو فريق'),
+                    'bio' => $member->team_bio ?: ($roleBios[$member->role] ?? 'خبير في إدارة المنح الدراسية ودعم الطلاب لتحقيق طموحاتهم الأكاديمية.'),
+                    'socials' => array_filter([
+                        'instagram' => $member->instagram_url,
+                        'facebook' => $member->facebook_url,
+                        'telegram' => $member->telegram_url,
+                        'twitter' => $member->twitter_url,
+                        'linkedin' => $member->linkedin_url,
+                        'whatsapp' => $member->whatsapp_url,
+                    ]),
+                ];
+            }),
         ]);
     }
 

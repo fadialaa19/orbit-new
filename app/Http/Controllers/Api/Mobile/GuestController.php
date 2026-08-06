@@ -99,7 +99,10 @@ class GuestController extends Controller
                     'avatar' => $member->avatar,
                     'job_title' => $member->job_title ?: ($roleLabels[$member->role] ?? 'عضو فريق'),
                     'bio' => $member->team_bio ?: ($roleBios[$member->role] ?? 'خبير في إدارة المنح الدراسية ودعم الطلاب لتحقيق طموحاتهم الأكاديمية.'),
-                    'socials' => array_filter([
+                    // Cast to object so an empty result still serializes as `{}`, not `[]` -
+                    // array_filter() resets keys, and json_encode() would otherwise emit a
+                    // JSON array for a fully-empty filtered result, breaking typed clients.
+                    'socials' => (object) array_filter([
                         'instagram' => $member->instagram_url,
                         'facebook' => $member->facebook_url,
                         'telegram' => $member->telegram_url,

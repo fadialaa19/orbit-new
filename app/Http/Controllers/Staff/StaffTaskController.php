@@ -10,24 +10,63 @@ use Illuminate\Support\Facades\Auth;
 
 class StaffTaskController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
         $member = Auth::guard('staff')->user();
-        $archive = $request->boolean('archive');
 
-        $query = StaffTask::forAssignee($member->id)->with('assigner');
+        $tasks = StaffTask::forAssignee($member->id)
+            ->with('assigner')
+            ->orderBy('employee_sort_order')
+            ->orderBy('deadline_at')
+            ->get()
+            ->groupBy('status');
 
-        if ($archive) {
-            $query->where('status', 'approved');
-        } else {
-            $query->where('status', '!=', 'approved');
+        $columns = [
+            'pending' => $tasks->get('pending', collect()),
+            'in_progress' => $tasks->get('in_progress', collect()),
+            'submitted' => $tasks->get('submitted', collect()),
+            'approved' => $tasks->get('approved', collect())->sortByDesc('approved_at')->values(),
+        ];
+
+        return view('staff.tasks.index', compact('columns'));
+    }
+
+    /**
+     * تحريك المهمة بين أعمدة اللوحة (السحب والإفلات) - نفس منطق بدء العمل/
+     * تسليم المهمة الموجود مسبقاً، بس عبر endpoint واحد مباشر بدل نموذج.
+     * الاعتماد (approved) مو مسموح هون لأنه قرار المدير حصراً.
+     */
+    public function move(Request $request, StaffTask $task)
+    {
+        $this->abortUnlessOwner($task);
+
+        $validated = $request->validate([
+            'status' => 'required|in:pending,in_progress,submitted',
+        ]);
+
+        if ($task->status === 'approved') {
+            abort(422, 'هذه المهمة مُعتمدة بالفعل ولا يمكن تحريكها.');
         }
 
-        $tasks = $archive
-            ? $query->latest('approved_at')->get()
-            : $query->orderBy('employee_sort_order')->orderBy('deadline_at')->get();
+        $newStatus = $validated['status'];
+        $data = ['status' => $newStatus];
 
-        return view('staff.tasks.index', compact('tasks', 'archive'));
+        if ($newStatus === 'submitted' && $task->status !== 'submitted') {
+            $data['submitted_at'] = now();
+            $data['rejection_reason'] = null;
+
+            StaffNotification::notify(
+                $task->assigned_by,
+                'task_submitted',
+                'تم تسليم مهمة للمراجعة',
+                $task->title,
+                $task->id
+            );
+        }
+
+        $task->update($data);
+
+        return response()->json(['success' => true, 'status' => $task->status]);
     }
 
     public function show(StaffTask $task)

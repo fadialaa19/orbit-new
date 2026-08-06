@@ -53,6 +53,10 @@ Route::get('/login', function () {
 
 Route::post('/login', [AuthController::class, 'login']);
 
+Route::post('/qr-login/{token}/consume', [\App\Http\Controllers\Api\Mobile\QrLoginController::class, 'consumeWeb'])
+    ->middleware(['guest', 'throttle:30,1'])
+    ->name('qr-login.consume');
+
 Route::get('/register', function (Request $request) {
     if ($request->has('ref')) {
         // تخزين ID الشخص الداعي في السيشين لمدة نصف ساعة مثلاً
@@ -248,6 +252,9 @@ Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.stude
     Route::post('/notifications/read-all', [\App\Http\Controllers\DashboardApiController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
 
     Route::get('/student', [StudentDashboardController::class, 'student'])->name('student');
+    Route::post('/qr-login/{token}/approve', [\App\Http\Controllers\Api\Mobile\QrLoginController::class, 'approve'])
+        ->middleware('throttle:30,1')
+        ->name('qr-login.approve');
     Route::get('/scholarships', [StudentDashboardController::class, 'scholarships'])->name('scholarships');
     Route::get('/scholarships/{scholarship}', [StudentDashboardController::class, 'show'])->name('scholarships.show');
     Route::post('/scholarships/{scholarship}/favorite', [StudentDashboardController::class, 'toggleFavorite'])->name('scholarships.favorite');

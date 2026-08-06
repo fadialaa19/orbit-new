@@ -415,9 +415,10 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::post('team-chat/purge-files', [\App\Http\Controllers\Staff\StaffTeamChatController::class, 'purgeAllFiles'])->name('team-chat.purge-files');
         });
 
-        // لوحة الأداء - للمدير ومراقب الأداء
+        // لوحة الأداء وبيانات الفريق - للمدير ومراقب الأداء
         Route::middleware('staff.role:manager,monitor')->group(function () {
             Route::get('performance', [StaffPerformanceController::class, 'index'])->name('performance');
+            Route::get('team', [\App\Http\Controllers\Staff\StaffTeamController::class, 'index'])->name('team.index');
         });
     });
 });

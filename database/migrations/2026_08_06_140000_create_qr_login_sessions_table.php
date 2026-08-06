@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('qr_login_sessions', function (Blueprint $table) {
+            $table->id();
+            $table->string('token', 64)->unique();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            // pending -> approved (holds a one-time-read auth_token) -> consumed, or expired.
+            $table->string('status')->default('pending');
+            $table->string('auth_token')->nullable();
+            $table->timestamp('expires_at');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('qr_login_sessions');
+    }
+};

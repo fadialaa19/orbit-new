@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Mobile\AuthController as MobileAuthController;
 use App\Http\Controllers\Api\Mobile\CheckoutController as MobileCheckoutController;
 use App\Http\Controllers\Api\Mobile\DashboardController as MobileDashboardController;
 use App\Http\Controllers\Api\Mobile\DocumentController as MobileDocumentController;
+use App\Http\Controllers\Api\Mobile\GuestController as MobileGuestController;
 use App\Http\Controllers\Api\Mobile\ProfileController as MobileProfileController;
 use App\Http\Controllers\Api\Mobile\ScholarshipController as MobileScholarshipController;
 use App\Http\Controllers\Api\Mobile\SettingsController as MobileSettingsController;
@@ -43,6 +44,17 @@ Route::prefix('v1')->name('api.mobile.')->group(function () {
 
     // Public feature flags
     Route::get('/settings', [MobileSettingsController::class, 'index']);
+
+    // Guest browsing (no account required) - mirrors the web GuestController
+    Route::prefix('guest')->middleware('throttle:60,1')->group(function () {
+        Route::get('/home', [MobileGuestController::class, 'home']);
+        Route::get('/scholarships', [MobileGuestController::class, 'scholarships']);
+        Route::get('/scholarships/{scholarship}', [MobileGuestController::class, 'scholarshipShow']);
+        Route::get('/about', [MobileGuestController::class, 'about']);
+        Route::get('/services', [MobileGuestController::class, 'services']);
+        Route::get('/contact', [MobileGuestController::class, 'contact']);
+        Route::post('/contact', [MobileGuestController::class, 'submitContact'])->middleware('throttle:5,1');
+    });
 
     // Authenticated (Sanctum token + active-account/email-verified gate)
     Route::middleware(['auth:sanctum', 'mobile.account.active'])->group(function () {

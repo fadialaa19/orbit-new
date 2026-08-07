@@ -171,6 +171,14 @@
             $score = $matchScore->score;
             $scoreColor = $score >= 70 ? 'text-emerald-600' : ($score >= 40 ? 'text-amber-600' : 'text-rose-600');
             $scoreBg = $score >= 70 ? 'bg-emerald-50 border-emerald-100' : ($score >= 40 ? 'bg-amber-50 border-amber-100' : 'bg-rose-50 border-rose-100');
+
+            // نصوص التحليل مولّدة بالعربي دايماً من الذكاء الاصطناعي - نترجمها بس
+            // لما اللغة الحالية إنجليزي، وإلا بتضل عربي متل ما هي بدون أي استدعاء API.
+            $isEnglish = app()->getLocale() === 'en';
+            $translator = app(\App\Services\TranslationService::class);
+            $matchSummary = $isEnglish && $matchScore->summary ? $translator->translate($matchScore->summary) : $matchScore->summary;
+            $matchedCriteria = $isEnglish && !empty($matchScore->matched_criteria) ? $translator->translateList($matchScore->matched_criteria) : ($matchScore->matched_criteria ?? []);
+            $matchGaps = $isEnglish && !empty($matchScore->gaps) ? $translator->translateList($matchScore->gaps) : ($matchScore->gaps ?? []);
         @endphp
         <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-navy-700 p-8 md:p-10 mb-8">
             <div class="flex flex-col md:flex-row items-center gap-8">
@@ -180,8 +188,8 @@
                 </div>
                 <div class="flex-1 text-center md:text-right">
                     <h3 class="text-lg font-black text-slate-800 dark:text-navy-100 mb-1">🎯 {{ __('تحليل توافقك مع هذه المنحة') }}</h3>
-                    @if($matchScore->summary)
-                        <p class="text-sm font-bold text-slate-500 dark:text-navy-300 leading-relaxed">{{ app('App\Services\TranslationService')->translate($matchScore->summary) }}</p>
+                    @if($matchSummary)
+                        <p class="text-sm font-bold text-slate-500 dark:text-navy-300 leading-relaxed">{{ $matchSummary }}</p>
                     @endif
                 </div>
             </div>
@@ -192,7 +200,7 @@
                 <div>
                     <h4 class="text-xs font-black text-emerald-600 uppercase mb-3">✅ {{ __('نقاط قوتك') }}</h4>
                     <ul class="space-y-2">
-                        @foreach(app('App\Services\TranslationService')->translateList($matchScore->matched_criteria) as $point)
+                        @foreach($matchedCriteria as $point)
                             <li class="text-xs font-bold text-slate-600 dark:text-navy-300 flex items-start gap-2">
                                 <span class="text-emerald-500 shrink-0">•</span> {{ $point }}
                             </li>
@@ -205,7 +213,7 @@
                 <div>
                     <h4 class="text-xs font-black text-amber-600 uppercase mb-3">⚠️ {{ __('عليك الانتباه لـ') }}</h4>
                     <ul class="space-y-2">
-                        @foreach(app('App\Services\TranslationService')->translateList($matchScore->gaps) as $point)
+                        @foreach($matchGaps as $point)
                             <li class="text-xs font-bold text-slate-600 dark:text-navy-300 flex items-start gap-2">
                                 <span class="text-amber-500 shrink-0">•</span> {{ $point }}
                             </li>

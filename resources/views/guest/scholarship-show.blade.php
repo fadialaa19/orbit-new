@@ -9,7 +9,7 @@
     <div class="max-w-5xl mx-auto">
 
         {{-- زر العودة لصفحة المنح --}}
-        <div class="flex justify-end mb-6">
+        <div class="flex justify-start mb-6">
             <a href="{{ route('guest.scholarships') }}" class="flex items-center gap-2 text-slate-500 dark:text-navy-300 hover:text-gold-600 font-bold transition">
                 <span>{{ __('العودة للمنح') }}</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
@@ -77,7 +77,7 @@
 
                     {{-- القسم الأساسي: المسميات والبيانات المفصلة للمنحة --}}
                     <div class="flex-1 text-right w-full">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-3 mb-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-start gap-3 mb-2">
                             <span class="bg-gold-100 text-gold-600 px-3 py-1 rounded-lg text-xs font-black self-start sm:self-auto order-2 sm:order-1">
                                 {{ $scholarship->category_label ?: __('منحة دراسية') }}
                             </span>
@@ -87,24 +87,25 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                             <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">
+                                <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-lg">📍</div>
                                 <div class="text-right">
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold uppercase">{{ __('الدولة') }}</p>
                                     <p class="text-sm font-black text-slate-700 dark:text-navy-100">{{ $scholarship->localized('country') }}</p>
                                 </div>
-                                <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-lg">📍</div>
                             </div>
 
                             <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">
+                                <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-gold-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                </div>
                                 <div class="text-right">
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold uppercase">{{ __('آخر موعد للتقديم') }}</p>
                                     <p class="text-sm font-black text-slate-700 dark:text-navy-100">{{ $scholarship->formatted_deadline ?? $scholarship->deadline }}</p>
                                 </div>
-                                <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-gold-500">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                </div>
                             </div>
 
                             <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">
+                                <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-lg">💰</div>
                                 <div class="text-right">
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold uppercase">{{ __('نوع التغطية المالية') }}</p>
                                     <p class="text-sm font-black text-emerald-600">
@@ -115,18 +116,17 @@
                                         @endif
                                     </p>
                                 </div>
-                                <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-lg">💰</div>
                             </div>
 
                             <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">
+                                <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-gold-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                </div>
                                 <div class="text-right">
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold uppercase">{{ __('المرحلة الدراسية') }}</p>
                                     <p class="text-sm font-black text-slate-700 dark:text-navy-100">
                                         {{ $scholarship->category_label ?: __('كل المراحل') }}
                                     </p>
-                                </div>
-                                <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-gold-500">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                                 </div>
                             </div>
                         </div>
@@ -207,9 +207,9 @@
             <div class="space-y-8" x-cloak>
                 <div x-show="activeTab === 'overview'" x-transition>
                     <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 md:p-10 shadow-sm border border-slate-50 dark:border-navy-700 text-right">
-                        <div class="flex items-center justify-end gap-3 mb-6">
-                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('نظرة عامة') }}</h3>
+                        <div class="flex items-center justify-start gap-3 mb-6">
                             <span class="text-xl">📖</span>
+                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('نظرة عامة') }}</h3>
                         </div>
                         <div class="prose prose-slate max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->overview)
@@ -225,17 +225,17 @@
 
                 <div x-show="activeTab === 'conditions'" x-transition>
                     <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 md:p-10 shadow-sm border border-slate-50 dark:border-navy-700 text-right">
-                        <div class="flex items-center justify-end gap-3 mb-6">
-                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('الشروط والأهلية') }}</h3>
+                        <div class="flex items-center justify-start gap-3 mb-6">
                             <span class="text-xl">✅</span>
+                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('الشروط والأهلية') }}</h3>
                         </div>
                         @if($scholarship->min_gpa !== null)
-                        <div class="flex items-center justify-end gap-3 bg-gold-50 border border-gold-100 rounded-2xl px-5 py-4 mb-6">
+                        <div class="flex items-center justify-start gap-3 bg-gold-50 border border-gold-100 rounded-2xl px-5 py-4 mb-6">
+                            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-lg">🎓</div>
                             <div class="text-right">
                                 <p class="text-[11px] font-black text-gold-700 uppercase tracking-widest">{{ __('الحد الأدنى للمعدل المطلوب') }}</p>
                                 <p class="text-sm font-black text-slate-700 mt-0.5">{{ rtrim(rtrim(number_format($scholarship->min_gpa, 2), '0'), '.') }}%</p>
                             </div>
-                            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-lg">🎓</div>
                         </div>
                         @endif
                         <div class="prose prose-slate max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
@@ -250,9 +250,9 @@
 
                 <div x-show="activeTab === 'documents'" x-transition>
                     <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 md:p-10 shadow-sm border border-slate-50 dark:border-navy-700 text-right">
-                        <div class="flex items-center justify-end gap-3 mb-6">
-                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('المستندات المطلوبة') }}</h3>
+                        <div class="flex items-center justify-start gap-3 mb-6">
                             <span class="text-xl">📄</span>
+                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('المستندات المطلوبة') }}</h3>
                         </div>
                         <div class="prose prose-slate max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->documents)
@@ -266,9 +266,9 @@
 
                 <div x-show="activeTab === 'features'" x-transition>
                     <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 md:p-10 shadow-sm border border-slate-50 dark:border-navy-700 text-right">
-                        <div class="flex items-center justify-end gap-3 mb-6">
-                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('المميزات والمزايا') }}</h3>
+                        <div class="flex items-center justify-start gap-3 mb-6">
                             <span class="text-xl">⭐</span>
+                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('المميزات والمزايا') }}</h3>
                         </div>
                         <div class="prose prose-slate max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->features)
@@ -282,9 +282,9 @@
 
                 <div x-show="activeTab === 'application_process'" x-transition>
                     <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 md:p-10 shadow-sm border border-slate-50 dark:border-navy-700 text-right">
-                        <div class="flex items-center justify-end gap-3 mb-6">
-                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('آلية التقديم') }}</h3>
+                        <div class="flex items-center justify-start gap-3 mb-6">
                             <span class="text-xl">🧭</span>
+                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('آلية التقديم') }}</h3>
                         </div>
                         <div class="prose prose-slate max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->application_process)

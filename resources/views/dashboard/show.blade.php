@@ -108,7 +108,7 @@
 
                         {{-- شبكة المعلومات الأربعة الأساسية --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                            <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-end gap-4 border border-slate-100/50 dark:border-navy-700">
+                            <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">
                                 <div class="text-right">
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold uppercase">{{ __('الدولة') }}</p>
                                     <p class="text-sm font-black text-slate-700 dark:text-navy-100">{{ $scholarship->localized('country') }}</p>
@@ -116,7 +116,7 @@
                                 <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-lg">📍</div>
                             </div>
 
-                            <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-end gap-4 border border-slate-100/50 dark:border-navy-700">
+                            <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">
                                 <div class="text-right">
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold uppercase">{{ __('آخر موعد للتقديم') }}</p>
                                     <p class="text-sm font-black text-slate-700 dark:text-navy-100">{{ $scholarship->formatted_deadline ?? $scholarship->deadline }}</p>
@@ -126,7 +126,7 @@
                                 </div>
                             </div>
 
-                            <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-end gap-4 border border-slate-100/50 dark:border-navy-700">
+                            <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">
                                 <div class="text-right">
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold uppercase">{{ __('نوع التغطية المالية') }}</p>
                                     <p class="text-sm font-black text-emerald-600">
@@ -140,7 +140,7 @@
                                 <div class="w-10 h-10 bg-white dark:bg-navy-800 rounded-xl flex items-center justify-center shadow-sm text-lg">💰</div>
                             </div>
 
-                            <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-end gap-4 border border-slate-100/50 dark:border-navy-700">
+                            <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">
                                 <div class="text-right">
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold uppercase">{{ __('المرحلة الدراسية') }}</p>
                                     <p class="text-sm font-black text-slate-700 dark:text-navy-100">

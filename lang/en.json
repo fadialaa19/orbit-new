@@ -613,5 +613,18 @@
     "إكمال الملف الشخصي": "Complete Profile",
     "المنح المحفوظة": "Saved Scholarships",
     "الطلبات النشطة": "Active Applications",
-    "الطلبات المكتملة": "Completed Applications"
+    "الطلبات المكتملة": "Completed Applications",
+
+    "إعادة تعيين": "Reset",
+    "إعفاء من الرسوم": "Fee waiver",
+    "ابحث عن منحة، جامعة أو تخصص...": "Search for a scholarship, university, or major...",
+    "استكشف المنح الدراسية": "Explore Scholarships",
+    "الفلاتر": "Filters",
+    "المستوى الأكاديمي": "Academic Level",
+    "بحث": "Search",
+    "راتب شهري": "Monthly stipend",
+    "سكن جامعي": "University housing",
+    "كورسات قصيرة وزمالات": "Short courses & fellowships",
+    "لا توجد منح دراسية تطابق خيارات البحث الحالية.": "No scholarships match the current search filters.",
+    "مزايا التمويل": "Funding features"
 }

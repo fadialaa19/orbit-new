@@ -2,7 +2,7 @@
 @php
     $matchScores = $matchScores ?? [];
 @endphp
-<div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-50 hover:border-gold-100 transition duration-300 relative group overflow-hidden">
+<div class="bg-white dark:bg-navy-800 rounded-[2.5rem] shadow-sm border border-slate-50 dark:border-navy-700 hover:border-gold-100 transition duration-300 relative group overflow-hidden">
 
     {{-- رابط يغطي الكارد بالكامل حتى الضغط بأي مكان (الصورة، اللوجو، العنوان) ينقل
          لصفحة تفاصيل المنحة - بستوي z-index أقل من أزرار التفاعل الفعلية حتى تضل
@@ -10,7 +10,7 @@
     <a href="{{ route('dashboard.scholarships.show', $scholarship->id) }}" class="absolute inset-0 z-10" aria-label="{{ $scholarship->localized('title_ar') }}"></a>
 
     @if($scholarship->main_image)
-        <div class="w-full aspect-[2/1] md:aspect-[5/1] overflow-hidden relative bg-gradient-to-br from-slate-100 to-slate-50">
+        <div class="w-full aspect-[2/1] md:aspect-[5/1] overflow-hidden relative bg-gradient-to-br from-slate-100 to-slate-50 dark:from-navy-900 dark:to-navy-800">
             @if($scholarship->main_image_mobile)
                 {{-- صورة مخصصة رفعها الأدمن لمقاس الجوال (٨٠٠×٤٠٠) - تُعرض مباشرة بدون
                      أي تأثيرات لأنها مصممة أصلاً لتطابق نسبة الحاوية على الجوال. --}}
@@ -35,7 +35,7 @@
                     🎯 {{ __('نسبة توافقك') }}: {{ $score }}%
                 </div>
             @else
-                <div class="absolute bottom-4 left-4 z-20 px-3 py-1.5 rounded-full text-[11px] font-black border shadow-sm bg-slate-50 text-slate-400 border-slate-100 animate-pulse" data-match-badge="{{ $scholarship->id }}" data-match-pending="1">
+                <div class="absolute bottom-4 left-4 z-20 px-3 py-1.5 rounded-full text-[11px] font-black border shadow-sm bg-slate-50 dark:bg-navy-900 text-slate-400 dark:text-navy-300 border-slate-100 dark:border-navy-700 animate-pulse" data-match-badge="{{ $scholarship->id }}" data-match-pending="1">
                     🤖 {{ __('جارِ تحليل التوافق...') }}
                 </div>
             @endif
@@ -52,7 +52,7 @@
                 🎯 {{ __('نسبة توافقك') }}: {{ $score }}%
             </div>
         @else
-            <div class="absolute top-5 left-6 z-20 px-3 py-1.5 rounded-full text-[11px] font-black border shadow-sm bg-slate-50 text-slate-400 border-slate-100 animate-pulse" data-match-badge="{{ $scholarship->id }}" data-match-pending="1">
+            <div class="absolute top-5 left-6 z-20 px-3 py-1.5 rounded-full text-[11px] font-black border shadow-sm bg-slate-50 dark:bg-navy-900 text-slate-400 dark:text-navy-300 border-slate-100 dark:border-navy-700 animate-pulse" data-match-badge="{{ $scholarship->id }}" data-match-pending="1">
                 🤖 {{ __('جارِ تحليل التوافق...') }}
             </div>
         @endif
@@ -62,7 +62,7 @@
     <div class="flex flex-col md:flex-row gap-8 items-center">
 
         {{-- صندوق اللوجو المعتمد على logo_image الفعلي والـ Fallback له --}}
-        <div class="w-20 h-20 md:w-24 md:h-24 flex-shrink-0 rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 flex items-center justify-center p-2 relative z-10 pointer-events-none {{ $scholarship->main_image ? 'ring-4 ring-white shadow-lg' : '' }}">
+        <div class="w-20 h-20 md:w-24 md:h-24 flex-shrink-0 rounded-2xl overflow-hidden border border-slate-100 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 flex items-center justify-center p-2 relative z-10 pointer-events-none {{ $scholarship->main_image ? 'ring-4 ring-white dark:ring-navy-800 shadow-lg' : '' }}">
             @if($scholarship->logo_image)
                 <img src="{{ $scholarship->logo_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="w-full h-full object-contain">
             @else
@@ -76,10 +76,10 @@
 
         <div class="flex-1 min-w-0 text-center md:text-right">
             <div class="flex items-center justify-center md:justify-start gap-2 mb-2">
-                <span class="shrink-0 bg-slate-100 text-slate-600 px-2 py-1 rounded text-[10px] font-black">🌍 {{ $scholarship->localized('country') }}</span>
-                <h2 class="text-xl font-black text-slate-800 break-words">{{ $scholarship->localized('title_ar') }}</h2>
+                <span class="shrink-0 bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-navy-200 px-2 py-1 rounded text-[10px] font-black">🌍 {{ $scholarship->localized('country') }}</span>
+                <h2 class="text-xl font-black text-slate-800 dark:text-navy-100 break-words">{{ $scholarship->localized('title_ar') }}</h2>
             </div>
-            <p class="text-sm text-slate-400 font-bold mb-4">{{ $scholarship->localized('university') }}</p>
+            <p class="text-sm text-slate-400 dark:text-navy-300 font-bold mb-4">{{ $scholarship->localized('university') }}</p>
 
             <div class="flex flex-wrap justify-center md:justify-start gap-3">
                 {{-- تعديل حقل الـ value ليقرأ من الحقل الفعلي financial_value --}}
@@ -90,7 +90,7 @@
                 <div class="flex items-center gap-2 bg-gold-100 text-gold-600 px-3 py-1.5 rounded-xl text-xs font-black">
                     <span>🎓</span> {{ $scholarship->category_label }}
                 </div>
-                <div class="flex items-center gap-2 bg-slate-50 text-slate-500 px-3 py-1.5 rounded-xl text-xs font-black">
+                <div class="flex items-center gap-2 bg-slate-50 dark:bg-navy-900 text-slate-500 dark:text-navy-300 px-3 py-1.5 rounded-xl text-xs font-black">
                     <span>📅</span> {{ $scholarship->formatted_deadline }}
                 </div>
             </div>
@@ -113,14 +113,14 @@
             @endphp
 
             <div class="flex gap-2">
-                <button type="submit" formaction="{{ route('dashboard.scholarships.favorite', $scholarship->id) }}" formmethod="POST" class="w-full h-full flex items-center justify-center rounded-xl p-3 transition flex-1 {{ $isFavorited ? 'bg-red-50 text-red-500' : 'bg-slate-50 hover:bg-red-50 hover:text-red-500 text-slate-400' }}" title="{{ $isFavorited ? __('إزالة من المفضلة') : __('حفظ') }}">
+                <button type="submit" formaction="{{ route('dashboard.scholarships.favorite', $scholarship->id) }}" formmethod="POST" class="w-full h-full flex items-center justify-center rounded-xl p-3 transition flex-1 {{ $isFavorited ? 'bg-red-50 text-red-500' : 'bg-slate-50 dark:bg-navy-900 hover:bg-red-50 hover:text-red-500 text-slate-400 dark:text-navy-300' }}" title="{{ $isFavorited ? __('إزالة من المفضلة') : __('حفظ') }}">
                     @csrf
                     <svg class="w-5 h-5" fill="{{ $isFavorited ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                     </svg>
                 </button>
 
-                <button type="button" onclick="navigator.clipboard.writeText('{{ route('dashboard.scholarships.show', $scholarship->id) }}'); alert({{ Js::from(__('تم نسخ رابط المنحة بنجاح!')) }})" class="flex-1 bg-slate-50 hover:bg-gold-100 hover:text-gold-600 text-slate-400 p-3 rounded-xl transition flex items-center justify-center" title="{{ __('مشاركة') }}">
+                <button type="button" onclick="navigator.clipboard.writeText('{{ route('dashboard.scholarships.show', $scholarship->id) }}'); alert({{ Js::from(__('تم نسخ رابط المنحة بنجاح!')) }})" class="flex-1 bg-slate-50 dark:bg-navy-900 hover:bg-gold-100 hover:text-gold-600 text-slate-400 dark:text-navy-300 p-3 rounded-xl transition flex items-center justify-center" title="{{ __('مشاركة') }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367 2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
                     </svg>

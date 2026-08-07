@@ -1,49 +1,49 @@
 ﻿@extends('layouts.dashboard')
-@section('title', 'الرئيسية')
+@section('title', __('الرئيسية'))
 
 @section('content')
-<div class="bg-slate-50 min-h-screen py-10 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
+<div class="bg-slate-50 dark:bg-navy-950 min-h-screen py-10 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
     <div class="max-w-7xl mx-auto">
-        
+
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
             <div>
-                <h1 class="text-3xl font-black text-slate-800 flex items-center gap-3">
-                    مرحباً، {{ $student->name }}! 👋
+                <h1 class="text-3xl font-black text-slate-800 dark:text-navy-100 flex items-center gap-3">
+                    {{ __('مرحباً،') }} {{ $student->name }}! 👋
                 </h1>
-                <p class="text-slate-500 font-bold mt-2">تواصل رحلتك نحو تحقيق أحلامك الدراسية</p>
+                <p class="text-slate-500 dark:text-navy-300 font-bold mt-2">{{ __('تواصل رحلتك نحو تحقيق أحلامك الدراسية') }}</p>
             </div>
-            
+
             @auth
             @php
                 $currentXp = auth()->user()->xp;
                 $xpPerLevel = 1000; // النقاط المطلوبة لكل مستوى
-                
+
                 // حساب المستوى الحالي (مثال: 1250 XP تعني المستوى 2)
                 $currentLevel = floor($currentXp / $xpPerLevel) + 1;
-                
+
                 // حساب الـ XP الحالي داخل المستوى نفسه (باقي القسمة)
                 $xpInCurrentLevel = $currentXp % $xpPerLevel;
-                
+
                 // حساب كم متبقي للمستوى التالي
                 $xpRemaining = $xpPerLevel - $xpInCurrentLevel;
-                
+
                 // حساب النسبة المئوية لعرضها في شريط Tailwind التلقائي
                 $progressPercentage = ($xpInCurrentLevel / $xpPerLevel) * 100;
             @endphp
 
-            <div class="w-64 bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
-                <div class="flex justify-between items-center mb-1 text-xs font-semibold text-slate-700">
-                    <span>المستوى {{ $currentLevel }}</span>
+            <div class="w-64 bg-white dark:bg-navy-800 p-3 rounded-xl border border-slate-100 dark:border-navy-700 shadow-sm">
+                <div class="flex justify-between items-center mb-1 text-xs font-semibold text-slate-700 dark:text-navy-100">
+                    <span>{{ __('المستوى') }} {{ $currentLevel }}</span>
                     <span>{{ $xpInCurrentLevel }}/{{ $xpPerLevel }} XP</span>
                 </div>
-                
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-gold-500 to-gold-500 rounded-full transition-all duration-500" 
+
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-navy-900 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-gold-500 to-gold-500 rounded-full transition-all duration-500"
                          style="width: {{ $progressPercentage }}%"></div>
                 </div>
-                
-                <p class="text-[10px] text-slate-400 mt-1 text-left">
-                    تبقى {{ $xpRemaining }} XP للمستوى التالي
+
+                <p class="text-[10px] text-slate-400 dark:text-navy-300 mt-1 text-left">
+                    {{ __('تبقى') }} {{ $xpRemaining }} XP {{ __('للمستوى التالي') }}
                 </p>
             </div>
             @endauth
@@ -102,39 +102,39 @@
                 <template x-if="visible.length > 1">
                     <div class="hidden sm:flex items-center gap-1.5 shrink-0">
                         <template x-for="(item, i) in visible" :key="item.id">
-                            <button type="button" @click="index = i; restart()" class="h-1.5 rounded-full transition-all" :class="i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/60'" aria-label="إعلان آخر"></button>
+                            <button type="button" @click="index = i; restart()" class="h-1.5 rounded-full transition-all" :class="i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/60'" aria-label="{{ __('إعلان آخر') }}"></button>
                         </template>
                     </div>
                 </template>
-                <button type="button" @click="dismiss()" class="shrink-0 text-white/70 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition" aria-label="إخفاء الإعلان">
+                <button type="button" @click="dismiss()" class="shrink-0 text-white/70 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition" aria-label="{{ __('إخفاء الإعلان') }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
         </div>
         @endif
 
-        <div class="bg-white rounded-[2.5rem] p-8 mb-10 shadow-sm border border-slate-100 relative overflow-hidden">
+        <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 mb-10 shadow-sm border border-slate-100 dark:border-navy-700 relative overflow-hidden">
             <div class="flex flex-col md:flex-row justify-between items-center gap-6">
                 <div class="flex-1">
                     <div class="flex items-center gap-4 mb-4">
                         <span class="text-3xl font-black text-gold-600">{{ $profileCompletion }}%</span>
-                        <h2 class="font-black text-slate-800 text-xl">أكمل ملفك الشخصي</h2>
+                        <h2 class="font-black text-slate-800 dark:text-navy-100 text-xl">{{ __('أكمل ملفك الشخصي') }}</h2>
                     </div>
-                    <div class="w-full bg-slate-100 h-3 rounded-full">
+                    <div class="w-full bg-slate-100 dark:bg-navy-900 h-3 rounded-full">
                         <div class="bg-gold-600 h-full rounded-full transition-all duration-1000" style="width: {{ $profileCompletion }}%"></div>
                     </div>
                 </div>
-                <a href="{{ route('dashboard.profile') }}" class="bg-slate-900 text-white px-8 py-4 rounded-2xl font-black hover:bg-slate-800 transition shadow-lg">إكمال الملف الشخصي</a>
+                <a href="{{ route('dashboard.profile') }}" class="bg-slate-900 text-white px-8 py-4 rounded-2xl font-black hover:bg-slate-800 transition shadow-lg">{{ __('إكمال الملف الشخصي') }}</a>
             </div>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
             @php
                 $labels = [
-                    'favorites' => 'المنح المحفوظة',
-                    'applications' => 'الطلبات النشطة',
-                    'completed' => 'الطلبات المكتملة',
-                    'review' => 'قيد المراجعة'
+                    'favorites' => __('المنح المحفوظة'),
+                    'applications' => __('الطلبات النشطة'),
+                    'completed' => __('الطلبات المكتملة'),
+                    'review' => __('قيد المراجعة')
                 ];
                 $colors = [
                     'favorites' => 'bg-blue-50 text-blue-600',
@@ -144,11 +144,11 @@
                 ];
             @endphp
             @foreach($stats as $key => $count)
-            <div class="bg-white p-6 rounded-[2rem] border border-slate-50 shadow-sm hover:shadow-md transition">
+            <div class="bg-white dark:bg-navy-800 p-6 rounded-[2rem] border border-slate-50 dark:border-navy-700 shadow-sm hover:shadow-md transition">
                 <div class="w-12 h-12 {{ $colors[$key] ?? 'bg-slate-50 text-slate-600' }} rounded-2xl flex items-center justify-center mb-4 font-black text-xl">
                     {{ $count }}
                 </div>
-                <p class="text-slate-400 font-bold text-sm">{{ $labels[$key] ?? '' }}</p>
+                <p class="text-slate-400 dark:text-navy-300 font-bold text-sm">{{ $labels[$key] ?? '' }}</p>
             </div>
             @endforeach
         </div>

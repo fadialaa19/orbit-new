@@ -1,15 +1,15 @@
 ﻿@extends('layouts.dashboard')
 
-@section('title', 'طلباتِي')
+@section('title', __('طلباتِي'))
 
 @section('header_search', '')
 
 @section('content')
-<div class="bg-slate-50 min-h-screen py-8 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
+<div class="bg-slate-50 dark:bg-navy-950 min-h-screen py-8 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
     <div class="max-w-5xl mx-auto">
         <div class="mb-10 text-right">
-            <h1 class="text-3xl font-black text-slate-800 mb-2">تتبّع الطّلبات</h1>
-            <p class="text-slate-400 font-bold italic">راقب حالة طلبات المنح الدراسية الخاصة بك</p>
+            <h1 class="text-3xl font-black text-slate-800 dark:text-navy-100 mb-2">{{ __('تتبّع الطّلبات') }}</h1>
+            <p class="text-slate-400 dark:text-navy-300 font-bold italic">{{ __('راقب حالة طلبات المنح الدراسية الخاصة بك') }}</p>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
@@ -22,15 +22,15 @@
             @endphp
 
             @foreach([
-                ['إجمالي الطلبات', $total, '📄', 'text-gold-600'],
-                ['قيد الانتظار', $pending, '🕒', 'text-gold-600'],
-                ['مقبولة', $approved, '✅', 'text-green-600'],
-                ['مرفوضة', $rejected, '❌', 'text-red-600'],
+                [__('إجمالي الطلبات'), $total, '📄', 'text-gold-600'],
+                [__('قيد الانتظار'), $pending, '🕒', 'text-gold-600'],
+                [__('مقبولة'), $approved, '✅', 'text-green-600'],
+                [__('مرفوضة'), $rejected, '❌', 'text-red-600'],
             ] as $stat)
-                <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-50 flex flex-col items-center">
+                <div class="bg-white dark:bg-navy-800 p-6 rounded-[2rem] shadow-sm border border-slate-50 dark:border-navy-700 flex flex-col items-center">
                     <span class="text-2xl mb-2">{{ $stat[2] }}</span>
                     <span class="text-2xl font-black {{ $stat[3] }}">{{ $stat[1] }}</span>
-                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">{{ $stat[0] }}</span>
+                    <span class="text-[10px] font-black text-slate-400 dark:text-navy-300 uppercase tracking-widest">{{ $stat[0] }}</span>
                 </div>
             @endforeach
         </div>
@@ -54,61 +54,61 @@
 
                     // Steps
                     $stepTitles = [
-                        'تقديم الطلب',
-                        'قيد المراجعة',
-                        'تقييم المستندات',
-                        'المقبولية',
-                        'القرار النهائي',
+                        __('تقديم الطلب'),
+                        __('قيد المراجعة'),
+                        __('تقييم المستندات'),
+                        __('المقبولية'),
+                        __('القرار النهائي'),
                     ];
 
                     $stepsText = [];
 
                     if ($status === 'pending') {
-                        $badge = ['class' => 'bg-yellow-50 text-yellow-700', 'label' => 'قيد الانتظار'];
+                        $badge = ['class' => 'bg-yellow-50 text-yellow-700', 'label' => __('قيد الانتظار')];
                         $progress = ['percent' => 20, 'barClass' => 'bg-yellow-500'];
-                        $stepsText = ['تم', 'في الطريق', 'بداية المراجعة', 'قريبا', '—'];
+                        $stepsText = [__('تم'), __('في الطريق'), __('بداية المراجعة'), __('قريبا'), '—'];
                     } elseif ($status === 'processing') {
-                        $badge = ['class' => 'bg-gold-100 text-gold-700', 'label' => 'قيد المراجعة'];
+                        $badge = ['class' => 'bg-gold-100 text-gold-700', 'label' => __('قيد المراجعة')];
                         $progress = ['percent' => 60, 'barClass' => 'bg-gold-600'];
-                        $stepsText = ['تم', 'يتم فحص', 'جارٍ التقييم', 'قريبا', '—'];
+                        $stepsText = [__('تم'), __('يتم فحص'), __('جارٍ التقييم'), __('قريبا'), '—'];
                     } elseif ($status === 'approved') {
-                        $badge = ['class' => 'bg-green-50 text-green-700', 'label' => 'مقبول'];
+                        $badge = ['class' => 'bg-green-50 text-green-700', 'label' => __('مقبول')];
                         $progress = ['percent' => 100, 'barClass' => 'bg-green-600'];
-                        $stepsText = ['تم', 'مراجعة مكتملة', 'تم التقييم', 'مقبول', 'منتهي'];
+                        $stepsText = [__('تم'), __('مراجعة مكتملة'), __('تم التقييم'), __('مقبول'), __('منتهي')];
                     } elseif ($status === 'rejected') {
-                        $badge = ['class' => 'bg-red-50 text-red-700', 'label' => 'مرفوض'];
+                        $badge = ['class' => 'bg-red-50 text-red-700', 'label' => __('مرفوض')];
                         $progress = ['percent' => 100, 'barClass' => 'bg-red-600'];
-                        $stepsText = ['تم', 'مراجعة', 'انتهت', 'ملغي', 'ملغي'];
+                        $stepsText = [__('تم'), __('مراجعة'), __('انتهت'), __('ملغي'), __('ملغي')];
                     }
 
-                    $scholarshipTitle = $application->scholarship->title_ar ?? '—';
+                    $scholarshipTitle = $application->scholarship ? $application->scholarship->localized('title_ar') : '—';
                 @endphp
 
-                <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-50">
+                <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 shadow-sm border border-slate-50 dark:border-navy-700">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                         <div class="text-right">
                             <div class="flex items-center gap-2 mb-1">
-                                <h3 class="text-xl font-black text-slate-800">{{ $scholarshipTitle }}</h3>
+                                <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ $scholarshipTitle }}</h3>
                                 <span class="px-3 py-1 rounded-lg text-[10px] font-black italic {{ $badge['class'] }}">
                                     {{ $badge['label'] }}
                                 </span>
                             </div>
 
-                            <p class="text-slate-400 font-bold text-xs">
-                                تم التقديم في:
+                            <p class="text-slate-400 dark:text-navy-300 font-bold text-xs">
+                                {{ __('تم التقديم في') }}:
                                 {{ optional($application->created_at)->translatedFormat('d M Y') ?? '—' }}
                             </p>
                         </div>
                     </div>
 
                     <div class="mb-8">
-                        <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden mb-4">
+                        <div class="h-2 w-full bg-slate-100 dark:bg-navy-900 rounded-full overflow-hidden mb-4">
                             <div
                                 class="h-full {{ $progress['barClass'] }} transition-all duration-700"
                                 style="width: {{ $progress['percent'] }}%"
                             ></div>
                         </div>
-                        <p class="text-[10px] font-black text-slate-500">نسبة التقدم: {{ $progress['percent'] }}%</p>
+                        <p class="text-[10px] font-black text-slate-500 dark:text-navy-300">{{ __('نسبة التقدم') }}: {{ $progress['percent'] }}%</p>
                     </div>
 
                     <div class="grid grid-cols-5 gap-2">
@@ -124,15 +124,15 @@
                                     $stepCompleted = true;
                                 }
 
-                                $stepBg = $stepCompleted ? $progress['barClass'] : 'bg-slate-200';
+                                $stepBg = $stepCompleted ? $progress['barClass'] : 'bg-slate-200 dark:bg-navy-700';
                             @endphp
 
                             <div class="text-center">
                                 <div class="w-8 h-8 mx-auto mb-2 rounded-full flex items-center justify-center text-white text-[10px] font-black {{ $stepBg }}">
                                     {{ $i + 1 }}
                                 </div>
-                                <p class="text-[9px] font-black text-slate-500">{{ $stepTitles[$i] }}</p>
-                                <p class="text-[8px] font-bold text-slate-400 italic">{{ $stepsText[$i] ?? '' }}</p>
+                                <p class="text-[9px] font-black text-slate-500 dark:text-navy-300">{{ $stepTitles[$i] }}</p>
+                                <p class="text-[8px] font-bold text-slate-400 dark:text-navy-300 italic">{{ $stepsText[$i] ?? '' }}</p>
                             </div>
                         @endfor
                     </div>
@@ -148,21 +148,21 @@
                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                     <polyline points="14 2 14 8 20 8" />
                                 </svg>
-                                تحميل خطاب القبول
+                                {{ __('تحميل خطاب القبول') }}
                             </a>
                         </div>
                     @endif
                 </div>
             @empty
-                <div class="bg-white rounded-[2.5rem] p-10 shadow-sm border border-slate-50 text-center">
-                    <p class="text-slate-400 font-bold">لا توجد طلبات حالية بعد</p>
-                    <p class="text-slate-500 text-sm font-bold mt-2">ابدأ باستعراض المنح المتاحة وقدّم طلبك الآن.</p>
+                <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-10 shadow-sm border border-slate-50 dark:border-navy-700 text-center">
+                    <p class="text-slate-400 dark:text-navy-300 font-bold">{{ __('لا توجد طلبات حالية بعد') }}</p>
+                    <p class="text-slate-500 dark:text-navy-300 text-sm font-bold mt-2">{{ __('ابدأ باستعراض المنح المتاحة وقدّم طلبك الآن.') }}</p>
                     <div class="mt-6">
                         <a
                             href="{{ route('dashboard.scholarships') }}"
                             class="bg-gold-600 text-white px-8 py-3 rounded-2xl font-black shadow-lg shadow-gold-100 hover:bg-gold-700 transition inline-flex items-center gap-2"
                         >
-                            استعرض المنح المتاحة
+                            {{ __('استعرض المنح المتاحة') }}
                         </a>
                     </div>
                 </div>

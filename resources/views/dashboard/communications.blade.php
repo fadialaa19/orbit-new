@@ -1,35 +1,35 @@
 ﻿@extends('layouts.dashboard')
 
-@section('title', 'مركز التواصل')
+@section('title', __('مركز التواصل'))
 
 @section('content')
 <script>window.userId = {{ Auth::id() }};</script>
-<div class="max-w-7xl mx-auto h-dashboard-screen flex bg-gradient-to-b from-slate-50 to-white">
-    <div x-data="communicationHub()" x-init="init()" class="w-full flex overflow-hidden rounded-3xl shadow-2xl m-4 border border-slate-100/50 backdrop-blur-xl bg-white/80">
+<div class="max-w-7xl mx-auto h-dashboard-screen flex bg-gradient-to-b from-slate-50 to-white dark:from-navy-950 dark:to-navy-900">
+    <div x-data="communicationHub()" x-init="init()" class="w-full flex overflow-hidden rounded-3xl shadow-2xl m-4 border border-slate-100/50 dark:border-navy-700 backdrop-blur-xl bg-white/80 dark:bg-navy-900/80">
         
         <div class="w-20 shrink-0 flex-col bg-gradient-to-b from-gold-500 to-gold-600 text-white p-4 gap-4" :class="(!selectedChat || !isMobile()) ? 'flex' : 'hidden'">
-            <button @click="switchPanel('ai')" :class="activePanel === 'ai' ? 'bg-white/20 rounded-2xl p-2 shadow-lg' : 'hover:bg-white/10 rounded-xl p-2'" title="الذكاء الاصطناعي">
+            <button @click="switchPanel('ai')" :class="activePanel === 'ai' ? 'bg-white/20 rounded-2xl p-2 shadow-lg' : 'hover:bg-white/10 rounded-xl p-2'" title="{{ __('الذكاء الاصطناعي') }}">
                 <svg class="w-7 h-7 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             </button>
-            <button @click="switchPanel('support')" :class="activePanel === 'support' ? 'bg-white/20 rounded-2xl p-2 shadow-lg' : 'hover:bg-white/10 rounded-xl p-2'" title="الدعم الفني">
+            <button @click="switchPanel('support')" :class="activePanel === 'support' ? 'bg-white/20 rounded-2xl p-2 shadow-lg' : 'hover:bg-white/10 rounded-xl p-2'" title="{{ __('الدعم الفني') }}">
                 <svg class="w-7 h-7 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
             </button>
             @if($documentServiceEnabled)
-            <button @click="switchPanel('documents')" :class="activePanel === 'documents' ? 'bg-white/20 rounded-2xl p-2 shadow-lg' : 'hover:bg-white/10 rounded-xl p-2'" title="طلبات الأوراق الرسمية">
+            <button @click="switchPanel('documents')" :class="activePanel === 'documents' ? 'bg-white/20 rounded-2xl p-2 shadow-lg' : 'hover:bg-white/10 rounded-xl p-2'" title="{{ __('طلبات الأوراق الرسمية') }}">
                 <svg class="w-7 h-7 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </button>
             @endif
         </div>
 
-        <div class="flex-1 min-w-0 w-full md:max-w-md border-l border-slate-100/50 bg-gradient-to-b from-slate-50/50 backdrop-blur-sm flex-col"
+        <div class="flex-1 min-w-0 w-full md:max-w-md border-l border-slate-100/50 dark:border-navy-700 bg-gradient-to-b from-slate-50/50 dark:from-navy-900/50 backdrop-blur-sm flex-col"
              :class="(!selectedChat || !isMobile()) ? 'flex' : 'hidden'">
-            <div class="p-4 border-b border-slate-100/50 bg-white/70 flex justify-between items-center">
-                <h2 x-text="panelTitles[activePanel]" class="text-xl font-black text-slate-900"></h2>
+            <div class="p-4 border-b border-slate-100/50 dark:border-navy-700 bg-white/70 dark:bg-navy-900/70 flex justify-between items-center">
+                <h2 x-text="panelTitles[activePanel]" class="text-xl font-black text-slate-900 dark:text-navy-100"></h2>
 
                 {{-- طلبات الأوراق الرسمية بتتقدّم من صفحتها المخصصة، مو من هون - فبدل زر
                      "محادثة جديدة" منعرض رابط سريع لصفحة الطلب. --}}
                 @if($documentServiceEnabled)
-                <a x-show="activePanel === 'documents'" x-cloak href="{{ route('dashboard.document-requests') }}" class="p-2 bg-gold-600 text-white rounded-xl hover:bg-gold-700 shadow-md transition-all" title="طلب مستند جديد">
+                <a x-show="activePanel === 'documents'" x-cloak href="{{ route('dashboard.document-requests') }}" class="p-2 bg-gold-600 text-white rounded-xl hover:bg-gold-700 shadow-md transition-all" title="{{ __('طلب مستند جديد') }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 </a>
                 @endif
@@ -48,48 +48,48 @@
                         </div>
                         <div class="flex-1 text-right min-w-0">
                             <div class="flex justify-between items-start gap-1.5">
-                                <p class="font-black text-slate-900 text-[10px] sm:text-sm leading-snug line-clamp-2" x-text="chat.name || chat.subject"></p>
+                                <p class="font-black text-slate-900 dark:text-navy-100 text-[10px] sm:text-sm leading-snug line-clamp-2" x-text="chat.name || chat.subject"></p>
                                 <span x-show="chat.status" :class="statusColor(chat.status)" class="text-[7px] sm:text-[8px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold uppercase shrink-0" x-text="chat.status"></span>
                             </div>
-                            <p class="text-[9px] sm:text-[10px] text-slate-400 truncate mt-1" x-text="chat.last_message || 'لا توجد رسائل بعد'"></p>
+                            <p class="text-[9px] sm:text-[10px] text-slate-400 dark:text-navy-300 truncate mt-1" x-text="chat.last_message || {{ Js::from(__('لا توجد رسائل بعد')) }}"></p>
                         </div>
                         <div class="hidden group-hover:flex items-center gap-1 shrink-0">
-                            <button @click.stop="renameChat(chat)" title="إعادة تسمية" class="p-1.5 rounded-lg text-slate-400 hover:text-gold-600 hover:bg-gold-50">
+                            <button @click.stop="renameChat(chat)" title="{{ __('إعادة تسمية') }}" class="p-1.5 rounded-lg text-slate-400 dark:text-navy-300 hover:text-gold-600 hover:bg-gold-50">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             </button>
-                            <button @click.stop="deleteChat(chat)" title="حذف المحادثة" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
+                            <button @click.stop="deleteChat(chat)" title="{{ __('حذف المحادثة') }}" class="p-1.5 rounded-lg text-slate-400 dark:text-navy-300 hover:text-red-600 hover:bg-red-50">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
                         </div>
                     </div>
                 </template>
 
-                <div x-show="!chatsByType[activePanel].length" class="text-center py-12 text-slate-400">
-                    <p class="font-bold">لا توجد سجلات حالياً</p>
-                    <button @click="createNew()" class="mt-4 text-gold-600 text-sm underline">ابدأ الآن</button>
+                <div x-show="!chatsByType[activePanel].length" class="text-center py-12 text-slate-400 dark:text-navy-300">
+                    <p class="font-bold">{{ __('لا توجد سجلات حالياً') }}</p>
+                    <button @click="createNew()" class="mt-4 text-gold-600 text-sm underline">{{ __('ابدأ الآن') }}</button>
                 </div>
             </div>
         </div>
 
-        <div class="flex-1 min-w-0 flex-col bg-white/50 relative" :class="(selectedChat || !isMobile()) ? 'flex' : 'hidden'">
+        <div class="flex-1 min-w-0 flex-col bg-white/50 dark:bg-navy-900/50 relative" :class="(selectedChat || !isMobile()) ? 'flex' : 'hidden'">
             <template x-if="selectedChat">
                 <div class="h-full flex flex-col">
-                    <div class="p-4 border-b border-slate-100/50 bg-white/70 backdrop-blur flex items-center justify-between">
+                    <div class="p-4 border-b border-slate-100/50 dark:border-navy-700 bg-white/70 dark:bg-navy-900/70 backdrop-blur flex items-center justify-between">
                         <div class="flex items-center gap-3 text-right min-w-0">
-                            <button @click="selectedChat = null" class="lg:hidden text-slate-400 shrink-0">
+                            <button @click="selectedChat = null" class="lg:hidden text-slate-400 dark:text-navy-300 shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                             </button>
                             <div class="w-10 h-10 bg-gold-100 rounded-2xl flex items-center justify-center text-gold-600 font-black shrink-0" x-text="selectedChat.avatar || '💬'"></div>
                             <div class="min-w-0">
-                                <h3 class="font-black text-slate-900 text-[13px] sm:text-base leading-snug line-clamp-2" x-text="selectedChat.name || selectedChat.subject"></h3>
-                                <p class="text-[10px] text-green-500 font-bold" x-text="activePanel === 'ai' ? 'متصل (Groq AI)' : 'فريق الدعم متاح'"></p>
+                                <h3 class="font-black text-slate-900 dark:text-navy-100 text-[13px] sm:text-base leading-snug line-clamp-2" x-text="selectedChat.name || selectedChat.subject"></h3>
+                                <p class="text-[10px] text-green-500 font-bold" x-text="activePanel === 'ai' ? {{ Js::from(__('متصل (Groq AI)')) }} : {{ Js::from(__('فريق الدعم متاح')) }}"></p>
                             </div>
                         </div>
                     </div>
 
                     <div id="messages-container" class="flex-1 overflow-y-auto p-6 space-y-4 flex flex-col-reverse">
                         <div x-show="isTyping" class="flex justify-start">
-                            <div class="bg-slate-100 p-3 rounded-2xl rounded-tl-none animate-pulse text-xs font-bold text-slate-500">جاري الكتابة...</div>
+                            <div class="bg-slate-100 dark:bg-navy-800 p-3 rounded-2xl rounded-tl-none animate-pulse text-xs font-bold text-slate-500 dark:text-navy-300">{{ __('جاري الكتابة...') }}</div>
                         </div>
                         <template x-for="msg in selectedMessages" :key="msg.id">
                             <div :class="msg.sender_type === 'user' ? 'flex justify-end' : 'flex justify-start'" class="group/msg flex items-end gap-2">
@@ -101,19 +101,19 @@
                                     <img x-show="myAvatar" :src="myAvatar" class="w-full h-full object-cover">
                                     <span x-show="!myAvatar" x-text="myInitial"></span>
                                 </div>
-                                <div class="max-w-[75%] p-4 rounded-3xl shadow-sm" :class="msg.sender_type === 'user' ? 'bg-gold-600 text-white rounded-tr-none' : 'bg-white border border-slate-100 rounded-tl-none text-slate-800'">
+                                <div class="max-w-[75%] p-4 rounded-3xl shadow-sm" :class="msg.sender_type === 'user' ? 'bg-gold-600 text-white rounded-tr-none' : 'bg-white dark:bg-navy-900 border border-slate-100 dark:border-navy-700 rounded-tl-none text-slate-800 dark:text-navy-100'">
                                     <p class="text-sm leading-relaxed whitespace-pre-wrap" x-text="msg.message_text"></p>
-        <p class="text-[9px] opacity-60 mt-2 text-left" x-text="msg.created_at || new Date(msg.created_at * 1000)?.toLocaleTimeString('ar-EG') || 'الآن'"></p>
+        <p class="text-[9px] opacity-60 mt-2 text-left" x-text="msg.created_at || new Date(msg.created_at * 1000)?.toLocaleTimeString('ar-EG') || {{ Js::from(__('الآن')) }}"></p>
                                 </div>
                             </div>
                         </template>
                     </div>
 
-                    <div class="p-6 bg-white/80 border-t border-slate-100/50">
+                    <div class="p-6 bg-white/80 dark:bg-navy-900/80 border-t border-slate-100/50 dark:border-navy-700">
                         <div class="flex items-end gap-3">
                             <textarea x-model="newMessage" @keydown.enter.exact.prevent="sendMessage"
-                                     rows="1" class="flex-1 resize-none bg-slate-50 border-0 rounded-2xl px-5 py-3 focus:ring-2 focus:ring-gold-500 transition-all"
-                                     placeholder="اكتب رسالتك هنا..."></textarea>
+                                     rows="1" class="flex-1 resize-none bg-slate-50 dark:bg-navy-900 dark:text-navy-100 border-0 rounded-2xl px-5 py-3 focus:ring-2 focus:ring-gold-500 transition-all"
+                                     placeholder="{{ __('اكتب رسالتك هنا...') }}"></textarea>
                             <button @click="sendMessage" :disabled="!newMessage.trim() || isTyping" class="w-12 h-12 bg-gold-600 text-white rounded-2xl flex items-center justify-center hover:shadow-lg disabled:opacity-50 transition-all">
                                 <svg class="w-6 h-6 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             </button>
@@ -122,9 +122,9 @@
                 </div>
             </template>
 
-            <div x-show="!selectedChat" class="flex-1 flex flex-col items-center justify-center text-slate-300">
+            <div x-show="!selectedChat" class="flex-1 flex flex-col items-center justify-center text-slate-300 dark:text-navy-500">
                 <div class="text-6xl mb-4 opacity-20">💬</div>
-                <p class="font-bold">اختر محادثة من القائمة للبدء</p>
+                <p class="font-bold">{{ __('اختر محادثة من القائمة للبدء') }}</p>
             </div>
         </div>
     </div>
@@ -142,7 +142,7 @@ function communicationHub() {
         newMessage: '',
         isTyping: false,
         chatsByType: { ai: [], support: [], documents: [] },
-        panelTitles: { ai: 'مساعد الذكاء الاصطناعي', support: 'تذاكر الدعم الفني', documents: 'طلبات الأوراق الرسمية' },
+        panelTitles: { ai: {{ Js::from(__('مساعد الذكاء الاصطناعي')) }}, support: {{ Js::from(__('تذاكر الدعم الفني')) }}, documents: {{ Js::from(__('طلبات الأوراق الرسمية')) }} },
         myAvatar: @js(auth()->user()->avatar),
         myInitial: @js(mb_substr(auth()->user()->name, 0, 1)),
         documentServiceEnabled: @js($documentServiceEnabled),
@@ -248,7 +248,7 @@ async pollMessages() {
 
         async renameChat(chat) {
             const currentName = chat.name || chat.subject || '';
-            const newName = window.prompt('الاسم الجديد:', currentName);
+            const newName = window.prompt({{ Js::from(__('الاسم الجديد:')) }}, currentName);
             if (newName === null || !newName.trim() || newName.trim() === currentName) return;
 
             const token = document.querySelector('meta[name="csrf-token"]').content;
@@ -267,16 +267,16 @@ async pollMessages() {
                     await this.loadChats();
                     if (this.selectedChat?.id === chat.id) this.selectedChat = data.chat;
                 } else {
-                    alert('تعذّر تغيير الاسم');
+                    alert({{ Js::from(__('تعذّر تغيير الاسم')) }});
                 }
             } catch (e) {
                 console.error('Rename error', e);
-                alert('تعذّر تغيير الاسم');
+                alert({{ Js::from(__('تعذّر تغيير الاسم')) }});
             }
         },
 
         async deleteChat(chat) {
-            if (!confirm('هل أنت متأكد من حذف هذه المحادثة نهائياً؟ سيتم حذف كل رسائلها ولا يمكن التراجع.')) return;
+            if (!confirm({{ Js::from(__('هل أنت متأكد من حذف هذه المحادثة نهائياً؟ سيتم حذف كل رسائلها ولا يمكن التراجع.')) }})) return;
 
             const token = document.querySelector('meta[name="csrf-token"]').content;
             try {
@@ -292,16 +292,16 @@ async pollMessages() {
                     }
                     await this.loadChats();
                 } else {
-                    alert('تعذّر حذف المحادثة');
+                    alert({{ Js::from(__('تعذّر حذف المحادثة')) }});
                 }
             } catch (e) {
                 console.error('Delete chat error', e);
-                alert('تعذّر حذف المحادثة');
+                alert({{ Js::from(__('تعذّر حذف المحادثة')) }});
             }
         },
 
         async deleteMessage(msg) {
-            if (!this.selectedChat || !confirm('حذف هذه الرسالة؟')) return;
+            if (!this.selectedChat || !confirm({{ Js::from(__('حذف هذه الرسالة؟')) }})) return;
 
             const token = document.querySelector('meta[name="csrf-token"]').content;
             try {
@@ -313,11 +313,11 @@ async pollMessages() {
                 if (data.success) {
                     this.selectedMessages = this.selectedMessages.filter(m => m.id !== msg.id);
                 } else {
-                    alert('تعذّر حذف الرسالة');
+                    alert({{ Js::from(__('تعذّر حذف الرسالة')) }});
                 }
             } catch (e) {
                 console.error('Delete message error', e);
-                alert('تعذّر حذف الرسالة');
+                alert({{ Js::from(__('تعذّر حذف الرسالة')) }});
             }
         },
 
@@ -388,7 +388,7 @@ async pollMessages() {
                         this.selectChat(this.chatsByType.support[0]);
                     }
                     
-                    alert('تم فتح تذكرة دعم فني لك تلقائياً وتحويلك إليها.');
+                    alert({{ Js::from(__('تم فتح تذكرة دعم فني لك تلقائياً وتحويلك إليها.')) }});
                 }, 1500); 
             }
         }

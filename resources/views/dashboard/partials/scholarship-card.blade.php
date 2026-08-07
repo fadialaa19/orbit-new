@@ -97,12 +97,16 @@
         </div>
 
         <div class="relative z-20 flex flex-col gap-3 w-full md:w-auto items-center md:items-end">
-            {{-- جلب أول وسم موصى به من مصفوفة الـ recommended_tags --}}
-            @if(is_array($scholarship->recommended_tags) && count($scholarship->recommended_tags) > 0)
-            <span class="text-[10px] font-black py-1 px-3 rounded-lg shadow-sm border bg-amber-50 text-amber-700 border-amber-100">
-                🔥 {{ $scholarship->localizedList('recommended_tags')[0] ?? $scholarship->recommended_tags[0] }}
+            @php
+                $recTag = is_array($scholarship->recommended_tags) && count($scholarship->recommended_tags) > 0
+                    ? ($scholarship->localizedList('recommended_tags')[0] ?? $scholarship->recommended_tags[0])
+                    : null;
+            @endphp
+            {{-- الوسم دايماً محجوز مكانه (invisible لو ما في وسم) حتى ما يختلف
+                 ارتفاع الكاردات عن بعض بالقائمة حسب وجود وسم موصى به من عدمه. --}}
+            <span class="text-[10px] font-black py-1 px-3 rounded-lg shadow-sm border bg-amber-50 text-amber-700 border-amber-100 {{ $recTag ? '' : 'invisible' }}">
+                🔥 {{ $recTag ?? '-' }}
             </span>
-            @endif
 
             <a href="{{ route('dashboard.scholarships.show', $scholarship->id) }}" class="bg-gold-600 text-white px-8 py-3 rounded-2xl font-bold shadow-lg shadow-gold-100 hover:bg-gold-700 transition text-center block w-full md:w-auto">
                 {{ __('عرض التفاصيل') }}

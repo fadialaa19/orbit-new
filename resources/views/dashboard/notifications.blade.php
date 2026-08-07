@@ -2,7 +2,7 @@
 @section('title', 'التنبيهات')
 
 @section('content')
-<div class="bg-slate-50 min-h-screen py-10 px-4 md:px-10" dir="rtl" x-data="notificationsHub()" x-init="init()" x-cloak>
+<div class="bg-slate-50 min-h-screen py-10 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" x-data="notificationsHub()" x-init="init()" x-cloak>
     <div class="max-w-7xl mx-auto">
 
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">

@@ -17,7 +17,7 @@
         ];
     @endphp
 
-    <div class="bg-slate-50 min-h-screen py-8 px-4 md:px-10" dir="rtl">
+    <div class="bg-slate-50 min-h-screen py-8 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
         <div class="max-w-5xl mx-auto">
 
             <div class="mb-10 text-right">

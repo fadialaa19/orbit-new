@@ -4,7 +4,7 @@
 @section('header_search', '')
 
 @section('content')
-<div class="bg-slate-50 min-h-screen py-8 px-4 md:px-10" dir="rtl" x-data="{ tab: 'account' }">
+<div class="bg-slate-50 min-h-screen py-8 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" x-data="{ tab: 'account' }">
     <div class="max-w-6xl mx-auto">
         
         <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-50 mb-8">

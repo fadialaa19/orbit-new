@@ -2,7 +2,7 @@
 @section('title', 'نقاطي')
 
 @section('content')
-<div class="bg-slate-50 min-h-screen py-10 px-4 md:px-10" dir="rtl"
+<div class="bg-slate-50 min-h-screen py-10 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}"
      x-data="{
         copied: false,
         shareUrl: '{{ url('/register?ref=' . auth()->id()) }}',

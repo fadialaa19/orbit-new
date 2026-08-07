@@ -5,7 +5,7 @@
 @section('header_search', '')
 
 @section('content')
-<div class="bg-slate-50 min-h-screen py-8 px-4 md:px-10" dir="rtl">
+<div class="bg-slate-50 min-h-screen py-8 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
     <div class="max-w-5xl mx-auto">
         <div class="mb-10 text-right">
             <h1 class="text-3xl font-black text-slate-800 mb-2">تتبّع الطّلبات</h1>

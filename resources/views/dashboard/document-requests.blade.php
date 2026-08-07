@@ -2,7 +2,7 @@
 @section('title', 'طلب الأوراق الرسمية')
 
 @section('content')
-<div class="bg-slate-50 min-h-screen py-10 px-4 md:px-10" dir="rtl" x-data="{ selected: '' }">
+<div class="bg-slate-50 min-h-screen py-10 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" x-data="{ selected: '' }">
     <div class="max-w-4xl mx-auto">
 
         <div class="mb-10">

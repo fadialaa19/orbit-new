@@ -85,10 +85,10 @@
                     </div>
 
                     <!-- Content -->
-                    <div class="flex-1 text-center md:text-right">
+                    <div class="flex-1 min-w-0 text-center md:text-right">
                         <div class="flex items-center justify-center md:justify-start gap-2 mb-2">
-                            <span class="bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-navy-200 px-2 py-1 rounded text-[10px] font-black">🌍 {{ $scholarship->localized('country') }}</span>
-                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ $scholarship->localized('title_ar') }}</h3>
+                            <span class="shrink-0 bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-navy-200 px-2 py-1 rounded text-[10px] font-black">🌍 {{ $scholarship->localized('country') }}</span>
+                            <h3 class="text-xl font-black text-slate-800 dark:text-navy-100 break-words">{{ $scholarship->localized('title_ar') }}</h3>
                         </div>
                         <p class="text-sm text-slate-400 dark:text-navy-300 font-bold mb-4">{{ $scholarship->localized('university') }}</p>
 

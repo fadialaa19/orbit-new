@@ -179,8 +179,8 @@
                             @endif
                         </div>
 
-                        <div class="flex-1 text-center md:text-right">
-                            <h4 class="font-black text-slate-800 dark:text-navy-100 mb-1">{{ $scholarship->localized('title_ar') }}</h4>
+                        <div class="flex-1 min-w-0 text-center md:text-right">
+                            <h4 class="font-black text-slate-800 dark:text-navy-100 mb-1 break-words">{{ $scholarship->localized('title_ar') }}</h4>
                             <p class="text-xs text-slate-400 dark:text-navy-300 font-bold mb-3">{{ $scholarship->localized('country') }}</p>
                             <div class="flex flex-wrap justify-center md:justify-start gap-2">
                                 <span class="bg-green-50 text-green-600 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->localized('financial_value') ?? '₪50,000' }}</span>

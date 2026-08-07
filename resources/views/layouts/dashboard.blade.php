@@ -41,8 +41,8 @@
 
     {{-- الشريط الجانبي: ثابت وقابل للطي لأيقونات فقط على الشاشات الكبيرة،
          وقائمة منزلقة كاملة على الجوال (نفس نمط لوحة الأدمن). --}}
-    <aside class="fixed inset-y-0 right-0 z-50 bg-white dark:bg-navy-900 border-l border-slate-100 dark:border-navy-800 flex flex-col transition-transform duration-300 lg:translate-x-0 shadow-sm w-72"
-           :class="[sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0', sidebarCollapsed ? 'lg:w-20' : 'lg:w-72']">
+    <aside class="fixed inset-y-0 start-0 z-50 bg-white dark:bg-navy-900 border-e border-slate-100 dark:border-navy-800 flex flex-col transition-transform duration-300 lg:translate-x-0 shadow-sm w-72"
+           :class="[sidebarOpen ? 'translate-x-0' : (isRtl ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0'), sidebarCollapsed ? 'lg:w-20' : 'lg:w-72']">
 
         <div class="p-5 flex items-center gap-3" :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
             <a href="/" class="shrink-0"><img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="h-10 w-10 rounded-full object-cover"></a>
@@ -87,7 +87,7 @@
                 </a>
                 {{-- تلميح يظهر بجانب الأيقونة فقط لما القائمة تكون مطوية على شاشة كبيرة --}}
                 <span x-show="sidebarCollapsed && hovering" x-cloak
-                      class="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 right-full mr-3 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg whitespace-nowrap z-50">
+                      class="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 end-full me-3 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg whitespace-nowrap z-50">
                     {{ $link['label'] }}
                 </span>
             </div>
@@ -142,7 +142,7 @@
                     <span x-show="!sidebarCollapsed">{{ __('تسجيل الخروج') }}</span>
                 </button>
                 <span x-show="sidebarCollapsed && hovering" x-cloak
-                      class="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 right-full mr-3 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg whitespace-nowrap z-50">
+                      class="hidden lg:block pointer-events-none absolute top-1/2 -translate-y-1/2 end-full me-3 px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg whitespace-nowrap z-50">
                     {{ __('تسجيل الخروج') }}
                 </span>
             </div>
@@ -150,14 +150,14 @@
 
         {{-- زر طي/فتح القائمة - شاشات كبيرة فقط --}}
         <button @click="toggleCollapse()" class="hidden lg:flex items-center justify-center gap-2 p-4 border-t border-slate-50 text-slate-400 hover:text-gold-600 hover:bg-slate-50 transition-all font-bold text-xs">
-            <svg class="w-4 h-4 transition-transform" :class="sidebarCollapsed ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+            <svg class="w-4 h-4 transition-transform" :class="sidebarCollapsed === isRtl ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
             <span x-show="!sidebarCollapsed">{{ __('طي القائمة') }}</span>
         </button>
     </aside>
 
     <div x-show="sidebarOpen" @click="sidebarOpen = false" x-cloak class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden"></div>
 
-    <div class="flex flex-col min-h-screen" :class="sidebarCollapsed ? 'lg:mr-20' : 'lg:mr-72'">
+    <div class="flex flex-col min-h-screen" :class="sidebarCollapsed ? 'lg:ms-20' : 'lg:ms-72'">
         <header class="bg-white/80 dark:bg-navy-900/80 backdrop-blur-xl border-b border-slate-100 dark:border-navy-800 px-4 md:px-8 py-3 sticky top-0 z-30 flex items-center justify-between gap-4">
             <div class="flex items-center gap-4 flex-1">
                 <button @click="sidebarOpen = true" class="lg:hidden text-slate-600 dark:text-navy-100 p-2 hover:bg-slate-50 dark:hover:bg-navy-800 rounded-xl transition shrink-0" aria-label="{{ __('فتح القائمة') }}">
@@ -227,6 +227,7 @@
     function studentLayout() {
         return {
             sidebarOpen: false,
+            isRtl: {{ Js::from(app()->getLocale() !== 'en') }},
             sidebarCollapsed: localStorage.getItem('studentSidebarCollapsed') === 'true',
             toggleCollapse() {
                 this.sidebarCollapsed = !this.sidebarCollapsed;

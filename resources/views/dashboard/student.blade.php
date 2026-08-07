@@ -157,47 +157,47 @@
             
             <div class="lg:col-span-2">
                 <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-xl font-black text-slate-800">منح موصى بها لك</h3>
-                    <a href="{{ route('dashboard.scholarships') }}" class="text-gold-600 font-bold text-sm">عرض الكل ←</a>
+                    <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('منح موصى بها لك') }}</h3>
+                    <a href="{{ route('dashboard.scholarships') }}" class="text-gold-600 font-bold text-sm">{{ __('عرض الكل') }} {{ app()->getLocale() === 'en' ? '→' : '←' }}</a>
                 </div>
 
                 <div class="space-y-6">
                     @forelse($recommended_scholarships as $scholarship)
-                    <div class="bg-white p-6 rounded-[2.5rem] border border-slate-50 shadow-sm flex flex-col md:flex-row items-center gap-6 hover:border-gold-100 transition">
-                        
-                        <div class="w-16 h-16 flex-shrink-0 rounded-full overflow-hidden bg-slate-100 border border-slate-200/60 shadow-sm flex items-center justify-center">
+                    <div class="bg-white dark:bg-navy-800 p-6 rounded-[2.5rem] border border-slate-50 dark:border-navy-700 shadow-sm flex flex-col md:flex-row items-center gap-6 hover:border-gold-100 transition">
+
+                        <div class="w-16 h-16 flex-shrink-0 rounded-full overflow-hidden bg-slate-100 dark:bg-navy-900 border border-slate-200/60 dark:border-navy-700 shadow-sm flex items-center justify-center">
                             @if($scholarship->logo_image)
-                                <img src="{{ $scholarship->logo_image }}" 
-                                     alt="Logo" 
+                                <img src="{{ $scholarship->logo_image }}"
+                                     alt="Logo"
                                      class="w-full h-full object-cover">
                             @else
-                                <div class="w-full h-full bg-slate-50 flex items-center justify-center">
+                                <div class="w-full h-full bg-slate-50 dark:bg-navy-900 flex items-center justify-center">
                                     <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                     </svg>
                                 </div>
                             @endif
                         </div>
-                        
+
                         <div class="flex-1 text-center md:text-right">
-                            <h4 class="font-black text-slate-800 mb-1">{{ $scholarship->title_ar }}</h4>
-                            <p class="text-xs text-slate-400 font-bold mb-3">{{ $scholarship->country }}</p>
+                            <h4 class="font-black text-slate-800 dark:text-navy-100 mb-1">{{ $scholarship->localized('title_ar') }}</h4>
+                            <p class="text-xs text-slate-400 dark:text-navy-300 font-bold mb-3">{{ $scholarship->localized('country') }}</p>
                             <div class="flex flex-wrap justify-center md:justify-start gap-2">
-                                <span class="bg-green-50 text-green-600 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->value ?? '₪50,000' }}</span>
-                                <span class="bg-gold-100 text-gold-600 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->tags[0] ?? 'ممولة بالكامل' }}</span>
+                                <span class="bg-green-50 text-green-600 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->localized('financial_value') ?? '₪50,000' }}</span>
+                                <span class="bg-gold-100 text-gold-600 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->localizedList('tags')[0] ?? __('ممولة بالكامل') }}</span>
                             </div>
                         </div>
-                        
-                        <a href="{{ route('dashboard.scholarships.show', $scholarship->id) }}" class="bg-gold-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-gold-700 transition w-full md:w-auto text-center block">عرض التفاصيل</a>
+
+                        <a href="{{ route('dashboard.scholarships.show', $scholarship->id) }}" class="bg-gold-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-gold-700 transition w-full md:w-auto text-center block">{{ __('عرض التفاصيل') }}</a>
                     </div>
                     @empty
-                    <div class="bg-white p-8 rounded-[2.5rem] border border-slate-50 shadow-sm text-center">
-                        <p class="text-slate-400 font-bold">لا توجد منح متاحة حالياً</p>
+                    <div class="bg-white dark:bg-navy-800 p-8 rounded-[2.5rem] border border-slate-50 dark:border-navy-700 shadow-sm text-center">
+                        <p class="text-slate-400 dark:text-navy-300 font-bold">{{ __('لا توجد منح متاحة حالياً') }}</p>
                     </div>
                     @endforelse
                 </div>
 
-                <h3 class="text-xl font-black text-slate-800 mt-12 mb-6">النشاط الأخير</h3>
+                <h3 class="text-xl font-black text-slate-800 dark:text-navy-100 mt-12 mb-6">{{ __('النشاط الأخير') }}</h3>
                 <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-50 space-y-8">
                     @forelse($activities as $activity)
                     <div class="flex gap-4">

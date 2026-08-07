@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TranslationService;
 use App\Traits\ResolvesImageUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -62,9 +63,53 @@ class Scholarship extends Model
         'Short Course' => 'كورس قصير',
     ];
 
+    private const CATEGORY_LABELS_EN = [
+        'Bachelor' => 'Bachelor',
+        'Master' => 'Master',
+        'PhD' => 'PhD',
+        'Short Course' => 'Short Course',
+    ];
+
     public static function categoryLabelFor(string $category): string
     {
-        return self::CATEGORY_LABELS[$category] ?? $category;
+        $labels = app()->getLocale() === 'en' ? self::CATEGORY_LABELS_EN : self::CATEGORY_LABELS;
+
+        return $labels[$category] ?? $category;
+    }
+
+    /**
+     * نسخة إنجليزية مترجمة آلياً بالذكاء الاصطناعي لأي حقل نصي/HTML بالمنحة،
+     * تُستخدم بالـ Blade بدل الوصول المباشر للحقل عشان يشتغل التبديل بين
+     * العربي والإنجليزي على محتوى الأدمن تلقائياً بدون أي إدخال يدوي إضافي.
+     * لو اللغة الحالية عربي (أو الحقل فاضي) بيرجع القيمة الأصلية زي ما هي.
+     */
+    public function localized(string $field): ?string
+    {
+        $value = $this->{$field};
+
+        if (app()->getLocale() !== 'en' || blank($value)) {
+            return $value;
+        }
+
+        if ($field === 'title_ar' && filled($this->title_en)) {
+            return $this->title_en;
+        }
+
+        return app(TranslationService::class)->translate($value);
+    }
+
+    /**
+     * نسخة إنجليزية من مصفوفة نصية (وسوم/تصنيفات مقترحة)، بنفس منطق localized().
+     */
+    public function localizedList(string $field): array
+    {
+        $value = $this->{$field} ?? [];
+
+        if (app()->getLocale() !== 'en' || empty($value)) {
+            return $value;
+        }
+
+        return app(TranslationService::class)->translateList($value);
     }
 
 public function getFormattedDeadlineAttribute()
@@ -86,9 +131,11 @@ public function getFormattedDeadlineAttribute()
      */
     public function getCategoryLabelAttribute(): string
     {
+        $separator = app()->getLocale() === 'en' ? ', ' : '، ';
+
         return collect($this->categories_list)
-            ->map(fn ($c) => self::CATEGORY_LABELS[$c] ?? $c)
-            ->implode('، ');
+            ->map(fn ($c) => self::categoryLabelFor($c))
+            ->implode($separator);
     }
 
     public function getLogoImageAttribute($value)

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 <head>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-H7HBHJX5PF"></script>
@@ -32,6 +32,12 @@
 
     <script defer crossorigin="anonymous" src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        /* Applied before first paint so there's no flash of the wrong theme. */
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
 
@@ -49,66 +55,92 @@
         }
     </style>
 </head>
-<body class="bg-gray-50 text-right">
+<body class="bg-gray-50 dark:bg-navy-950 text-right transition-colors">
 
-    <nav x-data="{ mobileNavOpen: false, scrolled: false }" x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 20)"
-         :class="scrolled ? 'bg-white shadow-md' : 'bg-white/80 backdrop-blur-md shadow-sm'"
+    <nav x-data="{ mobileNavOpen: false, scrolled: false, theme: localStorage.getItem('theme') === 'dark' }" x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 20)"
+         :class="scrolled ? 'bg-white dark:bg-navy-900 shadow-md' : 'bg-white/80 dark:bg-navy-900/80 backdrop-blur-md shadow-sm'"
          class="py-4 px-8 sticky top-0 z-50 transition-all duration-300">
         <div class="flex justify-between items-center">
         <div class="flex items-center gap-6">
         <a href="/" class="flex items-center gap-2">
             <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Orbit Logo" class="h-12 w-12 rounded-full object-cover transition-transform duration-300 hover:scale-105">
-            <span class="font-bold text-xl text-slate-800 hidden md:block">Orbit</span>
+            <span class="font-bold text-xl text-slate-800 dark:text-navy-100 hidden md:block">Orbit</span>
         </a>
 
-        <div class="hidden md:flex gap-6 text-gray-600 font-medium">
-            <a href="/" class="hover:text-gold-600 transition">الرئيسية</a>
-            <a href="{{ route('guest.scholarships') }}" class="hover:text-gold-600 transition">المنح الدراسية</a>
-            <a href="{{ route('guest.about') }}" class="hover:text-gold-600 transition">عن المنصة</a>
-            <a href="{{ route('guest.services') }}" class="hover:text-gold-600 transition">الخدمات</a>
-            <a href="{{ route('guest.services.documents') }}" class="hover:text-gold-600 transition">الأوراق الرسمية</a>
-            <a href="{{ route('guest.contact') }}" class="hover:text-gold-600 transition">تواصل معنا</a>
+        <div class="hidden md:flex gap-6 text-gray-600 dark:text-navy-200 font-medium">
+            <a href="/" class="hover:text-gold-600 transition">{{ __('الرئيسية') }}</a>
+            <a href="{{ route('guest.scholarships') }}" class="hover:text-gold-600 transition">{{ __('المنح الدراسية') }}</a>
+            <a href="{{ route('guest.about') }}" class="hover:text-gold-600 transition">{{ __('عن المنصة') }}</a>
+            <a href="{{ route('guest.services') }}" class="hover:text-gold-600 transition">{{ __('الخدمات') }}</a>
+            <a href="{{ route('guest.services.documents') }}" class="hover:text-gold-600 transition">{{ __('الأوراق الرسمية') }}</a>
+            <a href="{{ route('guest.contact') }}" class="hover:text-gold-600 transition">{{ __('تواصل معنا') }}</a>
 
         </div>
     </div>
         <div class="hidden md:flex items-center gap-4">
+            <button type="button"
+                    @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
+                    class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 transition shrink-0">
+                <svg x-show="!theme" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                <svg x-show="theme" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            </button>
+            <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
+                @csrf
+                <button type="submit" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 font-black text-xs transition shrink-0">
+                    {{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}
+                </button>
+            </form>
 @auth
-                <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="flex items-center gap-2 font-bold hover:text-gold-600 transition">
-                    لوحة التحكم <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543 .94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543 .826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="flex items-center gap-2 font-bold text-gray-700 dark:text-navy-100 hover:text-gold-600 transition">
+                    {{ __('لوحة التحكم') }} <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543 .94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543 .826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="font-bold hover:text-gold-600 transition">تسجيل الخروج</button>
+                    <button type="submit" class="font-bold text-gray-700 dark:text-navy-100 hover:text-gold-600 transition">{{ __('تسجيل الخروج') }}</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="text-gray-700 font-bold hover:text-gold-600 transition">تسجيل الدخول</a>
-                <a href="{{ route('register') }}" class="bg-main text-white px-6 py-2 rounded-full hover:bg-gold-700">إنشاء حساب</a>
+                <a href="{{ route('login') }}" class="text-gray-700 dark:text-navy-100 font-bold hover:text-gold-600 transition">{{ __('تسجيل الدخول') }}</a>
+                <a href="{{ route('register') }}" class="bg-main text-white px-6 py-2 rounded-full hover:bg-gold-700">{{ __('إنشاء حساب') }}</a>
             @endauth
         </div>
 
-        <button @click="mobileNavOpen = !mobileNavOpen" class="md:hidden p-2 text-slate-600" aria-label="فتح القائمة">
+        <button @click="mobileNavOpen = !mobileNavOpen" class="md:hidden p-2 text-slate-600 dark:text-navy-200" aria-label="{{ __('فتح القائمة') }}">
             <svg x-show="!mobileNavOpen" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             <svg x-show="mobileNavOpen" x-cloak class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
         </div>
 
-        <div x-show="mobileNavOpen" x-cloak x-transition class="md:hidden mt-4 pb-2 space-y-3 text-gray-600 font-medium border-t border-slate-100 pt-4">
-            <a href="/" class="block hover:text-gold-600 transition">الرئيسية</a>
-            <a href="{{ route('guest.scholarships') }}" class="block hover:text-gold-600 transition">المنح الدراسية</a>
-            <a href="{{ route('guest.about') }}" class="block hover:text-gold-600 transition">عن المنصة</a>
-            <a href="{{ route('guest.services') }}" class="block hover:text-gold-600 transition">الخدمات</a>
-            <a href="{{ route('guest.services.documents') }}" class="block hover:text-gold-600 transition">الأوراق الرسمية</a>
-            <a href="{{ route('guest.contact') }}" class="block hover:text-gold-600 transition">تواصل معنا</a>
-            <div class="border-t border-slate-100 pt-3 flex flex-col gap-3">
+        <div x-show="mobileNavOpen" x-cloak x-transition class="md:hidden mt-4 pb-2 space-y-3 text-gray-600 dark:text-navy-200 font-medium border-t border-slate-100 dark:border-navy-800 pt-4">
+            <a href="/" class="block hover:text-gold-600 transition">{{ __('الرئيسية') }}</a>
+            <a href="{{ route('guest.scholarships') }}" class="block hover:text-gold-600 transition">{{ __('المنح الدراسية') }}</a>
+            <a href="{{ route('guest.about') }}" class="block hover:text-gold-600 transition">{{ __('عن المنصة') }}</a>
+            <a href="{{ route('guest.services') }}" class="block hover:text-gold-600 transition">{{ __('الخدمات') }}</a>
+            <a href="{{ route('guest.services.documents') }}" class="block hover:text-gold-600 transition">{{ __('الأوراق الرسمية') }}</a>
+            <a href="{{ route('guest.contact') }}" class="block hover:text-gold-600 transition">{{ __('تواصل معنا') }}</a>
+            <div class="border-t border-slate-100 dark:border-navy-800 pt-3 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                    <button type="button"
+                            @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
+                            class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 transition shrink-0">
+                        <svg x-show="!theme" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                        <svg x-show="theme" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </button>
+                    <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
+                        @csrf
+                        <button type="submit" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 font-black text-xs transition shrink-0">
+                            {{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}
+                        </button>
+                    </form>
+                </div>
 @auth
-                <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="font-bold hover:text-gold-600 transition">لوحة التحكم</a>
+                <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="font-bold hover:text-gold-600 transition">{{ __('لوحة التحكم') }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="font-bold hover:text-gold-600 transition">تسجيل الخروج</button>
+                    <button type="submit" class="font-bold hover:text-gold-600 transition">{{ __('تسجيل الخروج') }}</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="text-gray-700 font-bold hover:text-gold-600 transition">تسجيل الدخول</a>
-                <a href="{{ route('register') }}" class="inline-block bg-main text-white px-6 py-2 rounded-full hover:bg-gold-700 w-fit">إنشاء حساب</a>
+                <a href="{{ route('login') }}" class="text-gray-700 dark:text-navy-100 font-bold hover:text-gold-600 transition">{{ __('تسجيل الدخول') }}</a>
+                <a href="{{ route('register') }}" class="inline-block bg-main text-white px-6 py-2 rounded-full hover:bg-gold-700 w-fit">{{ __('إنشاء حساب') }}</a>
             @endauth
             </div>
         </div>
@@ -121,22 +153,22 @@
     <footer class="bg-navy-950 text-white py-12 px-8 mt-20">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-7xl mx-auto">
             <div>
-                <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Logo" class="h-12 w-12 rounded-full object-cover mb-6"> 
-                <p class="text-gray-400">منصة رائدة لمساعدة الطلاب للحصول على منح دراسية حول العالم بكل حرية وبدون قيود.</p>
+                <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Logo" class="h-12 w-12 rounded-full object-cover mb-6">
+                <p class="text-gray-400">{{ __('منصة رائدة لمساعدة الطلاب للحصول على منح دراسية حول العالم بكل حرية وبدون قيود.') }}</p>
             </div>
             <div>
-                <h4 class="font-bold mb-4">روابط سريعة</h4>
+                <h4 class="font-bold mb-4">{{ __('روابط سريعة') }}</h4>
                 <ul class="text-gray-400 space-y-2">
-                    <li><a href="{{ route('guest.scholarships') }}" class="hover:text-white transition">المنح الدراسية</a></li>
-                    <li><a href="{{ route('guest.services') }}" class="hover:text-white transition">الخدمات</a></li>
-                    <li><a href="{{ route('guest.about') }}" class="hover:text-white transition">عن المنصة</a></li>
+                    <li><a href="{{ route('guest.scholarships') }}" class="hover:text-white transition">{{ __('المنح الدراسية') }}</a></li>
+                    <li><a href="{{ route('guest.services') }}" class="hover:text-white transition">{{ __('الخدمات') }}</a></li>
+                    <li><a href="{{ route('guest.about') }}" class="hover:text-white transition">{{ __('عن المنصة') }}</a></li>
 
                 </ul>
             </div>
             <div>
-                <h4 class="font-bold mb-4">الدعم</h4>
+                <h4 class="font-bold mb-4">{{ __('الدعم') }}</h4>
                 <ul class="text-gray-400 space-y-2">
-                    <li><a href="{{ route('guest.contact') }}" class="hover:text-white transition">اتصل بنا</a></li>
+                    <li><a href="{{ route('guest.contact') }}" class="hover:text-white transition">{{ __('اتصل بنا') }}</a></li>
                 </ul>
             </div>
             <div>
@@ -150,7 +182,7 @@
                         'telegram_url' => ['label' => 'تيليجرام', 'path' => 'M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-1.99.94l-5.5-4.07-2.66 2.57c-.3.3-.55.55-1.1.55l.4-5.56 10.1-9.15c.44-.39-.1-.6-.68-.22L7.72 13.62l-5.44-1.7c-1.18-.37-1.2-1.18.26-1.75L22.46 2.1c.99-.36 1.85.24 1.45 1.7z'],
                     ];
                 @endphp
-                <h4 class="font-bold mb-4">تواصل معنا</h4>
+                <h4 class="font-bold mb-4">{{ __('تواصل معنا') }}</h4>
                 <p class="text-gray-400" dir="ltr">{{ $contactEmail }}</p>
                 <p class="text-gray-400" dir="ltr">{{ $contactPhone }}</p>
                 <div class="flex items-center gap-3 mt-4">
@@ -166,7 +198,7 @@
             </div>
         </div>
         <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-500 text-xs space-y-1">
-            <p>© 2026 Orbit. جميع الحقوق محفوظة.</p>
+            <p>© 2026 Orbit. {{ __('جميع الحقوق محفوظة.') }}</p>
         </div>
     </footer>
 

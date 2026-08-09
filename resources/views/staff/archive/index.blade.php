@@ -29,7 +29,8 @@
     @endif
 
     {{-- فلاتر --}}
-    <form method="GET" class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+    <form method="GET" class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="🔍 ابحث بعنوان المستند..." class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
         @if($member->canManageArchive())
         <select name="employee" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
             <option value="">كل الموظفين</option>

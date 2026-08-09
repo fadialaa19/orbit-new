@@ -90,7 +90,7 @@
             @foreach($navLinks as $link)
             <div class="relative" x-data="{ hovering: false }" @mouseenter="hovering = true" @mouseleave="hovering = false">
                 <a href="{{ route($link['route']) }}"
-                   class="flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm transition-all {{ request()->is($link['is']) ? 'bg-gold-100 dark:bg-navy-800 text-gold-600' : 'text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-800' }}"
+                   class="flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm transition-all active:scale-[0.97] {{ request()->is($link['is']) ? 'bg-gold-100 dark:bg-navy-800 text-gold-600' : 'text-slate-600 dark:text-navy-100 hover:bg-gold-50 hover:text-gold-600 dark:hover:bg-navy-800 dark:hover:text-gold-400 active:bg-gold-100 dark:active:bg-navy-700' }}"
                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                     <svg class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $link['icon'] }}"/></svg>
                     <span x-show="!sidebarCollapsed">{{ $link['label'] }}</span>
@@ -105,7 +105,7 @@
 
             <div class="relative mt-4" x-data="qrScanner()">
                 <button @click="open()"
-                        class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-800 transition-all"
+                        class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 dark:text-navy-100 hover:bg-gold-50 hover:text-gold-600 dark:hover:bg-navy-800 dark:hover:text-gold-400 active:bg-gold-100 dark:active:bg-navy-700 active:scale-[0.97] transition-all"
                         :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                     <svg class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 12h2M12 8h2v2h-2V8zM4 4h6v6H4V4zm0 10h6v6H4v-6zm10-10h6v6h-6V4z"/></svg>
                     <span x-show="!sidebarCollapsed">{{ __('تسجيل جهاز جديد (QR)') }}</span>
@@ -124,7 +124,7 @@
             @if(\App\Models\Setting::get('dark_mode_enabled', true))
             <div class="relative mt-4" x-data="{ theme: localStorage.getItem('theme') === 'dark' }">
                 <button @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
-                        class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-800 transition-all"
+                        class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 dark:text-navy-100 hover:bg-gold-50 hover:text-gold-600 dark:hover:bg-navy-800 dark:hover:text-gold-400 active:bg-gold-100 dark:active:bg-navy-700 active:scale-[0.97] transition-all"
                         :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                     <svg x-show="!theme" class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                     <svg x-show="theme" x-cloak class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
@@ -138,7 +138,7 @@
                 <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
                     @csrf
                     <button type="submit"
-                            class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-800 transition-all"
+                            class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 dark:text-navy-100 hover:bg-gold-50 hover:text-gold-600 dark:hover:bg-navy-800 dark:hover:text-gold-400 active:bg-gold-100 dark:active:bg-navy-700 active:scale-[0.97] transition-all"
                             :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                         <svg class="w-5 h-5 opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" /></svg>
                         <span x-show="!sidebarCollapsed">{{ app()->getLocale() === 'en' ? 'العربية' : 'English' }}</span>
@@ -150,7 +150,7 @@
             <form method="POST" action="{{ route('logout') }}" id="logout-form" class="hidden">@csrf</form>
             <div class="relative mt-4" x-data="{ hovering: false }" @mouseenter="hovering = true" @mouseleave="hovering = false">
                 <button onclick="document.getElementById('logout-form').submit()"
-                        class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-rose-500 hover:bg-rose-50 dark:hover:bg-navy-800 transition-all"
+                        class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-rose-500 hover:bg-rose-50 dark:hover:bg-navy-800 active:bg-rose-100 dark:active:bg-navy-700 active:scale-[0.97] transition-all"
                         :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                     <span x-show="!sidebarCollapsed">{{ __('تسجيل الخروج') }}</span>
@@ -204,7 +204,7 @@
                     </div>
 
                     <div x-show="open" @click.away="open = false" x-cloak x-transition
-                         class="absolute left-0 mt-3 w-48 bg-white dark:bg-navy-900 rounded-2xl shadow-xl border border-slate-100 dark:border-navy-800 py-2 z-50">
+                         class="absolute end-0 mt-3 w-48 bg-white dark:bg-navy-900 rounded-2xl shadow-xl border border-slate-100 dark:border-navy-800 py-2 z-50">
                         <a href="{{ route('dashboard.profile') }}" class="flex items-center justify-end gap-3 px-4 py-2 text-xs font-bold text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-800 hover:text-gold-600 transition">
                             <span>{{ __('الملف الشخصي') }}</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-width="2"/></svg>

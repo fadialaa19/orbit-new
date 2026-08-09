@@ -24,6 +24,9 @@ class StaffArchiveController extends Controller
             $query->where('staff_member_id', $member->id);
         }
 
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
         if ($request->filled('employee')) {
             $query->where('staff_member_id', $request->employee);
         }

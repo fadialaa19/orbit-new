@@ -235,6 +235,18 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::get('staff/{staff}/tasks-report', [\App\Http\Controllers\Admin\AdminStaffController::class, 'exportTasksReport'])->name('staff.tasks-report');
     });
 
+    // 8️⃣.5 إدارة الشؤون المالية والميزانية - محصورة بمن يمنحه المدير العام
+    // صلاحية "financial-reports" صراحة، تماماً متل بقية الصلاحيات المخصصة
+    Route::middleware(['check.permission:financial-reports'])->prefix('finance')->name('finance.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'index'])->name('index');
+        Route::get('transactions', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'transactions'])->name('transactions');
+        Route::post('transactions', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'store'])->name('store');
+        Route::put('transactions/{transaction}', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'update'])->name('update');
+        Route::delete('transactions/{transaction}', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'destroy'])->name('destroy');
+        Route::get('reports', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'reports'])->name('reports');
+        Route::get('reports/export', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'exportReport'])->name('reports.export');
+    });
+
     // متاح لأي أدمن مسجّل دخول (بدون شرط صلاحية staff-accounts) لأنه خاص
     // بحسابه الشخصي المرتبط هو، مش بإدارة حسابات الموظفين الآخرين
     Route::post('staff-bridge', [\App\Http\Controllers\Admin\AdminStaffController::class, 'bridgeToTasks'])->name('staff.bridge');

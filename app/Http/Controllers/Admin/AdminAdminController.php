@@ -23,7 +23,7 @@ class AdminAdminController extends Controller
     private const ALL_PERMISSIONS = [
         'dashboard', 'scholarships', 'scholarships-view', 'students', 'applications',
         'support', 'communities', 'official-documents', 'announcements', 'contacts',
-        'xp', 'staff-accounts', 'export-reports', 'admins',
+        'xp', 'staff-accounts', 'export-reports', 'admins', 'financial-reports',
     ];
 
     private function isProtectedFromOthers(User $admin): bool

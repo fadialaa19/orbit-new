@@ -27,19 +27,20 @@
         { key: 'xp', name: 'التحكم بنقاط XP للطلاب', icon: '🎮', color: 'gold' },
         { key: 'staff-accounts', name: 'إدارة حسابات نظام مهام الموظفين', icon: '🧑‍💼', color: 'indigo' },
         { key: 'export-reports', name: 'تصدير تقرير بيانات الطلاب الكامل', icon: '📤', color: 'lime' },
+        { key: 'financial-reports', name: 'الإدارة المالية والميزانية (إيرادات، مصاريف، تقارير)', icon: '💰', color: 'emerald' },
         { key: 'admins', name: 'إدارة المدراء والصلاحيات والإعدادات', icon: '🔐', color: 'slate' }
     ],
 
     // 2️⃣ تصحيح المسميات الافتراضية للأدوار لتطابق الـ keys بالكتب تماماً
     roleDefaults: {
-        super_admin: ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'admins'],
+        super_admin: ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins'],
         scholarship_admin: ['dashboard', 'scholarships', 'students', 'applications'],
         support_admin: ['dashboard', 'scholarships-view', 'support', 'communities', 'official-documents', 'announcements', 'contacts']
     },
 
     // الصلاحيات المحددة تلقائياً عند فتح الواجهة لأول مرة (أو المحتفظ بها بعد فشل التحقق)
     addRole: @js(old('form_name') === 'add' ? old('role', 'super_admin') : 'super_admin'),
-    addPermissions: @js(old('form_name') === 'add' ? old('permissions', ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'admins']) : ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'admins']),
+    addPermissions: @js(old('form_name') === 'add' ? old('permissions', ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']) : ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']),
     
     // دالة لتحديث الصلاحيات تلقائياً عند تغيير الدور في الإضافة
     updateAddPermissions() {
@@ -183,6 +184,7 @@
                                                 'xp' => 'نقاط XP',
                                                 'staff-accounts' => 'حسابات الموظفين',
                                                 'export-reports' => 'تصدير التقارير',
+                                                'financial-reports' => 'الإدارة المالية',
                                                 'admins' => 'الصلاحيات'
                                             ];
                                         @endphp

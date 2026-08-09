@@ -52,13 +52,14 @@
             $canAnnouncements = auth()->user()->role === 'super_admin' || in_array('announcements', auth()->user()->permissions ?? []) || $canSupport;
             $canXp = auth()->user()->role === 'super_admin' || in_array('xp', auth()->user()->permissions ?? []);
             $canStaffAccounts = auth()->user()->role === 'super_admin' || in_array('staff-accounts', auth()->user()->permissions ?? []);
+            $canFinance = auth()->user()->role === 'super_admin' || in_array('financial-reports', auth()->user()->permissions ?? []);
             $canAdmins = auth()->user()->role === 'super_admin' || in_array('admins', auth()->user()->permissions ?? []);
             $adminChatEnabled = \App\Models\Setting::get('admin_chat_enabled', true);
 
             $groupStudentsActive = request()->is('admin/students*', 'admin/scholarships*');
             $groupSupportActive = request()->is('admin/tickets*', 'admin/document-requests*', 'admin/contact-messages*', 'admin/communities*', 'admin/team-chat*');
             $groupContentActive = request()->is('admin/testimonials*', 'admin/announcements*', 'admin/official-documents*');
-            $groupSystemActive = request()->is('admin/xp*', 'admin/staff*', 'admin/admins*', 'admin/settings*');
+            $groupSystemActive = request()->is('admin/xp*', 'admin/staff*', 'admin/finance*', 'admin/admins*', 'admin/settings*');
         @endphp
 
         <nav class="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto" x-data="{
@@ -195,7 +196,7 @@
             @endif
 
             {{-- مجموعة: الإدارة والنظام --}}
-            @if($canXp || $canStaffAccounts || $canAdmins)
+            @if($canXp || $canStaffAccounts || $canFinance || $canAdmins)
             <div>
                 <button type="button" @click="toggleGroup('system')"
                         class="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl font-black text-sm transition-all"
@@ -215,6 +216,12 @@
                     <a href="{{ route('admin.staff.index') }}"
                        class="group flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-bold text-sm transition-all {{ request()->is('admin/staff*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">
                         <span>مهام الموظفين</span>
+                    </a>
+                    @endif
+                    @if($canFinance)
+                    <a href="{{ route('admin.finance.index') }}"
+                       class="group flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-bold text-sm transition-all {{ request()->is('admin/finance*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">
+                        <span>الإدارة المالية</span>
                     </a>
                     @endif
                     @if($canAdmins)

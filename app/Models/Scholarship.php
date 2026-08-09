@@ -15,7 +15,9 @@ class Scholarship extends Model
 'title_ar',
 'title_en',
 'main_image',
+        'main_image_en',
         'main_image_mobile',
+        'main_image_mobile_en',
         'logo_image',
         'country',
         'university',
@@ -151,6 +153,31 @@ public function getFormattedDeadlineAttribute()
     public function getMainImageMobileAttribute($value)
     {
         return $this->resolveImageUrl($value);
+    }
+
+    public function getMainImageEnAttribute($value)
+    {
+        return $this->resolveImageUrl($value);
+    }
+
+    public function getMainImageMobileEnAttribute($value)
+    {
+        return $this->resolveImageUrl($value);
+    }
+
+    /**
+     * غلاف الغلاف المناسب للغة الواجهة الحالية: يرجع النسخة الإنجليزية لو
+     * موجودة ولغة الموقع إنجليزي، وإلا يرجع للنسخة العربية/الافتراضية حتى
+     * ما يظهر مكان فاضي لمنحة لسا ما انرفعلها غلاف إنجليزي مخصص.
+     */
+    public function getLocalizedMainImageAttribute(): ?string
+    {
+        return (app()->getLocale() === 'en' && $this->main_image_en) ? $this->main_image_en : $this->main_image;
+    }
+
+    public function getLocalizedMainImageMobileAttribute(): ?string
+    {
+        return (app()->getLocale() === 'en' && $this->main_image_mobile_en) ? $this->main_image_mobile_en : $this->main_image_mobile;
     }
 
     public function scopeActive($query)

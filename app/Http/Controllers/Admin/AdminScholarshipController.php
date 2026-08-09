@@ -88,7 +88,9 @@ class AdminScholarshipController extends Controller
         'apply_via_us_link' => 'nullable|url|max:500',
         'price' => 'nullable|numeric|min:0|max:99999999.99',
         'main_image' => 'nullable|image|max:2048',
+        'main_image_en' => 'nullable|image|max:2048',
         'main_image_mobile' => 'nullable|image|max:2048',
+        'main_image_mobile_en' => 'nullable|image|max:2048',
         'logo_image' => 'nullable|image|max:1048',
         'main_image_url' => 'nullable|url|max:500',
         'main_image_mobile_url' => 'nullable|url|max:500',
@@ -143,6 +145,20 @@ class AdminScholarshipController extends Controller
         $data['main_image_mobile'] = $file->storeAs('scholarships/main-images-mobile', $filename, 'public');
     } elseif ($request->filled('main_image_mobile_url')) {
         $data['main_image_mobile'] = $request->input('main_image_mobile_url');
+    }
+
+    // غلاف الواجهة الإنجليزية (اختياري) - لو ما انرفع، الموديل بيرجع تلقائياً
+    // للغلاف العربي (localized_main_image accessor).
+    if ($request->hasFile('main_image_en')) {
+        $file = $request->file('main_image_en');
+        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
+        $data['main_image_en'] = $file->storeAs('scholarships/main-images', $filename, 'public');
+    }
+
+    if ($request->hasFile('main_image_mobile_en')) {
+        $file = $request->file('main_image_mobile_en');
+        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
+        $data['main_image_mobile_en'] = $file->storeAs('scholarships/main-images-mobile', $filename, 'public');
     }
 
     if ($request->hasFile('logo_image')) {
@@ -204,11 +220,15 @@ public function update(Request $request, Scholarship $scholarship)
         'price' => 'nullable|numeric|min:0|max:99999999.99',
         'status' => 'required|in:active,closed',
         'main_image' => 'nullable|image|max:2048',
+        'main_image_en' => 'nullable|image|max:2048',
         'main_image_mobile' => 'nullable|image|max:2048',
+        'main_image_mobile_en' => 'nullable|image|max:2048',
         'logo_image' => 'nullable|image|max:1048',
         'main_image_url' => 'nullable|url|max:500',
         'main_image_mobile_url' => 'nullable|url|max:500',
         'logo_image_url' => 'nullable|url|max:500',
+        'remove_main_image_en' => 'nullable|boolean',
+        'remove_main_image_mobile_en' => 'nullable|boolean',
     ]);
 
     $data = $request->all();
@@ -259,6 +279,28 @@ public function update(Request $request, Scholarship $scholarship)
         $data['main_image_mobile'] = $request->input('main_image_mobile_url');
     } else {
         $data['main_image_mobile'] = $scholarship->getRawOriginal('main_image_mobile');
+    }
+
+    // غلاف الواجهة الإنجليزية (اختياري) - رفع جديد، أو إزالة (رجوع للغلاف
+    // العربي تلقائياً)، أو الإبقاء على الموجود لو ما تغيّر شي.
+    if ($request->hasFile('main_image_en')) {
+        $file = $request->file('main_image_en');
+        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
+        $data['main_image_en'] = $file->storeAs('scholarships/main-images', $filename, 'public');
+    } elseif ($request->boolean('remove_main_image_en')) {
+        $data['main_image_en'] = null;
+    } else {
+        $data['main_image_en'] = $scholarship->getRawOriginal('main_image_en');
+    }
+
+    if ($request->hasFile('main_image_mobile_en')) {
+        $file = $request->file('main_image_mobile_en');
+        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
+        $data['main_image_mobile_en'] = $file->storeAs('scholarships/main-images-mobile', $filename, 'public');
+    } elseif ($request->boolean('remove_main_image_mobile_en')) {
+        $data['main_image_mobile_en'] = null;
+    } else {
+        $data['main_image_mobile_en'] = $scholarship->getRawOriginal('main_image_mobile_en');
     }
 
     if ($request->hasFile('logo_image')) {

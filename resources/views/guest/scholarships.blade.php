@@ -60,15 +60,15 @@
             {{-- رابط يغطي الكارد بالكامل حتى الضغط بأي مكان ينقل لصفحة تفاصيل المنحة --}}
             <a href="{{ route('guest.scholarships.show', $scholarship->id) }}" class="absolute inset-0 z-10" aria-label="{{ $scholarship->localized('title_ar') }}"></a>
 
-            @if($scholarship->main_image)
+            @if($scholarship->localized_main_image)
                 <div class="w-full aspect-[2/1] md:aspect-[5/1] overflow-hidden relative bg-gradient-to-br from-slate-100 to-slate-50">
-                    @if($scholarship->main_image_mobile)
-                        <img src="{{ $scholarship->main_image_mobile }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover">
+                    @if($scholarship->localized_main_image_mobile)
+                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover">
                     @else
-                        <img src="{{ $scholarship->main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
-                        <img src="{{ $scholarship->main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-contain">
+                        <img src="{{ $scholarship->localized_main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                        <img src="{{ $scholarship->localized_main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-contain">
                     @endif
-                    <img src="{{ $scholarship->main_image }}" alt="" class="hidden md:block absolute inset-0 w-full h-full object-cover">
+                    <img src="{{ $scholarship->localized_main_image }}" alt="" class="hidden md:block absolute inset-0 w-full h-full object-cover">
                 </div>
             @endif
 
@@ -76,7 +76,7 @@
                 <div class="flex flex-col md:flex-row gap-8 items-center">
 
                     <!-- University Logo -->
-                    <div class="w-20 h-20 md:w-24 md:h-24 flex-shrink-0 bg-gradient-to-br from-gold-100 to-cream-50 rounded-[1.5rem] flex items-center justify-center relative z-10 pointer-events-none shadow-inner border-4 border-white dark:border-navy-900 overflow-hidden {{ $scholarship->main_image ? 'shadow-lg' : '' }}">
+                    <div class="w-20 h-20 md:w-24 md:h-24 flex-shrink-0 bg-gradient-to-br from-gold-100 to-cream-50 rounded-[1.5rem] flex items-center justify-center relative z-10 pointer-events-none shadow-inner border-4 border-white dark:border-navy-900 overflow-hidden {{ $scholarship->localized_main_image ? 'shadow-lg' : '' }}">
                         @if($scholarship->logo_image)
                             <img src="{{ $scholarship->logo_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="w-full h-full object-contain p-2">
                         @else

@@ -21,14 +21,14 @@
 
             {{-- كفر المنحة --}}
             <div class="relative w-full aspect-[2/1] md:aspect-[5/1] bg-slate-100 dark:bg-navy-900 overflow-hidden">
-                @if($scholarship->main_image)
-                    @if($scholarship->main_image_mobile)
-                        <img src="{{ $scholarship->main_image_mobile }}" alt="{{ $scholarship->localized('title_ar') }}" class="md:hidden absolute inset-0 w-full h-full object-cover">
+                @if($scholarship->localized_main_image)
+                    @if($scholarship->localized_main_image_mobile)
+                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="{{ $scholarship->localized('title_ar') }}" class="md:hidden absolute inset-0 w-full h-full object-cover">
                     @else
-                        <img src="{{ $scholarship->main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
-                        <img src="{{ $scholarship->main_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="md:hidden absolute inset-0 w-full h-full object-contain">
+                        <img src="{{ $scholarship->localized_main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                        <img src="{{ $scholarship->localized_main_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="md:hidden absolute inset-0 w-full h-full object-contain">
                     @endif
-                    <img src="{{ $scholarship->main_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="hidden md:block absolute inset-0 w-full h-full object-cover">
+                    <img src="{{ $scholarship->localized_main_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="hidden md:block absolute inset-0 w-full h-full object-cover">
                 @else
                     <div class="w-full h-full bg-gradient-to-r from-navy-900 to-navy-800"></div>
                 @endif

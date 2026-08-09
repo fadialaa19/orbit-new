@@ -142,6 +142,37 @@
                                 @endif
                             </div>
                         </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <h4 class="text-[11px] font-black text-navy-600 mb-1">🇬🇧 غلاف مخصص للواجهة الإنجليزية (اختياري)</h4>
+                            <p class="text-[10px] text-slate-400 mb-3">لو ما رفعت شي هون، تظهر نفس صورة الغلاف العربي تلقائياً عند تصفح الموقع بالإنجليزي.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="text-[11px] font-black text-slate-400 block mb-2">غلاف اللابتوب - إنجليزي</label>
+                                    <input type="file" name="main_image_en" accept="image/*" class="text-xs">
+                                    @if($scholarship->main_image_en)
+                                        <div class="flex items-center gap-2 mt-2">
+                                            <img src="{{ $scholarship->main_image_en }}" class="w-20 h-20 object-cover rounded-xl border">
+                                            <label class="flex items-center gap-1.5 text-[10px] font-bold text-rose-500">
+                                                <input type="checkbox" name="remove_main_image_en" value="1"> إزالة والرجوع للغلاف العربي
+                                            </label>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div>
+                                    <label class="text-[11px] font-black text-slate-400 block mb-2">غلاف الجوال - إنجليزي (اختياري)</label>
+                                    <input type="file" name="main_image_mobile_en" accept="image/*" class="text-xs">
+                                    @if($scholarship->main_image_mobile_en)
+                                        <div class="flex items-center gap-2 mt-2">
+                                            <img src="{{ $scholarship->main_image_mobile_en }}" class="w-20 h-20 object-cover rounded-xl border">
+                                            <label class="flex items-center gap-1.5 text-[10px] font-bold text-rose-500">
+                                                <input type="checkbox" name="remove_main_image_mobile_en" value="1"> إزالة والرجوع للغلاف العربي
+                                            </label>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     {{-- المحررات المتقدمة --}}

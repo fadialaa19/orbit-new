@@ -30,8 +30,19 @@
                             <span class="text-xs font-black {{ $i === 0 ? 'text-gold-600' : 'text-slate-400' }}">{{ $i === 0 ? '🏆' : $i + 1 }}</span>
                         </td>
                         <td class="px-6 py-5">
-                            <p class="text-xs font-black text-slate-800">{{ $row['member']->name }}</p>
-                            <p class="text-[10px] text-slate-400 font-bold">{{ $row['member']->job_title ?: $row['member']->staff_role }}</p>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-gold-100 text-gold-700 flex items-center justify-center text-xs font-black overflow-hidden shrink-0">
+                                    @if($row['member']->avatar)
+                                        <img src="{{ $row['member']->avatar }}" class="w-full h-full object-cover">
+                                    @else
+                                        {{ mb_substr($row['member']->name, 0, 1) }}
+                                    @endif
+                                </div>
+                                <div>
+                                    <p class="text-xs font-black text-slate-800">{{ $row['member']->name }}</p>
+                                    <p class="text-[10px] text-slate-400 font-bold">{{ $row['member']->job_title ?: $row['member']->staff_role }}</p>
+                                </div>
+                            </div>
                         </td>
                         <td class="px-6 py-5"><p class="text-xs font-bold text-slate-600">{{ $row['total'] }}</p></td>
                         <td class="px-6 py-5"><span class="text-[10px] font-black px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700">{{ $row['on_time'] }}</span></td>

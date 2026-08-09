@@ -56,6 +56,8 @@ class StaffArchiveController extends Controller
             'file' => 'nullable|file|max:10240',
             'external_link' => 'nullable|url|max:1000',
             'worked_at' => 'nullable|date',
+            'rating' => 'nullable|integer|min:1|max:5',
+            'rating_note' => 'nullable|string|max:1000',
         ]);
 
         // موظف بصلاحية عرض بس يقدر يرفع مستنداته هو، مش نيابة عن غيره
@@ -79,6 +81,10 @@ class StaffArchiveController extends Controller
             'file_path' => $filePath,
             'external_link' => $validated['external_link'] ?? null,
             'worked_at' => $validated['worked_at'] ?? now()->toDateString(),
+            // التقييم عند الرفع متاح للمدير بس - موظف عادي رافع مستنده هو
+            // ما بيقيّم شغل نفسه
+            'rating' => $member->canManageArchive() ? ($validated['rating'] ?? null) : null,
+            'rating_note' => $member->canManageArchive() ? ($validated['rating_note'] ?? null) : null,
         ]);
 
         return redirect()->route('staff.archive.index')->with('success', 'تم حفظ المستند بالأرشيف.');

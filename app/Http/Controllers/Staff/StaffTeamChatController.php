@@ -21,10 +21,12 @@ class StaffTeamChatController extends Controller
     {
         $member = Auth::guard('staff')->user();
 
-        $members = StaffMember::where('id', '!=', $member->id)
+        $members = StaffMember::with('linkedAdmin')
+            ->where('id', '!=', $member->id)
             ->where('status', 'active')
             ->orderBy('name')
-            ->get(['id', 'name']);
+            ->get()
+            ->map(fn (StaffMember $m) => ['id' => $m->id, 'name' => $m->name, 'avatar' => $m->avatar]);
 
         return view('staff.team-chat', compact('members'));
     }
@@ -149,10 +151,13 @@ class StaffTeamChatController extends Controller
             return;
         }
 
+        // نطابق الاسم الكامل، مش أول كلمة بس - أسماء كتير هون بتبدأ بلقب
+        // "م." (مهندس) مشترك، فمطابقة أول كلمة كانت رح تنبّه كل الموظفين
+        // اللي أسماؤهم تبدأ بنفس اللقب بدل الشخص المقصود فعلاً.
         $members = StaffMember::where('id', '!=', $sender->id)->where('status', 'active')->get();
         foreach ($members as $member) {
-            $firstName = explode(' ', trim($member->name))[0] ?? $member->name;
-            if ($firstName && str_contains($text, '@' . $firstName)) {
+            $fullName = trim($member->name);
+            if ($fullName && str_contains($text, '@' . $fullName)) {
                 StaffNotification::notify(
                     $member->id,
                     'team_mention',

@@ -222,6 +222,10 @@ class StudentDashboardController extends Controller
 
     public function xp()
     {
+        if (!\App\Models\Setting::get('xp_enabled', true)) {
+            return redirect()->route('dashboard.student');
+        }
+
         $user = Auth::user();
 
         $currentLevel = (int) floor($user->xp / 1000) + 1;
@@ -554,6 +558,10 @@ class StudentDashboardController extends Controller
 
     public function communications(Request $request)
     {
+        if (!\App\Models\Setting::get('communications_enabled', true)) {
+            return redirect()->route('dashboard.student');
+        }
+
         return app(\App\Http\Controllers\CommunicationsController::class)->index($request);
     }
 

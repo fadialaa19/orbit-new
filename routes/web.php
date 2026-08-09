@@ -416,14 +416,20 @@ Route::prefix('staff')->name('staff.')->group(function () {
         // الاجتماعات - أي موظف يشوف اجتماعاته، والجدولة/الإلغاء للمدير فقط
         Route::get('meetings', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'index'])->name('meetings.index');
 
+        // عرض إدارة المهام - للمدير وفاحص الجودة (مراقب الأداء) عشان يراجع
+        // مهام الكل، بس بدون صلاحية الإضافة/الاعتماد/الحذف (تظل حصراً للمدير)
+        Route::middleware('staff.role:manager,monitor')->group(function () {
+            Route::get('manage', [StaffManageController::class, 'index'])->name('manage.index');
+        });
+
         // تعيين واعتماد المهام - للمدير فقط
         Route::middleware('staff.role:manager')->group(function () {
-            Route::get('manage', [StaffManageController::class, 'index'])->name('manage.index');
             Route::post('manage', [StaffManageController::class, 'store'])->name('manage.store');
             Route::put('manage/{task}', [StaffManageController::class, 'update'])->name('manage.update');
             Route::post('manage/{task}/approve', [StaffManageController::class, 'approve'])->name('manage.approve');
             Route::post('manage/{task}/reject', [StaffManageController::class, 'reject'])->name('manage.reject');
             Route::delete('manage/{task}', [StaffManageController::class, 'destroy'])->name('manage.destroy');
+            Route::post('manage/purge-files', [StaffManageController::class, 'purgeAllFiles'])->name('manage.purge-files');
 
             Route::post('meetings', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'store'])->name('meetings.store');
             Route::delete('meetings/{meeting}', [\App\Http\Controllers\Staff\StaffMeetingController::class, 'destroy'])->name('meetings.destroy');
@@ -435,6 +441,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::middleware('staff.role:manager,monitor')->group(function () {
             Route::get('performance', [StaffPerformanceController::class, 'index'])->name('performance');
             Route::get('team', [\App\Http\Controllers\Staff\StaffTeamController::class, 'index'])->name('team.index');
+            Route::put('team/{target}', [\App\Http\Controllers\Staff\StaffTeamController::class, 'update'])->name('team.update');
         });
 
         // الأرشيف - الوصول محكوم من داخل الكونترولر نفسه (canAccessArchive):

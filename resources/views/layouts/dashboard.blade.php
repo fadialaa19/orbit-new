@@ -75,6 +75,16 @@
                 if (!\App\Models\Setting::get('communities_enabled', true)) {
                     $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.community'));
                 }
+
+                // إخفاء رابط "مركز التواصل" لو الأدمن أوقفه من الإعدادات
+                if (!\App\Models\Setting::get('communications_enabled', true)) {
+                    $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.communications'));
+                }
+
+                // إخفاء رابط "نقاطي" لو الأدمن أوقف نظام XP من الإعدادات
+                if (!\App\Models\Setting::get('xp_enabled', true)) {
+                    $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.xp'));
+                }
             @endphp
 
             @foreach($navLinks as $link)
@@ -111,6 +121,7 @@
                 </div>
             </div>
 
+            @if(\App\Models\Setting::get('dark_mode_enabled', true))
             <div class="relative mt-4" x-data="{ theme: localStorage.getItem('theme') === 'dark' }">
                 <button @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
                         class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-800 transition-all"
@@ -120,7 +131,9 @@
                     <span x-show="!sidebarCollapsed" x-text="theme ? {{ Js::from(__('الوضع الفاتح')) }} : {{ Js::from(__('الوضع الداكن')) }}"></span>
                 </button>
             </div>
+            @endif
 
+            @if(\App\Models\Setting::get('language_switch_enabled', true))
             <div class="relative mt-1">
                 <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
                     @csrf
@@ -132,6 +145,7 @@
                     </button>
                 </form>
             </div>
+            @endif
 
             <form method="POST" action="{{ route('logout') }}" id="logout-form" class="hidden">@csrf</form>
             <div class="relative mt-4" x-data="{ hovering: false }" @mouseenter="hovering = true" @mouseleave="hovering = false">

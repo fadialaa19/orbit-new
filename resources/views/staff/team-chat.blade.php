@@ -84,12 +84,15 @@
         </div>
 
         <form @submit.prevent="send()" class="p-4 border-t border-slate-100 flex items-center gap-3 relative">
-            <div x-show="showMentions" x-cloak class="absolute bottom-full right-4 mb-2 w-56 max-h-48 overflow-y-auto bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-20">
+            <div x-show="showMentions" x-cloak class="absolute bottom-full right-4 mb-2 w-72 max-h-56 overflow-y-auto bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-20">
                 <template x-if="mentionResults.length === 0">
                     <p class="px-4 py-2 text-[11px] font-bold text-slate-300">لا يوجد تطابق</p>
                 </template>
                 <template x-for="m in mentionResults" :key="m.id">
-                    <button type="button" @click="pickMention(m)" class="w-full text-right px-4 py-2 text-xs font-bold text-slate-700 hover:bg-gold-50 hover:text-gold-700 transition" x-text="m.name"></button>
+                    <button type="button" @click="pickMention(m)" class="w-full flex items-center gap-3 text-right px-4 py-2 text-xs font-bold text-slate-700 hover:bg-gold-50 hover:text-gold-700 transition">
+                        <img :src="m.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(m.name) + '&background=DB8A47&color=fff'" class="w-7 h-7 rounded-lg object-cover shrink-0">
+                        <span x-text="m.name" class="whitespace-normal break-words"></span>
+                    </button>
                 </template>
             </div>
             <input type="file" x-ref="fileInput" class="hidden" @change="fileSelected = $event.target.files[0]">
@@ -237,8 +240,8 @@ function staffTeamChat() {
         },
 
         pickMention(member) {
-            const firstName = member.name.trim().split(' ')[0];
-            this.input = this.input.replace(/@([\p{L}\p{N}_]*)$/u, '@' + firstName + ' ');
+            const fullName = member.name.trim();
+            this.input = this.input.replace(/@([\p{L}\p{N}_]*)$/u, '@' + fullName + ' ');
             this.showMentions = false;
             this.$nextTick(() => this.$refs.messageInput.focus());
         },

@@ -37,6 +37,10 @@ class AdminSettingsController extends Controller
         $setting->document_service_enabled = $request->has('document_service_enabled');
         $setting->communities_enabled = $request->has('communities_enabled');
         $setting->ai_chat_enabled = $request->has('ai_chat_enabled');
+        $setting->communications_enabled = $request->has('communications_enabled');
+        $setting->xp_enabled = $request->has('xp_enabled');
+        $setting->dark_mode_enabled = $request->has('dark_mode_enabled');
+        $setting->language_switch_enabled = $request->has('language_switch_enabled');
 
         // شات المدراء الداخلي: التفعيل/الإيقاف محصور بالمدير العام فقط، حتى
         // لو أدمن آخر عنده صلاحية "admins" الأشمل ما يقدر يلمسه من هون.

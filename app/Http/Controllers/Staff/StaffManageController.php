@@ -18,7 +18,9 @@ class StaffManageController extends Controller
     {
         $query = StaffTask::with(['assignee', 'assigner'])->latest();
 
-        if ($request->filled('status')) {
+        if ($request->status === 'late') {
+            $query->where('status', '!=', 'approved')->where('deadline_at', '<', now());
+        } elseif ($request->filled('status')) {
             $query->where('status', $request->status);
         }
         if ($request->filled('assignee')) {
@@ -26,8 +28,13 @@ class StaffManageController extends Controller
         }
 
         $tasks = $query->paginate(15)->withQueryString();
-        $members = StaffMember::where('status', 'active')->orderBy('name')->get();
+        $members = StaffMember::where('status', 'active')
+            ->withCount(['assignedTasks as active_tasks_count' => function ($q) {
+                $q->where('status', '!=', 'approved');
+            }])
+            ->orderBy('name')->get();
         $categories = ArchiveCategory::orderBy('name')->get();
+        $member = Auth::guard('staff')->user();
 
         $stats = [
             'pending' => StaffTask::where('status', 'pending')->count(),
@@ -36,7 +43,44 @@ class StaffManageController extends Controller
             'late' => StaffTask::where('status', '!=', 'approved')->where('deadline_at', '<', now())->count(),
         ];
 
-        return view('staff.manage.index', compact('tasks', 'members', 'stats', 'categories'));
+        return view('staff.manage.index', compact('tasks', 'members', 'stats', 'categories', 'member'));
+    }
+
+    /**
+     * تفريغ ملفات المهام (المرفق الأصلي + التسليم) - يستهدف المهام المعتمدة
+     * فقط، حتى ما نمسح مرفقات مهام لسا شغالة عليها؛ يبقي سجل المهمة نفسه
+     * (العنوان، من سلّم، متى) للتاريخ، بس بيشيل الملف الفعلي من التخزين.
+     */
+    public function purgeAllFiles()
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless($member->isManager(), 403);
+
+        $deleted = 0;
+
+        StaffTask::where('status', 'approved')
+            ->where(function ($q) {
+                $q->whereNotNull('attachment_path')->orWhereNotNull('submission_file')->orWhereNotNull('submission_link');
+            })
+            ->each(function (StaffTask $task) use (&$deleted) {
+                if ($task->attachment_path) {
+                    \Storage::disk('public')->delete($task->attachment_path);
+                    $task->attachment_path = null;
+                    $deleted++;
+                }
+                if ($task->submission_file) {
+                    \Storage::disk('public')->delete($task->submission_file);
+                    $task->submission_file = null;
+                    $deleted++;
+                }
+                if ($task->submission_link) {
+                    $task->submission_link = null;
+                    $deleted++;
+                }
+                $task->save();
+            });
+
+        return redirect()->back()->with('success', "تم تفريغ {$deleted} ملف من المهام المعتمدة نهائياً.");
     }
 
     public function store(Request $request)

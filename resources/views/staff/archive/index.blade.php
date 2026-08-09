@@ -158,6 +158,23 @@
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">أو رابط خارجي</label>
                         <input type="url" name="external_link" dir="ltr" placeholder="https://..." class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-left focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
+                    @if($member->canManageArchive())
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التقييم (اختياري)</label>
+                        <select name="rating" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                            <option value="">بدون تقييم</option>
+                            <option value="1">★☆☆☆☆</option>
+                            <option value="2">★★☆☆☆</option>
+                            <option value="3">★★★☆☆</option>
+                            <option value="4">★★★★☆</option>
+                            <option value="5">★★★★★</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ملاحظة التقييم (اختياري)</label>
+                        <textarea name="rating_note" rows="2" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                    </div>
+                    @endif
                     <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 transition-all">حفظ بالأرشيف</button>
                 </form>
             </div>

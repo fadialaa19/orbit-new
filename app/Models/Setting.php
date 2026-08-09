@@ -29,6 +29,10 @@ class Setting extends Model
         'communities_enabled',
         'ai_chat_enabled',
         'admin_chat_enabled',
+        'communications_enabled',
+        'xp_enabled',
+        'dark_mode_enabled',
+        'language_switch_enabled',
         'campaign_banner_headline',
         'campaign_banner_target_at',
         'campaign_banner_expired_title',
@@ -45,6 +49,10 @@ class Setting extends Model
         'communities_enabled' => 'boolean',
         'ai_chat_enabled' => 'boolean',
         'admin_chat_enabled' => 'boolean',
+        'communications_enabled' => 'boolean',
+        'xp_enabled' => 'boolean',
+        'dark_mode_enabled' => 'boolean',
+        'language_switch_enabled' => 'boolean',
         'campaign_banner_target_at' => 'datetime',
     ];
 

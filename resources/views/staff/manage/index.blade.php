@@ -19,34 +19,64 @@
 
     <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <h1 class="text-xl font-black text-slate-800">إدارة المهام</h1>
-        <button @click="assignModal = true" class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition shadow-lg shadow-gold-100 flex items-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            تعيين مهمة جديدة
-        </button>
+        @if($member->isManager())
+        <div class="flex items-center gap-2">
+            <form action="{{ route('staff.manage.purge-files') }}" method="POST" onsubmit="return confirm('هيك رح تُحذف نهائياً كل ملفات ومرفقات المهام المعتمدة (المرفقات + التسليمات + الروابط)، مع بقاء سجل المهام نفسه. متأكد؟');">
+                @csrf
+                <button type="submit" class="bg-rose-50 text-rose-600 px-5 py-3 rounded-2xl font-black text-sm hover:bg-rose-100 transition shadow-sm">🧹 تفريغ الملفات</button>
+            </form>
+            <button @click="assignModal = true" class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition shadow-lg shadow-gold-100 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                تعيين مهمة جديدة
+            </button>
+        </div>
+        @endif
     </div>
 
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
+        <a href="{{ route('staff.manage.index', ['status' => 'pending']) }}" class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden hover:shadow-md transition">
             <div class="absolute top-0 right-0 w-1 h-full bg-slate-300"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-1">لم تبدأ</p>
             <span class="text-2xl font-black text-slate-800">{{ $stats['pending'] }}</span>
-        </div>
-        <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
+        </a>
+        <a href="{{ route('staff.manage.index', ['status' => 'in_progress']) }}" class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden hover:shadow-md transition">
             <div class="absolute top-0 right-0 w-1 h-full bg-blue-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-1">قيد التنفيذ</p>
             <span class="text-2xl font-black text-slate-800">{{ $stats['in_progress'] }}</span>
-        </div>
-        <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
+        </a>
+        <a href="{{ route('staff.manage.index', ['status' => 'submitted']) }}" class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden hover:shadow-md transition">
             <div class="absolute top-0 right-0 w-1 h-full bg-amber-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-1">بانتظار المراجعة</p>
             <span class="text-2xl font-black text-slate-800">{{ $stats['submitted'] }}</span>
-        </div>
-        <div class="bg-rose-50 p-5 rounded-[1.5rem] border border-rose-100 shadow-sm relative overflow-hidden">
+        </a>
+        <a href="{{ route('staff.manage.index', ['status' => 'late']) }}" class="bg-rose-50 p-5 rounded-[1.5rem] border border-rose-100 shadow-sm relative overflow-hidden hover:shadow-md transition">
             <div class="absolute top-0 right-0 w-1 h-full bg-rose-500"></div>
             <p class="text-[10px] font-black text-rose-400 uppercase mb-1">متأخرة</p>
             <span class="text-2xl font-black text-rose-600">{{ $stats['late'] }}</span>
-        </div>
+        </a>
     </div>
+
+    {{-- فلاتر --}}
+    <form method="GET" class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-4 flex flex-wrap items-center gap-3">
+        <select name="status" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
+            <option value="">كل الحالات</option>
+            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>لم تبدأ</option>
+            <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>قيد التنفيذ</option>
+            <option value="submitted" {{ request('status') === 'submitted' ? 'selected' : '' }}>بانتظار المراجعة</option>
+            <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>مُعتمدة</option>
+            <option value="late" {{ request('status') === 'late' ? 'selected' : '' }}>متأخرة</option>
+        </select>
+        <select name="assignee" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
+            <option value="">كل الموظفين</option>
+            @foreach($members as $m)
+                <option value="{{ $m->id }}" {{ request('assignee') == $m->id ? 'selected' : '' }}>{{ $m->name }} ({{ $m->active_tasks_count }} مهمة نشطة)</option>
+            @endforeach
+        </select>
+        <button type="submit" class="bg-navy-900 hover:bg-navy-800 text-white rounded-xl px-5 py-2.5 text-xs font-black transition-all">تصفية</button>
+        @if(request()->hasAny(['status', 'assignee']))
+            <a href="{{ route('staff.manage.index') }}" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">إلغاء التصفية</a>
+        @endif
+    </form>
 
     @php
         $statusMap = [
@@ -107,6 +137,7 @@
                         <td class="px-6 py-5 text-left">
                             <div class="flex items-center gap-2 justify-end">
                                 <a href="{{ route('staff.tasks.show', $task) }}" class="px-4 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black hover:bg-slate-200 shadow-sm transition-all">عرض</a>
+                                @if($member->isManager())
                                 <button @click="openEdit(@js([
                                     'id' => $task->id,
                                     'title' => $task->title,
@@ -130,6 +161,7 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

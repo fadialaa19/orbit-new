@@ -28,6 +28,15 @@
 
         <p class="text-[11px] text-slate-400 font-bold mb-6">هذه البيانات خاصة بك وبالأدمن فقط، ولا يشوفها زملاؤك. الصورة والنبذة وروابط التواصل هي يلي ممكن تظهر للعامة على الموقع إذا فعّل الأدمن هذا الخيار لك.</p>
 
+        {{-- الرصيد الحالي: يتحكم بيه الأدمن مباشرة (يزيد تلقائياً عند اعتماد مهام مسعّرة) --}}
+        <div class="bg-gradient-to-l from-gold-50 to-white border border-gold-100 rounded-2xl px-5 py-4 mb-6 flex items-center justify-between">
+            <div>
+                <p class="text-[11px] font-black text-gold-700 uppercase tracking-widest mb-1">رصيدك الحالي</p>
+                <p class="text-[10px] text-slate-400 font-bold">يزيد تلقائياً عند اعتماد المهام المسعّرة، ويديره الأدمن مباشرة</p>
+            </div>
+            <span class="text-2xl font-black text-gold-700">{{ number_format((float) $member->balance, 2) }} ₪</span>
+        </div>
+
         @if($member->hasLinkedProfile())
             <div class="bg-navy-50 border border-navy-100 text-navy-700 text-[11px] font-bold px-4 py-3 rounded-xl mb-6 flex items-start gap-2">
                 <span>🔗</span>

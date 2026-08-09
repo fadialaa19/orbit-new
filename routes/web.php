@@ -232,6 +232,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // والاستخدام الفعلي يصير من /staff بحارس مختلف بالكامل)
     Route::middleware(['check.permission:staff-accounts'])->group(function () {
         Route::resource('staff', \App\Http\Controllers\Admin\AdminStaffController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('staff/{staff}/tasks-report', [\App\Http\Controllers\Admin\AdminStaffController::class, 'exportTasksReport'])->name('staff.tasks-report');
     });
 
     // متاح لأي أدمن مسجّل دخول (بدون شرط صلاحية staff-accounts) لأنه خاص

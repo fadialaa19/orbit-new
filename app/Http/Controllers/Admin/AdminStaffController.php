@@ -28,6 +28,7 @@ class AdminStaffController extends Controller
             'job_title' => 'nullable|string|max:255',
             'staff_role' => 'required|in:employee,manager,monitor',
             'linked_admin_user_id' => 'nullable|exists:users,id|unique:staff_members,linked_admin_user_id',
+            'balance' => 'nullable|numeric|min:0|max:99999999.99',
         ]);
 
         StaffMember::create([
@@ -40,6 +41,7 @@ class AdminStaffController extends Controller
             'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
             'show_on_site' => $request->boolean('show_on_site'),
             'can_access_archive' => $request->boolean('can_access_archive'),
+            'balance' => $validated['balance'] ?? 0,
         ]);
 
         return redirect()->route('admin.staff.index')->with('success', 'تم إضافة الموظف بنجاح');
@@ -55,6 +57,7 @@ class AdminStaffController extends Controller
             'staff_role' => 'required|in:employee,manager,monitor',
             'status' => 'required|in:active,inactive',
             'linked_admin_user_id' => 'nullable|exists:users,id|unique:staff_members,linked_admin_user_id,' . $staff->id,
+            'balance' => 'nullable|numeric|min:0|max:99999999.99',
         ]);
 
         $data = [
@@ -66,6 +69,7 @@ class AdminStaffController extends Controller
             'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
             'show_on_site' => $request->boolean('show_on_site'),
             'can_access_archive' => $request->boolean('can_access_archive'),
+            'balance' => $validated['balance'] ?? 0,
         ];
 
         if (!empty($validated['password'])) {
@@ -82,6 +86,54 @@ class AdminStaffController extends Controller
         $staff->delete();
 
         return redirect()->route('admin.staff.index')->with('success', 'تم حذف الموظف بنجاح');
+    }
+
+    /**
+     * تقرير CSV بكل المهام المسعّرة لموظف معيّن (اللي إلها service_price)،
+     * للمطابقة لو صار خلاف حول المبلغ المستحق - نفس نمط تصدير تقارير الطلاب.
+     */
+    public function exportTasksReport(StaffMember $staff)
+    {
+        $tasks = $staff->assignedTasks()->whereNotNull('service_price')->orderBy('created_at')->get();
+
+        $filename = 'staff-tasks-report-' . $staff->id . '-' . now()->format('Y-m-d') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        return response()->stream(function () use ($tasks) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, ['المهمة', 'سعر الخدمة (شيكل)', 'الحالة', 'تاريخ التسليم', 'تاريخ الاعتماد']);
+
+            $statusLabels = [
+                'pending' => 'لم تبدأ',
+                'in_progress' => 'قيد التنفيذ',
+                'submitted' => 'بانتظار المراجعة',
+                'approved' => 'مُعتمدة',
+            ];
+
+            $total = 0;
+            foreach ($tasks as $task) {
+                fputcsv($handle, [
+                    $task->title,
+                    number_format((float) $task->service_price, 2),
+                    $statusLabels[$task->status] ?? $task->status,
+                    $task->submitted_at?->format('Y-m-d H:i') ?? '—',
+                    $task->approved_at?->format('Y-m-d H:i') ?? '—',
+                ]);
+                if ($task->status === 'approved') {
+                    $total += (float) $task->service_price;
+                }
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['إجمالي المهام المعتمدة والمدفوعة', number_format($total, 2)]);
+
+            fclose($handle);
+        }, 200, $headers);
     }
 
     /**

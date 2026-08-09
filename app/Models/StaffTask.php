@@ -16,6 +16,7 @@ class StaffTask extends Model
         'assigned_to',
         'assigned_by',
         'category_id',
+        'service_price',
         'priority',
         'status',
         'deadline_at',
@@ -36,6 +37,7 @@ class StaffTask extends Model
             'submitted_at' => 'datetime',
             'approved_at' => 'datetime',
             'reminder_sent_at' => 'datetime',
+            'service_price' => 'decimal:2',
         ];
     }
 

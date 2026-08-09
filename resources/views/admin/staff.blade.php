@@ -44,6 +44,7 @@
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">اللقب الوظيفي</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الدور</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">مرتبط بحساب أدمن</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الرصيد</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الحالة</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase text-left">الإجراءات</th>
                     </tr>
@@ -64,12 +65,16 @@
                                 <span class="text-[10px] text-slate-300 font-bold">—</span>
                             @endif
                         </td>
+                        <td class="px-6 py-5"><p class="text-xs font-black text-gold-700">{{ number_format((float) $member->balance, 2) }} ₪</p></td>
                         <td class="px-6 py-5">
                             <span class="text-[10px] font-black px-2 py-1 rounded-lg {{ $member->status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400' }}">{{ $member->status === 'active' ? 'نشط' : 'معطل' }}</span>
                         </td>
                         <td class="px-6 py-5 text-left">
                             <div class="flex items-center gap-2 justify-end">
-                                <button @click="editModal = true; current = {{ json_encode($member->only(['id','name','email','job_title','staff_role','status','linked_admin_user_id','show_on_site','can_access_archive']), JSON_UNESCAPED_UNICODE) }};"
+                                <a href="{{ route('admin.staff.tasks-report', $member->id) }}" title="تصدير تقرير المهام المسعّرة" class="p-2 bg-slate-100 text-slate-500 rounded-xl hover:bg-slate-200 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H8a2 2 0 01-2-2V5a2 2 0 012-2h6l6 6v9a2 2 0 01-2 2z"></path></svg>
+                                </a>
+                                <button @click="editModal = true; current = {{ json_encode($member->only(['id','name','email','job_title','staff_role','status','linked_admin_user_id','show_on_site','can_access_archive','balance']), JSON_UNESCAPED_UNICODE) }};"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
@@ -84,7 +89,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="7" class="px-6 py-10 text-center text-slate-400 font-bold">لا يوجد موظفون بعد</td></tr>
+                    <tr><td colspan="8" class="px-6 py-10 text-center text-slate-400 font-bold">لا يوجد موظفون بعد</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -147,6 +152,10 @@
                             @endforeach
                         </select>
                         <p class="text-[10px] text-slate-400 mt-1">لو نفس الشخص عنده حساب أدمن، اربطه هون عشان يوصل للوحة مهامه بزر واحد من لوحة تحكمه بدون تسجيل دخول ثانٍ</p>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الرصيد الابتدائي بالشيكل (اختياري)</label>
+                        <input type="number" name="balance" step="0.01" min="0" value="0" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
                     <label class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 cursor-pointer">
                         <input type="checkbox" name="show_on_site" value="1" class="w-4 h-4 rounded text-gold-600">
@@ -229,6 +238,11 @@
                                 <option value="{{ $adminUser->id }}">{{ $adminUser->name }} ({{ $adminUser->email }})</option>
                             @endforeach
                         </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الرصيد الحالي بالشيكل</label>
+                        <input type="number" name="balance" x-model="current.balance" step="0.01" min="0" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                        <p class="text-[10px] text-slate-400 mt-1">يزيد تلقائياً عند اعتماد مهام مسعّرة - عدّله يدوياً هون لأي تسوية (سحب، دفعة، إلخ)</p>
                     </div>
                     <label class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 cursor-pointer">
                         <input type="checkbox" name="show_on_site" value="1" x-model="current.show_on_site" class="w-4 h-4 rounded text-gold-600">

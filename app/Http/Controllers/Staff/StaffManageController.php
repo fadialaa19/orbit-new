@@ -93,6 +93,7 @@ class StaffManageController extends Controller
             'priority' => 'required|in:low,medium,high,urgent',
             'deadline_hours' => 'nullable|integer|min:1|max:720',
             'category_id' => 'nullable|exists:archive_categories,id',
+            'service_price' => 'nullable|numeric|min:0|max:99999999.99',
         ]);
 
         $attachmentPath = null;
@@ -112,6 +113,7 @@ class StaffManageController extends Controller
             'status' => 'pending',
             'deadline_at' => now()->addHours($hours),
             'category_id' => $validated['category_id'] ?? null,
+            'service_price' => $validated['service_price'] ?? null,
         ]);
 
         StaffNotification::notify(
@@ -141,6 +143,7 @@ class StaffManageController extends Controller
             'priority' => 'required|in:low,medium,high,urgent',
             'deadline_at' => 'required|date',
             'category_id' => 'nullable|exists:archive_categories,id',
+            'service_price' => 'nullable|numeric|min:0|max:99999999.99',
         ]);
 
         if ($request->hasFile('attachment')) {
@@ -182,6 +185,13 @@ class StaffManageController extends Controller
             'status' => 'approved',
             'approved_at' => now(),
         ]);
+
+        // إذا حُدّد سعر خدمة للمهمة (موظفين خارجيين يشتغلوا بالقطعة)، يُضاف
+        // المبلغ لرصيد الموظف المسؤول تلقائياً لحظة الاعتماد فقط - ما بيصير
+        // مرتين لأن اعتماد المهمة انتقال حالة يحصل مرة وحدة (submitted -> approved).
+        if ($task->service_price) {
+            $task->assignee->increment('balance', $task->service_price);
+        }
 
         // أرشفة تلقائية: إذا حدّد المدير تصنيفاً للمهمة عند إنشائها، وسلّم
         // الموظف ملفاً أو رابطاً، ينزل التسليم بالأرشيف تلقائياً بدون أي

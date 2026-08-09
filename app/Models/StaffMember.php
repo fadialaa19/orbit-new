@@ -35,6 +35,7 @@ class StaffMember extends Authenticatable
         'whatsapp_url',
         'show_on_site',
         'can_access_archive',
+        'balance',
     ];
 
     /**
@@ -61,6 +62,7 @@ class StaffMember extends Authenticatable
             'last_seen_at' => 'datetime',
             'show_on_site' => 'boolean',
             'can_access_archive' => 'boolean',
+            'balance' => 'decimal:2',
         ];
     }
 

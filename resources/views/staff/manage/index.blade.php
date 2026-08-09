@@ -146,6 +146,7 @@
                                     'priority' => $task->priority,
                                     'deadline_at' => $task->deadline_at->format('Y-m-d\TH:i'),
                                     'category_id' => $task->category_id,
+                                    'service_price' => $task->service_price,
                                 ]))" class="px-4 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black hover:bg-slate-200 shadow-sm transition-all">تعديل</button>
                                 @if($task->status === 'submitted')
                                     <form action="{{ route('staff.manage.approve', $task) }}" method="POST" class="inline">
@@ -237,6 +238,11 @@
                         </select>
                         <p class="text-[10px] text-slate-400 mt-1.5">لو حدّدت تصنيفاً، تسليم الموظف يُؤرشف تلقائياً بهذا القسم عند اعتماد المهمة.</p>
                     </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">سعر الخدمة بالشيكل (اختياري)</label>
+                        <input type="number" name="service_price" step="0.01" min="0" placeholder="اتركه فارغاً لموظفي الأقسام" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                        <p class="text-[10px] text-slate-400 mt-1.5">خاص بالموظفين الخارجيين اللي بشتغلوا بالقطعة - المبلغ يُضاف لرصيدهم تلقائياً عند اعتماد المهمة.</p>
+                    </div>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">تعيين المهمة</button>
                     </div>
@@ -304,6 +310,11 @@
                                 <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                             @endforeach
                         </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">سعر الخدمة بالشيكل (اختياري)</label>
+                        <input type="number" name="service_price" x-model="editTask.service_price" step="0.01" min="0" placeholder="اتركه فارغاً لموظفي الأقسام" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                        <p class="text-[10px] text-slate-400 mt-1.5">خاص بالموظفين الخارجيين اللي بشتغلوا بالقطعة - المبلغ يُضاف لرصيدهم تلقائياً عند اعتماد المهمة.</p>
                     </div>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">حفظ التعديلات</button>

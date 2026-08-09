@@ -492,17 +492,17 @@
                         </div>
 
                         <div class="space-y-4">
-                            <div class="bg-blue-50 p-4 rounded-2xl flex justify-between items-center">
-                                <span class="text-blue-600 font-black">{{ $user->favoriteScholarships()->count() }}</span>
-                                <span class="text-blue-900 text-[10px] font-bold">{{ __('منح محفوظة') }}</span>
+                            <div class="bg-blue-50 dark:bg-blue-500/15 p-4 rounded-2xl flex justify-between items-center">
+                                <span class="text-blue-600 dark:text-blue-300 font-black">{{ $user->favoriteScholarships()->count() }}</span>
+                                <span class="text-blue-900 dark:text-blue-200 text-[10px] font-bold">{{ __('منح محفوظة') }}</span>
                             </div>
-                            <div class="bg-gold-100 p-4 rounded-2xl flex justify-between items-center">
-                                <span class="text-gold-600 font-black">{{ $user->orders()->where('status', 'pending')->count() }}</span>
-                                <span class="text-navy-900 text-[10px] font-bold">{{ __('طلبات نشطة') }}</span>
+                            <div class="bg-gold-100 dark:bg-gold-500/15 p-4 rounded-2xl flex justify-between items-center">
+                                <span class="text-gold-600 dark:text-gold-300 font-black">{{ $user->orders()->where('status', 'pending')->count() }}</span>
+                                <span class="text-navy-900 dark:text-gold-200 text-[10px] font-bold">{{ __('طلبات نشطة') }}</span>
                             </div>
-                            <div class="bg-green-50 p-4 rounded-2xl flex justify-between items-center">
-                                <span class="text-green-600 font-black">{{ $user->orders()->where('status', 'paid')->count() }}</span>
-                                <span class="text-green-900 text-[10px] font-bold">{{ __('مدفوعة') }}</span>
+                            <div class="bg-green-50 dark:bg-emerald-500/15 p-4 rounded-2xl flex justify-between items-center">
+                                <span class="text-green-600 dark:text-emerald-300 font-black">{{ $user->orders()->where('status', 'paid')->count() }}</span>
+                                <span class="text-green-900 dark:text-emerald-200 text-[10px] font-bold">{{ __('مدفوعة') }}</span>
                             </div>
                         </div>
 

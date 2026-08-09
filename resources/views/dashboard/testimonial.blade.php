@@ -27,9 +27,9 @@
             @if($testimonial)
                 @php
                     $statusMap = [
-                        'pending' => ['bg-amber-50 text-amber-600', __('قيد المراجعة ⏳')],
-                        'approved' => ['bg-emerald-50 text-emerald-600', __('تمت الموافقة ✅')],
-                        'rejected' => ['bg-rose-50 text-rose-600', __('مرفوضة ❌')],
+                        'pending' => ['bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300', __('قيد المراجعة ⏳')],
+                        'approved' => ['bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300', __('تمت الموافقة ✅')],
+                        'rejected' => ['bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300', __('مرفوضة ❌')],
                     ];
                     $current = $statusMap[$testimonial->status] ?? $statusMap['pending'];
                 @endphp

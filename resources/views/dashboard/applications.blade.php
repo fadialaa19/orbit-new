@@ -64,19 +64,19 @@
                     $stepsText = [];
 
                     if ($status === 'pending') {
-                        $badge = ['class' => 'bg-yellow-50 text-yellow-700', 'label' => __('قيد الانتظار')];
+                        $badge = ['class' => 'bg-yellow-50 dark:bg-yellow-500/15 text-yellow-700 dark:text-yellow-300', 'label' => __('قيد الانتظار')];
                         $progress = ['percent' => 20, 'barClass' => 'bg-yellow-500'];
                         $stepsText = [__('تم'), __('في الطريق'), __('بداية المراجعة'), __('قريبا'), '—'];
                     } elseif ($status === 'processing') {
-                        $badge = ['class' => 'bg-gold-100 text-gold-700', 'label' => __('قيد المراجعة')];
+                        $badge = ['class' => 'bg-gold-100 dark:bg-gold-500/15 text-gold-700 dark:text-gold-300', 'label' => __('قيد المراجعة')];
                         $progress = ['percent' => 60, 'barClass' => 'bg-gold-600'];
                         $stepsText = [__('تم'), __('يتم فحص'), __('جارٍ التقييم'), __('قريبا'), '—'];
                     } elseif ($status === 'approved') {
-                        $badge = ['class' => 'bg-green-50 text-green-700', 'label' => __('مقبول')];
+                        $badge = ['class' => 'bg-green-50 dark:bg-emerald-500/15 text-green-700 dark:text-emerald-300', 'label' => __('مقبول')];
                         $progress = ['percent' => 100, 'barClass' => 'bg-green-600'];
                         $stepsText = [__('تم'), __('مراجعة مكتملة'), __('تم التقييم'), __('مقبول'), __('منتهي')];
                     } elseif ($status === 'rejected') {
-                        $badge = ['class' => 'bg-red-50 text-red-700', 'label' => __('مرفوض')];
+                        $badge = ['class' => 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300', 'label' => __('مرفوض')];
                         $progress = ['percent' => 100, 'barClass' => 'bg-red-600'];
                         $stepsText = [__('تم'), __('مراجعة'), __('انتهت'), __('ملغي'), __('ملغي')];
                     }

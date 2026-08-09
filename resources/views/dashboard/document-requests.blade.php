@@ -83,9 +83,9 @@
             @forelse($myRequests as $request)
                 @php
                     $statusMap = [
-                        'pending' => ['bg-amber-50 text-amber-600', __('قيد المراجعة')],
-                        'open' => ['bg-blue-50 text-blue-600', __('قيد المتابعة')],
-                        'closed' => ['bg-emerald-50 text-emerald-600', __('مكتمل')],
+                        'pending' => ['bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300', __('قيد المراجعة')],
+                        'open' => ['bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300', __('قيد المتابعة')],
+                        'closed' => ['bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300', __('مكتمل')],
                     ];
                     $current = $statusMap[$request->status] ?? $statusMap['pending'];
                 @endphp

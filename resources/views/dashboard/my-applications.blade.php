@@ -48,11 +48,11 @@
                                 <div class="flex items-center gap-2 mb-1">
                                     <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ $order->scholarship ? $order->scholarship->localized('title_ar') : '—' }}</h3>
                                     @if($order->status === 'pending')
-                                        <span class="bg-gold-100 text-gold-700 px-3 py-1 rounded-lg text-[10px] font-black italic">{{ __('قيد المراجعة') }}</span>
+                                        <span class="bg-gold-100 dark:bg-gold-500/15 text-gold-700 dark:text-gold-300 px-3 py-1 rounded-lg text-[10px] font-black italic">{{ __('قيد المراجعة') }}</span>
                                     @elseif($order->status === 'paid')
-                                        <span class="bg-green-50 text-green-700 px-3 py-1 rounded-lg text-[10px] font-black italic">{{ __('مقبولة') }}</span>
+                                        <span class="bg-green-50 dark:bg-emerald-500/15 text-green-700 dark:text-emerald-300 px-3 py-1 rounded-lg text-[10px] font-black italic">{{ __('مقبولة') }}</span>
                                     @else
-                                        <span class="bg-rose-50 text-rose-700 px-3 py-1 rounded-lg text-[10px] font-black italic">{{ __('مرفوضة') }}</span>
+                                        <span class="bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 px-3 py-1 rounded-lg text-[10px] font-black italic">{{ __('مرفوضة') }}</span>
                                     @endif
                                 </div>
 

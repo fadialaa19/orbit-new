@@ -93,8 +93,8 @@
                         <p class="text-sm text-slate-400 dark:text-navy-300 font-bold mb-4">{{ $scholarship->localized('university') }}</p>
 
                         <div class="flex flex-wrap justify-center md:justify-start gap-3">
-                            <span class="bg-green-50 text-green-600 px-3 py-1.5 rounded-xl text-xs font-black">💰 {{ $coverageDisplay }}</span>
-                            <span class="bg-gold-100 text-gold-600 px-3 py-1.5 rounded-xl text-xs font-black">🎓 {{ $scholarship->category_label }}</span>
+                            <span class="bg-green-50 dark:bg-emerald-500/15 text-green-600 dark:text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-black">💰 {{ $coverageDisplay }}</span>
+                            <span class="bg-gold-100 dark:bg-gold-500/15 text-gold-600 dark:text-gold-300 px-3 py-1.5 rounded-xl text-xs font-black">🎓 {{ $scholarship->category_label }}</span>
                             <span class="bg-slate-50 dark:bg-navy-900 text-slate-500 dark:text-navy-300 px-3 py-1.5 rounded-xl text-xs font-black">📅 {{ $scholarship->formatted_deadline }}</span>
                         </div>
                     </div>

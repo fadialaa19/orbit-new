@@ -18,11 +18,11 @@
         <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] shadow-sm border border-slate-50 dark:border-navy-700 overflow-hidden">
             <div class="p-6 bg-slate-50/50 dark:bg-navy-900/50 border-b border-slate-100 dark:border-navy-700 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <span class="px-4 py-2 rounded-full bg-amber-50 text-amber-700 text-xs font-black">{{ __('قيد المراجعة') }}</span>
+                    <span class="px-4 py-2 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-black">{{ __('قيد المراجعة') }}</span>
                     <span class="text-xs font-bold text-slate-500 dark:text-navy-300">{{ $ordersByStatus['pending']->count() }} {{ __('طلب') }}</span>
                 </div>
                 <div class="flex items-center gap-3">
-                    <span class="px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black">{{ __('مدفوع') }}</span>
+                    <span class="px-4 py-2 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-black">{{ __('مدفوع') }}</span>
                     <span class="text-xs font-bold text-slate-500 dark:text-navy-300">{{ $ordersByStatus['paid']->count() }} {{ __('طلب') }}</span>
                 </div>
             </div>

@@ -29,7 +29,7 @@
             @if(isset($matchScores[$scholarship->id]))
                 @php
                     $score = $matchScores[$scholarship->id];
-                    $scoreColor = $score >= 70 ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : ($score >= 40 ? 'bg-amber-50 text-amber-700 border-amber-100' : 'bg-rose-50 text-rose-700 border-rose-100');
+                    $scoreColor = $score >= 70 ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/20' : ($score >= 40 ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-500/20' : 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-100 dark:border-rose-500/20');
                 @endphp
                 <div class="absolute bottom-4 left-4 z-20 px-3 py-1.5 rounded-full text-[11px] font-black border shadow-sm {{ $scoreColor }}" data-match-badge="{{ $scholarship->id }}">
                     🎯 {{ __('نسبة توافقك') }}: {{ $score }}%
@@ -83,11 +83,11 @@
 
             <div class="flex flex-wrap justify-center md:justify-start gap-3">
                 {{-- تعديل حقل الـ value ليقرأ من الحقل الفعلي financial_value --}}
-                <div class="flex items-center gap-2 bg-green-50 text-green-600 px-3 py-1.5 rounded-xl text-xs font-black">
+                <div class="flex items-center gap-2 bg-green-50 dark:bg-emerald-500/15 text-green-600 dark:text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-black">
                     <span>💰</span> {{ $scholarship->localized('financial_value') ?? __('تمويل مرن') }}
                 </div>
                 {{-- المراحل الدراسية المتعددة للمنحة، مترجمة عربي --}}
-                <div class="flex items-center gap-2 bg-gold-100 text-gold-600 px-3 py-1.5 rounded-xl text-xs font-black">
+                <div class="flex items-center gap-2 bg-gold-100 dark:bg-gold-500/15 text-gold-600 dark:text-gold-300 px-3 py-1.5 rounded-xl text-xs font-black">
                     <span>🎓</span> {{ $scholarship->category_label }}
                 </div>
                 <div class="flex items-center gap-2 bg-slate-50 dark:bg-navy-900 text-slate-500 dark:text-navy-300 px-3 py-1.5 rounded-xl text-xs font-black">
@@ -104,7 +104,7 @@
             @endphp
             {{-- الوسم دايماً محجوز مكانه (invisible لو ما في وسم) حتى ما يختلف
                  ارتفاع الكاردات عن بعض بالقائمة حسب وجود وسم موصى به من عدمه. --}}
-            <span class="text-[10px] font-black py-1 px-3 rounded-lg shadow-sm border bg-amber-50 text-amber-700 border-amber-100 {{ $recTag ? '' : 'invisible' }}">
+            <span class="text-[10px] font-black py-1 px-3 rounded-lg shadow-sm border bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-500/20 {{ $recTag ? '' : 'invisible' }}">
                 🔥 {{ $recTag ?? '-' }}
             </span>
 
@@ -117,7 +117,7 @@
             @endphp
 
             <div class="flex gap-2">
-                <button type="submit" formaction="{{ route('dashboard.scholarships.favorite', $scholarship->id) }}" formmethod="POST" class="w-full h-full flex items-center justify-center rounded-xl p-3 transition flex-1 {{ $isFavorited ? 'bg-red-50 text-red-500' : 'bg-slate-50 dark:bg-navy-900 hover:bg-red-50 hover:text-red-500 text-slate-400 dark:text-navy-300' }}" title="{{ $isFavorited ? __('إزالة من المفضلة') : __('حفظ') }}">
+                <button type="submit" formaction="{{ route('dashboard.scholarships.favorite', $scholarship->id) }}" formmethod="POST" class="w-full h-full flex items-center justify-center rounded-xl p-3 transition flex-1 {{ $isFavorited ? 'bg-red-50 dark:bg-red-500/15 text-red-500 dark:text-red-300' : 'bg-slate-50 dark:bg-navy-900 hover:bg-red-50 hover:text-red-500 text-slate-400 dark:text-navy-300' }}" title="{{ $isFavorited ? __('إزالة من المفضلة') : __('حفظ') }}">
                     @csrf
                     <svg class="w-5 h-5" fill="{{ $isFavorited ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>

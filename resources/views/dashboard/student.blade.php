@@ -137,15 +137,15 @@
                     'review' => __('قيد المراجعة')
                 ];
                 $colors = [
-                    'favorites' => 'bg-blue-50 text-blue-600',
-                    'applications' => 'bg-gold-100 text-gold-600',
-                    'completed' => 'bg-green-50 text-green-600',
-                    'review' => 'bg-orange-50 text-orange-600'
+                    'favorites' => 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300',
+                    'applications' => 'bg-gold-100 dark:bg-gold-500/15 text-gold-600 dark:text-gold-300',
+                    'completed' => 'bg-green-50 dark:bg-emerald-500/15 text-green-600 dark:text-emerald-300',
+                    'review' => 'bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-300'
                 ];
             @endphp
             @foreach($stats as $key => $count)
             <div class="bg-white dark:bg-navy-800 p-6 rounded-[2rem] border border-slate-50 dark:border-navy-700 shadow-sm hover:shadow-md transition">
-                <div class="w-12 h-12 {{ $colors[$key] ?? 'bg-slate-50 text-slate-600' }} rounded-2xl flex items-center justify-center mb-4 font-black text-xl">
+                <div class="w-12 h-12 {{ $colors[$key] ?? 'bg-slate-50 dark:bg-navy-900 text-slate-600 dark:text-navy-300' }} rounded-2xl flex items-center justify-center mb-4 font-black text-xl">
                     {{ $count }}
                 </div>
                 <p class="text-slate-400 dark:text-navy-300 font-bold text-sm">{{ $labels[$key] ?? '' }}</p>
@@ -183,8 +183,8 @@
                             <h4 class="font-black text-slate-800 dark:text-navy-100 mb-1 break-words">{{ $scholarship->localized('title_ar') }}</h4>
                             <p class="text-xs text-slate-400 dark:text-navy-300 font-bold mb-3">{{ $scholarship->localized('country') }}</p>
                             <div class="flex flex-wrap justify-center md:justify-start gap-2">
-                                <span class="bg-green-50 text-green-600 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->localized('financial_value') ?? '₪50,000' }}</span>
-                                <span class="bg-gold-100 text-gold-600 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->localizedList('tags')[0] ?? __('ممولة بالكامل') }}</span>
+                                <span class="bg-green-50 dark:bg-emerald-500/15 text-green-600 dark:text-emerald-300 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->localized('financial_value') ?? '₪50,000' }}</span>
+                                <span class="bg-gold-100 dark:bg-gold-500/15 text-gold-600 dark:text-gold-300 px-3 py-1 rounded-lg text-[10px] font-black">{{ $scholarship->localizedList('tags')[0] ?? __('ممولة بالكامل') }}</span>
                             </div>
                         </div>
 
@@ -198,57 +198,57 @@
                 </div>
 
                 <h3 class="text-xl font-black text-slate-800 dark:text-navy-100 mt-12 mb-6">{{ __('النشاط الأخير') }}</h3>
-                <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-50 space-y-8">
+                <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 shadow-sm border border-slate-50 dark:border-navy-700 space-y-8">
                     @forelse($activities as $activity)
                     <div class="flex gap-4">
-                        <div class="w-10 h-10 {{ $activity['type'] === 'completed' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600' }} rounded-full flex items-center justify-center flex-shrink-0">
+                        <div class="w-10 h-10 {{ $activity['type'] === 'completed' ? 'bg-green-50 dark:bg-emerald-500/15 text-green-600 dark:text-emerald-300' : 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300' }} rounded-full flex items-center justify-center flex-shrink-0">
                             {{ $activity['type'] === 'completed' ? '✓' : 'ℹ' }}
                         </div>
                         <div>
-                            <p class="text-sm font-black text-slate-800">
-                                {{ $activity['type'] === 'completed' ? 'تم إكمال طلبك' : 'تم تقديم طلب جديد' }}
+                            <p class="text-sm font-black text-slate-800 dark:text-navy-100">
+                                {{ $activity['type'] === 'completed' ? __('تم إكمال طلبك') : __('تم تقديم طلب جديد') }}
                             </p>
-                            <p class="text-xs text-slate-400">{{ $activity['title'] }} • {{ $activity['time'] }}</p>
+                            <p class="text-xs text-slate-400 dark:text-navy-300">{{ $activity['title'] }} • {{ $activity['time'] }}</p>
                         </div>
                     </div>
                     @empty
                     <div class="text-center">
-                        <p class="text-slate-400 font-bold text-sm">لا يوجد نشاط سابق</p>
+                        <p class="text-slate-400 dark:text-navy-300 font-bold text-sm">{{ __('لا يوجد نشاط سابق') }}</p>
                     </div>
                     @endforelse
                 </div>
             </div>
 
             <div class="space-y-10">
-                
-                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-50">
-                    <h3 class="font-black text-slate-800 mb-6">قائمة المهام</h3>
+
+                <div class="bg-white dark:bg-navy-800 p-8 rounded-[2.5rem] shadow-sm border border-slate-50 dark:border-navy-700">
+                    <h3 class="font-black text-slate-800 dark:text-navy-100 mb-6">{{ __('قائمة المهام') }}</h3>
                     <div class="space-y-4">
                         @forelse($tasks as $task)
                             <a href="{{ $task['completed'] ? '#' : $task['link'] }}" class="flex items-center gap-4 group select-none {{ $task['completed'] ? 'cursor-default' : 'cursor-pointer' }}">
-                                <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 {{ $task['completed'] ? 'bg-gold-600 border-gold-600 text-white' : 'border-slate-200' }}">
+                                <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 {{ $task['completed'] ? 'bg-gold-600 border-gold-600 text-white' : 'border-slate-200 dark:border-navy-700' }}">
                                     @if($task['completed'])
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
                                     @endif
                                 </span>
-                                <span class="text-sm font-bold transition-all duration-300 {{ $task['completed'] ? 'text-slate-300 line-through' : 'text-slate-600 group-hover:text-gold-600' }}">{{ $task['title'] }}</span>
+                                <span class="text-sm font-bold transition-all duration-300 {{ $task['completed'] ? 'text-slate-300 dark:text-navy-500 line-through' : 'text-slate-600 dark:text-navy-200 group-hover:text-gold-600' }}">{{ $task['title'] }}</span>
                             </a>
                         @empty
-                            <div class="text-slate-400 text-xs font-bold text-center py-4">
-                                📭 لا توجد مهام حالية المطلوبة منك.
+                            <div class="text-slate-400 dark:text-navy-300 text-xs font-bold text-center py-4">
+                                📭 {{ __('لا توجد مهام حالية المطلوبة منك.') }}
                             </div>
                         @endforelse
                     </div>
                 </div>
 
-                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-50">
-                    <h3 class="font-black text-slate-800 mb-6">الإنجازات المكتسبة</h3>
+                <div class="bg-white dark:bg-navy-800 p-8 rounded-[2.5rem] shadow-sm border border-slate-50 dark:border-navy-700">
+                    <h3 class="font-black text-slate-800 dark:text-navy-100 mb-6">{{ __('الإنجازات المكتسبة') }}</h3>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-center">
                         @foreach($badges as $badge)
-                            <div class="w-full aspect-square bg-slate-50 rounded-2xl flex flex-col items-center justify-center p-2 cursor-help transition-all duration-300 transform hover:scale-105 border border-transparent {{ $badge['unlocked'] ? 'border-amber-100 bg-amber-50/20' : 'grayscale opacity-40' }}"
-                                 title="{{ ($badge['unlocked'] ? 'إنجاز مكتمل: ' : 'لم يتم فتح الإنجاز بعد: ') . $badge['description'] }}">
+                            <div class="w-full aspect-square bg-slate-50 dark:bg-navy-900 rounded-2xl flex flex-col items-center justify-center p-2 cursor-help transition-all duration-300 transform hover:scale-105 border border-transparent {{ $badge['unlocked'] ? 'border-amber-100 dark:border-amber-500/20 bg-amber-50/20 dark:bg-amber-500/10' : 'grayscale opacity-40' }}"
+                                 title="{{ ($badge['unlocked'] ? __('إنجاز مكتمل: ') : __('لم يتم فتح الإنجاز بعد: ')) . $badge['description'] }}">
                                 <span class="text-3xl mb-1">{{ $badge['icon'] }}</span>
-                                <span class="text-[9px] font-black tracking-tight text-slate-500 block truncate w-full">{{ $badge['name'] }}</span>
+                                <span class="text-[9px] font-black tracking-tight text-slate-500 dark:text-navy-300 block truncate w-full">{{ $badge['name'] }}</span>
                             </div>
                         @endforeach
                     </div>

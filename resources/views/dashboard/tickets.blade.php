@@ -162,10 +162,10 @@ this.tickets = data.tickets || [];
                     return 'bg-rose-500/90';
                 },
                 statusPillClass(status) {
-                    if (status === 'pending') return 'bg-yellow-50 text-yellow-700 border border-yellow-100';
-                    if (status === 'resolved') return 'bg-emerald-50 text-emerald-700 border border-emerald-100';
-                    if (status === 'closed') return 'bg-slate-100 text-slate-700 border border-slate-200';
-                    return 'bg-rose-50 text-rose-700 border border-rose-100';
+                    if (status === 'pending') return 'bg-yellow-50 dark:bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border border-yellow-100 dark:border-yellow-500/20';
+                    if (status === 'resolved') return 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-500/20';
+                    if (status === 'closed') return 'bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-navy-300 border border-slate-200 dark:border-navy-700';
+                    return 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-100 dark:border-rose-500/20';
                 },
                 statusLabel(status) {
                     if (status === 'pending') return {{ Js::from(__('قيد الانتظار')) }};

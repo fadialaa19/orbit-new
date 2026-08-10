@@ -21,6 +21,13 @@ class StaffTeamChatController extends Controller
     {
         $member = Auth::guard('staff')->user();
 
+        // زيارة شات الفريق تلقائياً تعتبر "قراءة" لأي إشعارات منشن معلّقة،
+        // حتى يختفي رقم الشارة بالسايدبار بمجرد ما الموظف يشوف الشات فعلياً.
+        StaffNotification::where('staff_member_id', $member->id)
+            ->where('type', 'team_mention')
+            ->unread()
+            ->update(['read_at' => now()]);
+
         $members = StaffMember::with('linkedAdmin')
             ->where('id', '!=', $member->id)
             ->where('status', 'active')

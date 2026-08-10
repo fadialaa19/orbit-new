@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Models\StaffDirectMessage;
 use App\Models\StaffNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +26,11 @@ class StaffNotificationController extends Controller
         return response()->json([
             'notifications' => $notifications,
             'unread_count' => StaffNotification::where('staff_member_id', $member->id)->unread()->count(),
+            // شارات السايدبار: عدد المنشنات الغير مقروءة بشات الفريق، وعدد
+            // الرسائل الخاصة الغير مقروءة عبر كل المحادثات (من جدول الرسائل
+            // نفسه لأنه المصدر الحقيقي لحالة "مقروءة" فيها، مش جدول الإشعارات).
+            'mention_count' => StaffNotification::where('staff_member_id', $member->id)->unread()->where('type', 'team_mention')->count(),
+            'dm_count' => StaffDirectMessage::where('recipient_id', $member->id)->whereNull('read_at')->count(),
         ]);
     }
 

@@ -8,6 +8,41 @@
     <title>@yield('title', 'مهام الموظفين') - Orbit</title>
 
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.store('staffNotif', {
+                unreadCount: 0,
+                mentionCount: 0,
+                dmCount: 0,
+                notifications: [],
+                async fetch() {
+                    try {
+                        const res = await fetch('{{ route('staff.notifications.latest') }}');
+                        const data = await res.json();
+                        this.notifications = data.notifications || [];
+                        this.unreadCount = data.unread_count || 0;
+                        this.mentionCount = data.mention_count || 0;
+                        this.dmCount = data.dm_count || 0;
+                    } catch (e) { console.error('Fetch staff notifications error', e); }
+                },
+                async markRead() {
+                    if (this.unreadCount === 0) return;
+                    this.unreadCount = 0;
+                    this.mentionCount = 0;
+                    try {
+                        await fetch('{{ route('staff.notifications.mark-read') }}', {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                        });
+                    } catch (e) { console.error('Mark read error', e); }
+                },
+                init() {
+                    this.fetch();
+                    setInterval(() => this.fetch(), 30000);
+                },
+            });
+        });
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -79,13 +114,15 @@
             <a href="{{ route('staff.team-chat.index') }}"
                class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.team-chat.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
                 <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                <span>شات الفريق</span>
+                <span class="flex-1">شات الفريق</span>
+                <span x-show="$store.staffNotif.mentionCount > 0" x-text="$store.staffNotif.mentionCount" class="min-w-[20px] h-5 px-1.5 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center"></span>
             </a>
 
             <a href="{{ route('staff.messages.index') }}"
                class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.messages.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
                 <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-                <span>الرسائل الخاصة</span>
+                <span class="flex-1">الرسائل الخاصة</span>
+                <span x-show="$store.staffNotif.dmCount > 0" x-text="$store.staffNotif.dmCount" class="min-w-[20px] h-5 px-1.5 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center"></span>
             </a>
 
             <form method="POST" action="{{ route('staff.logout') }}" id="staff-logout-form" class="hidden">@csrf</form>
@@ -126,16 +163,16 @@
     </aside>
 
     <div class="flex-1 flex flex-col min-h-screen lg:mr-72 transition-all">
-        <header class="bg-white/80 backdrop-blur-xl border-b border-slate-100 px-8 py-4 sticky top-0 z-40 flex items-center justify-between" x-data="staffNotifications()" x-init="init()">
+        <header class="bg-white/80 backdrop-blur-xl border-b border-slate-100 px-8 py-4 sticky top-0 z-40 flex items-center justify-between" x-data="{ open: false }">
             <button @click="sidebarOpen = true" class="lg:hidden text-slate-600 p-2 hover:bg-slate-50 rounded-xl transition">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
             <span class="text-xs font-black text-slate-800">@yield('breadcrumb')</span>
 
             <div class="relative">
-                <button @click="open = !open; if (open) markRead()" @click.away="open = false" class="relative p-2.5 bg-slate-50 text-slate-400 hover:text-gold-600 hover:bg-gold-100 rounded-2xl transition">
+                <button @click="open = !open; if (open) $store.staffNotif.markRead()" @click.away="open = false" class="relative p-2.5 bg-slate-50 text-slate-400 hover:text-gold-600 hover:bg-gold-100 rounded-2xl transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                    <span x-show="unreadCount > 0" x-text="unreadCount" class="absolute top-1 left-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center"></span>
+                    <span x-show="$store.staffNotif.unreadCount > 0" x-text="$store.staffNotif.unreadCount" class="absolute top-1 left-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center"></span>
                 </button>
 
                 <div x-show="open" x-cloak x-transition class="absolute left-0 mt-3 w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden z-[60]">
@@ -143,10 +180,10 @@
                         <span class="font-black text-xs text-slate-900 uppercase">الإشعارات</span>
                     </div>
                     <div class="max-h-96 overflow-y-auto">
-                        <template x-if="notifications.length === 0">
+                        <template x-if="$store.staffNotif.notifications.length === 0">
                             <p class="p-6 text-center text-[11px] text-slate-300 font-bold">لا توجد إشعارات</p>
                         </template>
-                        <template x-for="n in notifications" :key="n.id">
+                        <template x-for="n in $store.staffNotif.notifications" :key="n.id">
                             <a :href="n.link_url || '#'" class="block p-4 border-b border-slate-50 hover:bg-slate-50 transition" :class="n.link_url ? 'cursor-pointer' : 'cursor-default'">
                                 <p class="text-[11px] font-black text-slate-900" x-text="n.title"></p>
                                 <p x-show="n.body" class="text-[10px] font-bold text-slate-400 mt-1" x-text="n.body"></p>
@@ -169,40 +206,5 @@
     </div>
 
     <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden"></div>
-
-<script>
-function staffNotifications() {
-    return {
-        open: false,
-        notifications: [],
-        unreadCount: 0,
-
-        init() {
-            this.fetchNotifications();
-            setInterval(() => this.fetchNotifications(), 30000);
-        },
-
-        async fetchNotifications() {
-            try {
-                const res = await fetch('{{ route('staff.notifications.latest') }}');
-                const data = await res.json();
-                this.notifications = data.notifications || [];
-                this.unreadCount = data.unread_count || 0;
-            } catch (e) { console.error('Fetch staff notifications error', e); }
-        },
-
-        async markRead() {
-            if (this.unreadCount === 0) return;
-            this.unreadCount = 0;
-            try {
-                await fetch('{{ route('staff.notifications.mark-read') }}', {
-                    method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-                });
-            } catch (e) { console.error('Mark read error', e); }
-        },
-    };
-}
-</script>
 </body>
 </html>

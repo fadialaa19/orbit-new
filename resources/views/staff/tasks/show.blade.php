@@ -11,8 +11,8 @@
         $imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
     @endphp
 
-    <a href="{{ $member->isManager() ? route('staff.manage.index') : route('staff.tasks.index') }}" class="flex items-center gap-2 text-slate-500 hover:text-gold-600 font-bold transition text-sm w-fit">
-        <span>{{ $member->isManager() ? 'العودة لإدارة المهام' : 'العودة لمهامي' }}</span>
+    <a href="{{ $member->canViewPerformance() ? route('staff.manage.index') : route('staff.tasks.index') }}" class="flex items-center gap-2 text-slate-500 hover:text-gold-600 font-bold transition text-sm w-fit">
+        <span>{{ $member->canViewPerformance() ? 'العودة لإدارة المهام' : 'العودة لمهامي' }}</span>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
     </a>
 

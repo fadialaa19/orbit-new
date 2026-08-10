@@ -16,9 +16,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('لوحة التحكم') }} - @yield('title', 'منحي')</title>
     <script>
+        @if(\App\Models\Setting::get('dark_mode_enabled', true))
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         }
+        @else
+        localStorage.removeItem('theme');
+        document.documentElement.classList.remove('dark');
+        @endif
     </script>
 
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>

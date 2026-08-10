@@ -163,6 +163,8 @@ class StaffTeamChatController extends Controller
                     'team_mention',
                     $sender->name . ' ذكرك في شات الفريق',
                     $text,
+                    null,
+                    route('staff.team-chat.index')
                 );
             }
         }

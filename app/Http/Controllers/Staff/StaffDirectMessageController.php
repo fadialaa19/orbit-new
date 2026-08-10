@@ -129,6 +129,8 @@ class StaffDirectMessageController extends Controller
             $request->boolean('is_urgent') ? 'dm_urgent' : 'dm',
             ($request->boolean('is_urgent') ? '🚨 رسالة مستعجلة من ' : 'رسالة جديدة من ') . $member->name,
             $validated['message'] ?? null,
+            null,
+            route('staff.messages.show', $member->id)
         );
 
         try {

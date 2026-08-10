@@ -9,6 +9,7 @@ class StaffNotification extends Model
     protected $fillable = [
         'staff_member_id',
         'staff_task_id',
+        'link_url',
         'type',
         'title',
         'body',
@@ -32,11 +33,12 @@ class StaffNotification extends Model
         return $query->whereNull('read_at');
     }
 
-    public static function notify(int $staffMemberId, string $type, string $title, ?string $body = null, ?int $staffTaskId = null): self
+    public static function notify(int $staffMemberId, string $type, string $title, ?string $body = null, ?int $staffTaskId = null, ?string $linkUrl = null): self
     {
         return self::create([
             'staff_member_id' => $staffMemberId,
             'staff_task_id' => $staffTaskId,
+            'link_url' => $linkUrl,
             'type' => $type,
             'title' => $title,
             'body' => $body,

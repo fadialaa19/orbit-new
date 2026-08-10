@@ -34,9 +34,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
     <script>
         /* Applied before first paint so there's no flash of the wrong theme. */
+        @if(\App\Models\Setting::get('dark_mode_enabled', true))
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         }
+        @else
+        /* المدير عطّل الوضع الليلي - نمسح أي أثر محفوظ محلياً من قبل التعطيل
+           حتى ما يضل الموقع عالق بالوضع الليلي عند من فعّله قبل كده. */
+        localStorage.removeItem('theme');
+        document.documentElement.classList.remove('dark');
+        @endif
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
@@ -78,18 +85,22 @@
         </div>
     </div>
         <div class="hidden md:flex items-center gap-4">
+            @if(\App\Models\Setting::get('dark_mode_enabled', true))
             <button type="button"
                     @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
                     class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 transition shrink-0">
                 <svg x-show="!theme" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                 <svg x-show="theme" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
             </button>
+            @endif
+            @if(\App\Models\Setting::get('language_switch_enabled', true))
             <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
                 @csrf
                 <button type="submit" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 font-black text-xs transition shrink-0">
                     {{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}
                 </button>
             </form>
+            @endif
 @auth
                 <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="flex items-center gap-2 font-bold text-gray-700 dark:text-navy-100 hover:text-gold-600 transition">
                     {{ __('لوحة التحكم') }} <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543 .94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543 .826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -118,20 +129,26 @@
             <a href="{{ route('guest.services.documents') }}" class="block hover:text-gold-600 transition">{{ __('الأوراق الرسمية') }}</a>
             <a href="{{ route('guest.contact') }}" class="block hover:text-gold-600 transition">{{ __('تواصل معنا') }}</a>
             <div class="border-t border-slate-100 dark:border-navy-800 pt-3 flex flex-col gap-3">
+                @if(\App\Models\Setting::get('dark_mode_enabled', true) || \App\Models\Setting::get('language_switch_enabled', true))
                 <div class="flex items-center gap-3">
+                    @if(\App\Models\Setting::get('dark_mode_enabled', true))
                     <button type="button"
                             @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
                             class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 transition shrink-0">
                         <svg x-show="!theme" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                         <svg x-show="theme" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                     </button>
+                    @endif
+                    @if(\App\Models\Setting::get('language_switch_enabled', true))
                     <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
                         @csrf
                         <button type="submit" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 font-black text-xs transition shrink-0">
                             {{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}
                         </button>
                     </form>
+                    @endif
                 </div>
+                @endif
 @auth
                 <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="font-bold hover:text-gold-600 transition">{{ __('لوحة التحكم') }}</a>
                 <form method="POST" action="{{ route('logout') }}">

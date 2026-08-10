@@ -147,10 +147,10 @@
                             <p class="p-6 text-center text-[11px] text-slate-300 font-bold">لا توجد إشعارات</p>
                         </template>
                         <template x-for="n in notifications" :key="n.id">
-                            <div class="p-4 border-b border-slate-50 hover:bg-slate-50 transition">
+                            <a :href="n.link_url || '#'" class="block p-4 border-b border-slate-50 hover:bg-slate-50 transition" :class="n.link_url ? 'cursor-pointer' : 'cursor-default'">
                                 <p class="text-[11px] font-black text-slate-900" x-text="n.title"></p>
                                 <p x-show="n.body" class="text-[10px] font-bold text-slate-400 mt-1" x-text="n.body"></p>
-                            </div>
+                            </a>
                         </template>
                     </div>
                 </div>

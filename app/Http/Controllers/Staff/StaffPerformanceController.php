@@ -9,7 +9,7 @@ class StaffPerformanceController extends Controller
 {
     public function index()
     {
-        $members = StaffMember::whereIn('staff_role', ['employee', 'manager'])
+        $members = StaffMember::whereIn('staff_role', ['employee', 'manager', 'monitor'])
             ->with('assignedTasks')
             ->get()
             ->map(function (StaffMember $member) {

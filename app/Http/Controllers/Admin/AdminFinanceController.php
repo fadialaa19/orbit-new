@@ -69,7 +69,6 @@ class AdminFinanceController extends Controller
             'amount' => 'required|numeric|min:0.01|max:999999999.99',
             'currency' => 'required|in:' . implode(',', FinancialTransaction::CURRENCIES),
             'category' => 'required|in:' . implode(',', $validCategories),
-            'reference_number' => 'nullable|string|max:255',
             'recipient' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:2000',
             'occurred_at' => 'required|date',
@@ -81,15 +80,22 @@ class AdminFinanceController extends Controller
             $attachmentPath = $request->file('attachment')->store('financial_attachments', 'public');
         }
 
-        FinancialTransaction::create([
+        $transaction = FinancialTransaction::create([
             ...$validated,
             'attachment_path' => $attachmentPath,
             'created_by' => Auth::guard('web')->id(),
         ]);
 
+        // رقم الفاتورة/المعاملة لا يُدخله الأدمن يدوياً (تفادياً للتكرار أو
+        // الخطأ) - يُولَّد تلقائياً من رقم القيد نفسه، نفس فكرة رقم الطالب
+        // الفريد #ORB-{id}.
+        if ($isRevenue) {
+            $transaction->update(['reference_number' => '#ORB-fees-' . $transaction->id]);
+        }
+
         $label = $isRevenue ? 'الإيراد' : 'المصروف';
 
-        return redirect()->back()->with('success', "تم تسجيل {$label} بنجاح");
+        return redirect()->back()->with('success', "تم تسجيل {$label} بنجاح" . ($isRevenue ? " (رقم الفاتورة: {$transaction->reference_number})" : ''));
     }
 
     public function update(Request $request, FinancialTransaction $transaction)
@@ -101,7 +107,6 @@ class AdminFinanceController extends Controller
             'amount' => 'required|numeric|min:0.01|max:999999999.99',
             'currency' => 'required|in:' . implode(',', FinancialTransaction::CURRENCIES),
             'category' => 'required|in:' . implode(',', $validCategories),
-            'reference_number' => 'nullable|string|max:255',
             'recipient' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:2000',
             'occurred_at' => 'required|date',

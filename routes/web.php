@@ -58,7 +58,7 @@ Route::post('/qr-login/{token}/consume', [\App\Http\Controllers\Api\Mobile\QrLog
     ->name('qr-login.consume');
 
 Route::post('/locale/{locale}', function (Request $request, string $locale) {
-    if (in_array($locale, ['ar', 'en'], true)) {
+    if (in_array($locale, ['ar', 'en'], true) && \App\Models\Setting::get('language_switch_enabled', true)) {
         $request->session()->put('locale', $locale);
     }
 

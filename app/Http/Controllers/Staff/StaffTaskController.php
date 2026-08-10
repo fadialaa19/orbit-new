@@ -60,7 +60,8 @@ class StaffTaskController extends Controller
                 'task_submitted',
                 'تم تسليم مهمة للمراجعة',
                 $task->title,
-                $task->id
+                $task->id,
+                route('staff.tasks.show', $task)
             );
         }
 
@@ -150,7 +151,8 @@ class StaffTaskController extends Controller
                 'task_comment',
                 'تعليق جديد على مهمة: ' . $task->title,
                 $validated['message_text'],
-                $task->id
+                $task->id,
+                route('staff.tasks.show', $task)
             );
         }
 
@@ -187,7 +189,7 @@ class StaffTaskController extends Controller
     {
         $member = Auth::guard('staff')->user();
         abort_unless(
-            (int) $task->assigned_to === (int) $member->id || $member->isManager(),
+            (int) $task->assigned_to === (int) $member->id || $member->canViewPerformance(),
             403
         );
     }

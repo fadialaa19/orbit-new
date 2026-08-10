@@ -121,7 +121,8 @@ class StaffManageController extends Controller
             'task_assigned',
             'مهمة جديدة: ' . $task->title,
             'الموعد النهائي: ' . $task->deadline_at->format('Y-m-d H:i'),
-            $task->id
+            $task->id,
+            route('staff.tasks.show', $task)
         );
 
         try {
@@ -215,7 +216,8 @@ class StaffManageController extends Controller
             'task_approved',
             'تم اعتماد مهمتك: ' . $task->title,
             null,
-            $task->id
+            $task->id,
+            route('staff.tasks.show', $task)
         );
 
         return redirect()->back()->with('success', 'تم اعتماد المهمة.');
@@ -240,7 +242,8 @@ class StaffManageController extends Controller
             'task_rejected',
             'تم إرجاع مهمة لتحتاج تعديل: ' . $task->title,
             $validated['rejection_reason'],
-            $task->id
+            $task->id,
+            route('staff.tasks.show', $task)
         );
 
         return redirect()->back()->with('success', 'تم إرجاع المهمة للموظف مع الملاحظات.');

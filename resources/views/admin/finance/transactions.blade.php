@@ -169,8 +169,8 @@
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2" x-text="current.type === 'revenue' ? 'رقم المعاملة/الفاتورة' : 'الجهة/الشخص المستلم'"></label>
-                            <input type="text" name="reference_number" x-show="current.type === 'revenue'" x-model="current.reference_number" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2" x-text="current.type === 'revenue' ? 'رقم الفاتورة (تلقائي)' : 'الجهة/الشخص المستلم'"></label>
+                            <input type="text" x-show="current.type === 'revenue'" :value="current.reference_number" dir="ltr" disabled class="w-full bg-slate-100 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-400 cursor-not-allowed">
                             <input type="text" name="recipient" x-show="current.type === 'expense'" x-model="current.recipient" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                         <div>

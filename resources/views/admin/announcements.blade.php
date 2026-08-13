@@ -7,7 +7,7 @@
 <div x-data="{
     showModal: false,
     editMode: false,
-    currentAnnouncement: { icon: '', title: '', body: '', link_url: '', type: 'info', sort_order: 0 },
+    currentAnnouncement: { icon: '', title: '', body: '', content: '', image: '', link_url: '', type: 'info', sort_order: 0 },
     storeUrl: '{{ route('admin.announcements.store') }}',
     updateUrl() {
         return this.currentAnnouncement ? '{{ url('/admin/announcements') }}/' + this.currentAnnouncement.id : '';
@@ -27,7 +27,7 @@
             <h1 class="text-2xl font-black text-slate-900">لوحة الإعلانات</h1>
             <p class="text-xs font-bold text-slate-400 mt-1">إعلانات تظهر بشكل بارز أعلى لوحة تحكم الطالب (نتائج، مواعيد، تنبيهات رسمية...)</p>
         </div>
-        <button @click="showModal = true; editMode = false; currentAnnouncement = { icon: '', title: '', body: '', link_url: '', type: 'info', sort_order: 0 };"
+        <button @click="showModal = true; editMode = false; currentAnnouncement = { icon: '', title: '', body: '', content: '', image: '', link_url: '', type: 'info', sort_order: 0 };"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             إضافة إعلان جديد
@@ -58,8 +58,12 @@
                     <tr class="hover:bg-slate-50/50 transition group">
                         <td class="p-6">
                             <div class="flex items-center gap-4">
-                                <div class="w-12 h-12 bg-gold-50 rounded-xl flex items-center justify-center text-xl shrink-0">
-                                    {{ $announcement->icon }}
+                                <div class="w-12 h-12 bg-gold-50 rounded-xl flex items-center justify-center text-xl shrink-0 overflow-hidden">
+                                    @if($announcement->image)
+                                        <img src="{{ $announcement->image }}" class="w-full h-full object-cover">
+                                    @else
+                                        {{ $announcement->icon }}
+                                    @endif
                                 </div>
                                 <div>
                                     <p class="font-black text-sm text-slate-900 flex items-center gap-1.5">
@@ -69,6 +73,7 @@
                                         @endif
                                     </p>
                                     <p class="text-[10px] font-bold text-slate-400 max-w-xs truncate">{{ $announcement->body }}</p>
+                                    <p class="text-[9px] font-bold text-slate-300 mt-0.5">👁 {{ $announcement->views_count }} مشاهدة</p>
                                 </div>
                             </div>
                         </td>
@@ -90,7 +95,7 @@
                         </td>
                         <td class="p-6">
                             <div class="flex items-center gap-2">
-                                <button @click="showModal = true; editMode = true; currentAnnouncement = {{ json_encode($announcement->only(['id','icon','title','body','link_url','type','sort_order']), JSON_UNESCAPED_UNICODE) }};"
+                                <button @click="showModal = true; editMode = true; currentAnnouncement = {{ json_encode(array_merge($announcement->only(['id','icon','title','body','content','link_url','type','sort_order']), ['image' => $announcement->image]), JSON_UNESCAPED_UNICODE) }};"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
@@ -130,7 +135,7 @@
                         </button>
                     </div>
 
-                    <form :action="editMode ? updateUrl() : storeUrl" method="POST" class="p-6 space-y-4">
+                    <form :action="editMode ? updateUrl() : storeUrl" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                         @csrf
                         <template x-if="editMode">
                             <input type="hidden" name="_method" value="PATCH">
@@ -150,8 +155,30 @@
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">نص الإعلان</label>
-                            <textarea name="body" x-model="currentAnnouncement.body" required rows="3"
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">صورة غلاف الإعلان (اختياري)</label>
+                            <template x-if="editMode && currentAnnouncement.image">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <img :src="currentAnnouncement.image" class="w-16 h-16 object-cover rounded-xl border border-slate-100">
+                                    <label class="flex items-center gap-1.5 text-[10px] font-bold text-rose-500 cursor-pointer">
+                                        <input type="checkbox" name="remove_image" value="1"> إزالة الصورة الحالية
+                                    </label>
+                                </div>
+                            </template>
+                            <input type="file" name="image" accept="image/*" id="announcement_image_input"
+                                   class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                            <p class="text-[9px] text-slate-400 mt-1">أي صيغة صورة قياسية - بتظهر كاملة بدون أي قص بكارد وصفحة الإعلان</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">نص مختصر (يظهر بالبانر والكارد)</label>
+                            <textarea name="body" x-model="currentAnnouncement.body" required rows="2"
+                                      class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">المحتوى الكامل (يظهر بصفحة الإعلان المستقلة فقط - اختياري)</label>
+                            <textarea name="content" x-model="currentAnnouncement.content" rows="6"
+                                      placeholder="التفاصيل الكاملة للإعلان... لو تركته فارغاً، بيظهر النص المختصر فقط بصفحة الإعلان."
                                       class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                         </div>
 
@@ -159,7 +186,7 @@
                             <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رابط الإعلان (اختياري)</label>
                             <input type="url" name="link_url" x-model="currentAnnouncement.link_url" placeholder="https://example.com/announcement" dir="ltr"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 text-left focus:border-gold-500 focus:bg-white outline-none transition">
-                            <p class="text-[10px] text-slate-400 mt-1">لو حطيت رابط، الإعلان بيصير قابل للضغط ويوجّه الطالب للرابط مباشرة</p>
+                            <p class="text-[10px] text-slate-400 mt-1">الإعلان قابل للضغط دائماً ويوديك لصفحته الكاملة بالموقع - لو حطيت رابط هون، بيوديك لهاد الرابط الخارجي بدلها</p>
                         </div>
 
                         <div>
@@ -189,4 +216,22 @@
         </div>
     </div>
 </div>
+
+<script>
+// نتحقق من صيغة HEIC/HEIF (صيغة كاميرا آيفون الافتراضية) بدري لأن المتصفح
+// والسيرفر ما بيقدروا يعرضوها، فبدل رفض غامض نوقفها برسالة واضحة للأدمن.
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('announcement_image_input');
+    if (!input) return;
+    input.addEventListener('change', function () {
+        const file = input.files[0];
+        if (!file) return;
+        const isHeic = /\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type || '');
+        if (isHeic) {
+            alert('صيغة HEIC (صيغة صور آيفون الافتراضية) غير مدعومة. من فضلك حوّل الصورة إلى JPEG أو PNG أولاً ثم أعد رفعها.');
+            input.value = '';
+        }
+    });
+});
+</script>
 @endsection

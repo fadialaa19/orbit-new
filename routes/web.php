@@ -308,6 +308,8 @@ Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.stude
     Route::post('/testimonial', [StudentDashboardController::class, 'storeTestimonial'])->name('testimonial.store');
     Route::put('/testimonial', [StudentDashboardController::class, 'updateTestimonial'])->name('testimonial.update');
     Route::get('/community', [StudentDashboardController::class, 'community'])->name('community');
+    Route::get('/announcements', [\App\Http\Controllers\StudentAnnouncementController::class, 'index'])->name('announcements');
+    Route::get('/announcements/{announcement}', [\App\Http\Controllers\StudentAnnouncementController::class, 'show'])->name('announcements.show');
     Route::get('/document-requests', [StudentDashboardController::class, 'documentRequests'])->name('document-requests');
     Route::post('/document-requests', [StudentDashboardController::class, 'submitDocumentRequest'])->name('document-requests.submit');
 

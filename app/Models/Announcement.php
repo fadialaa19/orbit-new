@@ -2,15 +2,23 @@
 
 namespace App\Models;
 
+use App\Traits\ResolvesImageUrl;
 use Illuminate\Database\Eloquent\Model;
 
 class Announcement extends Model
 {
-    protected $fillable = ['icon', 'title', 'body', 'link_url', 'type', 'sort_order', 'is_active'];
+    use ResolvesImageUrl;
+
+    protected $fillable = ['icon', 'image', 'title', 'body', 'content', 'link_url', 'type', 'sort_order', 'views_count', 'is_active'];
 
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function getImageAttribute(?string $value): ?string
+    {
+        return $this->resolveImageUrl($value);
+    }
 
     public function scopeActive($query)
     {

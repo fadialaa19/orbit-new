@@ -58,6 +58,7 @@
                 'title' => $a->title,
                 'body' => $a->body,
                 'link_url' => $a->link_url,
+                'detail_url' => route('dashboard.announcements.show', $a),
                 'type' => $a->type,
             ]);
         @endphp
@@ -94,10 +95,10 @@
                     </a>
                 </template>
                 <template x-if="!current.link_url">
-                    <div class="flex-1 min-w-0">
+                    <a :href="current.detail_url" class="flex-1 min-w-0 hover:opacity-90 transition">
                         <h3 class="font-black text-white text-sm leading-tight" x-text="current.title"></h3>
                         <p class="text-white/75 text-xs font-bold" x-text="current.body"></p>
-                    </div>
+                    </a>
                 </template>
                 <template x-if="visible.length > 1">
                     <div class="hidden sm:flex items-center gap-1.5 shrink-0">
@@ -106,6 +107,7 @@
                         </template>
                     </div>
                 </template>
+                <a href="{{ route('dashboard.announcements') }}" class="hidden sm:inline shrink-0 text-white/70 hover:text-white text-[11px] font-black transition whitespace-nowrap">{{ __('عرض الكل') }}</a>
                 <button type="button" @click="dismiss()" class="shrink-0 text-white/70 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition" aria-label="{{ __('إخفاء الإعلان') }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>

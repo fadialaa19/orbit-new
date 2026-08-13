@@ -10,7 +10,13 @@ class StudentAnnouncementController extends Controller
     {
         $announcements = Announcement::active()->ordered()->get();
 
-        return view('dashboard.announcements.index', compact('announcements'));
+        // أول إعلان بترتيب $announcements->ordered() (اللي الأدمن بيتحكم فيه عبر
+        // sort_order) بيصير "الإعلان المميّز" بأعلى الصفحة بشكل بارز؛ الباقي
+        // يظهر كقائمة تحته.
+        $featured = $announcements->first();
+        $rest = $announcements->skip(1)->values();
+
+        return view('dashboard.announcements.index', compact('featured', 'rest'));
     }
 
     public function show(Announcement $announcement)

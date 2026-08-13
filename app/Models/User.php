@@ -62,6 +62,7 @@ protected $fillable = [
         'job_title',
         'team_bio',
         'show_on_team',
+        'is_hidden',
         'instagram_url',
         'facebook_url',
         'telegram_url',
@@ -171,6 +172,7 @@ protected $fillable = [
             'optional_documents' => 'array',
             'education_summary' => 'array',
             'preferences' => 'array',
+            'is_hidden' => 'boolean',
         ];
     }
 

@@ -71,7 +71,7 @@ class AdminAdminController extends Controller
 
     public function index(Request $request)
     {
-        $query = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin']);
+        $query = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->where('is_hidden', false);
 
         if ($request->search) {
             $query->where(function($q) use ($request) {
@@ -82,8 +82,8 @@ class AdminAdminController extends Controller
 
         $admins = $query->latest()->paginate(10);
 
-        $activeAdmins = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->where('status', 'active')->count();
-        $inactiveAdmins = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->where('status', 'inactive')->count();
+        $activeAdmins = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->where('is_hidden', false)->where('status', 'active')->count();
+        $inactiveAdmins = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->where('is_hidden', false)->where('status', 'inactive')->count();
 
         return view('admin.admins', compact('admins', 'activeAdmins', 'inactiveAdmins'));
     }

@@ -78,7 +78,7 @@ class GuestController extends Controller
             'students_count' => User::where('role', 'student')->count(),
             'scholarships_count' => Scholarship::active()->count(),
             'universities_count' => Scholarship::select('university')->distinct()->count('university'),
-            'team_members' => User::admins()->where('status', 'active')->where('show_on_team', true)->get([
+            'team_members' => User::admins()->where('status', 'active')->where('show_on_team', true)->where('is_hidden', false)->get([
                 'id', 'name', 'avatar', 'role', 'job_title', 'team_bio',
                 'instagram_url', 'facebook_url', 'telegram_url', 'twitter_url', 'linkedin_url', 'whatsapp_url',
             ])->map(function ($member) {

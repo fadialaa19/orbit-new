@@ -45,7 +45,7 @@ class GuestController extends Controller
         $studentsCount = User::students()->count();
         $scholarshipsCount = Scholarship::active()->count();
         $universitiesCount = Scholarship::select('university')->distinct()->count();
-        $teamMembers = User::admins()->where('status', 'active')->get();
+        $teamMembers = User::admins()->where('status', 'active')->where('show_on_team', true)->where('is_hidden', false)->get();
 
         return view('guest.about', compact('studentsCount', 'scholarshipsCount', 'universitiesCount', 'teamMembers'));
     }

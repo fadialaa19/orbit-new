@@ -14,7 +14,7 @@ class AdminStaffController extends Controller
     public function index()
     {
         $staffMembers = StaffMember::with('linkedAdmin')->latest()->get();
-        $admins = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->orderBy('name')->get();
+        $admins = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->where('is_hidden', false)->orderBy('name')->get();
 
         return view('admin.staff', compact('staffMembers', 'admins'));
     }

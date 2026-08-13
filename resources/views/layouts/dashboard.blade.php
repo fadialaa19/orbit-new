@@ -91,6 +91,11 @@
                 if (!\App\Models\Setting::get('xp_enabled', true)) {
                     $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.xp'));
                 }
+
+                // إخفاء رابط "الإعلانات" لو الأدمن أوقفها من الإعدادات
+                if (!\App\Models\Setting::get('announcements_enabled', true)) {
+                    $navLinks = array_values(array_filter($navLinks, fn ($link) => $link['route'] !== 'dashboard.announcements'));
+                }
             @endphp
 
             @foreach($navLinks as $link)

@@ -18,7 +18,9 @@ class StudentDashboardController extends Controller
     {
         $student = Auth::user();
 
-        $announcements = Announcement::active()->ordered()->get();
+        $announcements = \App\Models\Setting::get('announcements_enabled', true)
+            ? Announcement::active()->ordered()->get()
+            : collect();
 
         $profileCompletion = $student->calculateProfileCompletion();
         

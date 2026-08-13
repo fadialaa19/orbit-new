@@ -138,6 +138,13 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications.index');
     Route::get('/search', [\App\Http\Controllers\Admin\SearchController::class, 'globalSearch'])->name('search');
 
+    // ملفي الشخصي (بيانات + كلمة مرور) - متاح لأي أدمن مسجّل دخول لحسابه هو
+    // فقط، بغض النظر عن صلاحياته؛ لا علاقة له بصفحة "المدراء والصلاحيات"
+    // اللي محصورة بصلاحية admins لإدارة حسابات الآخرين.
+    Route::get('/profile', [\App\Http\Controllers\Admin\AdminProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile', [\App\Http\Controllers\Admin\AdminProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/password', [\App\Http\Controllers\Admin\AdminProfileController::class, 'updatePassword'])->name('profile.password');
+
     // 2️⃣ إدارة المنح الدراسية - العرض (index/show) متاح لصلاحية scholarships
     // الكاملة أو scholarships-view للقراءة فقط، أما الإضافة/التعديل/الحذف
     // فتبقى محصورة بصلاحية scholarships الكاملة.

@@ -47,7 +47,7 @@ class StaffMember extends Authenticatable
      * الحفظ لحساب الأدمن مباشرة لما يكون الحساب مرتبطاً.
      */
     private const LINKED_PROFILE_FIELDS = [
-        'team_bio', 'whatsapp_url', 'instagram_url', 'facebook_url', 'telegram_url', 'linkedin_url', 'twitter_url',
+        'name', 'team_bio', 'whatsapp_url', 'instagram_url', 'facebook_url', 'telegram_url', 'linkedin_url', 'twitter_url',
     ];
 
     protected $hidden = [
@@ -73,6 +73,15 @@ class StaffMember extends Authenticatable
         }
 
         return $this->resolveImageUrl($value);
+    }
+
+    public function getNameAttribute(?string $value): ?string
+    {
+        if ($this->linked_admin_user_id) {
+            return $this->linkedAdmin?->name ?? $value;
+        }
+
+        return $value;
     }
 
     public function getTeamBioAttribute(?string $value): ?string

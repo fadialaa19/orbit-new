@@ -255,15 +255,19 @@
         </nav>
 
         <div class="p-6 border-t border-slate-50 bg-slate-50/30">
-            <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
-                <div class="w-10 h-10 bg-gold-600 rounded-xl flex items-center justify-center text-white text-sm font-black uppercase">
-                    {{ mb_substr(Auth::user()->name ?? 'A', 0, 1) }}
+            <a href="{{ route('admin.profile.edit') }}" class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-slate-100 hover:border-gold-200 transition-colors">
+                <div class="w-10 h-10 bg-gold-600 rounded-xl flex items-center justify-center text-white text-sm font-black uppercase overflow-hidden shrink-0">
+                    @if(Auth::user()->avatar)
+                        <img src="{{ Auth::user()->avatar }}" class="w-full h-full object-cover">
+                    @else
+                        {{ mb_substr(Auth::user()->name ?? 'A', 0, 1) }}
+                    @endif
                 </div>
                 <div class="truncate">
                     <p class="text-xs font-black text-slate-900 leading-none">{{ Auth::user()->name ?? 'المستخدم' }}</p>
                     <p class="text-[10px] text-slate-400 font-bold mt-1 uppercase">إدارة عليا</p>
                 </div>
-            </div>
+            </a>
         </div>
     </aside>
 

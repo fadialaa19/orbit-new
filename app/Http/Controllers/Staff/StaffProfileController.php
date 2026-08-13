@@ -86,6 +86,22 @@ class StaffProfileController extends Controller
     {
         $member = Auth::guard('staff')->user();
 
+        // الحساب المرتبط بأدمن (linked_admin_user_id) كلمة سره الأصلية عشوائية
+        // انولّدت تلقائياً عند إنشائه (StaffMember::create مع Str::random)
+        // وما حد بيعرفها أبداً - حتى صاحب الحساب نفسه. فرض current_password
+        // عليه كان يمنعه نهائياً من تعيين كلمة مرور يعرفها لحسابه كموظف.
+        // الهوية هون أصلاً موثوقة عبر جلسة الأدمن (bridgeToTasks) فمافي داعي
+        // أمني لتأكيد كلمة مرور ما حد يقدر يعرفها أصلاً.
+        if ($member->linked_admin_user_id) {
+            $validated = $request->validate([
+                'password' => 'required|min:8|confirmed',
+            ]);
+
+            $member->update(['password' => $validated['password']]);
+
+            return redirect()->route('staff.profile.edit')->with('success', 'تم تعيين كلمة مرور لحسابك كموظف بنجاح.');
+        }
+
         $validated = $request->validate([
             'current_password' => 'required',
             'password' => 'required|min:8|confirmed',

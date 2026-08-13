@@ -52,26 +52,33 @@
                             @endif
                         </div>
 
+                        @php
+                            $isLoggedInStudent = auth()->check() && auth()->user()->role === 'student';
+                        @endphp
                         <div class="w-full space-y-3">
                             @if($scholarship->application_url)
-                                <a href="{{ route('login') }}"
+                                <a href="{{ $isLoggedInStudent ? $scholarship->application_url : route('login') }}"
+                                   @if($isLoggedInStudent) target="_blank" rel="noopener noreferrer" @endif
                                    class="w-full block bg-gold-600 text-white py-3.5 rounded-2xl font-black text-sm text-center shadow-lg shadow-gold-100 hover:bg-gold-700 hover:scale-[1.01] transition-all duration-200 flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    <span>{{ __('سجّل دخول للتقديم مجاناً') }}</span>
+                                    <span>{{ $isLoggedInStudent ? __('قدم الآن مجاناً') : __('سجّل دخول للتقديم مجاناً') }}</span>
                                 </a>
                             @endif
 
                             @if($scholarship->apply_via_us_link)
-                                <a href="{{ route('login') }}"
+                                <a href="{{ $isLoggedInStudent ? $scholarship->apply_via_us_link : route('login') }}"
+                                   @if($isLoggedInStudent) target="_blank" rel="noopener noreferrer" @endif
                                    class="w-full block bg-navy-900 text-white py-3.5 rounded-2xl font-black text-sm text-center shadow-lg hover:bg-navy-800 hover:scale-[1.01] transition-all duration-200 flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    <span>{{ __('سجّل دخول للتقديم عن طريقنا') }}</span>
+                                    <span>{{ __('التقديم عن طريقنا') }}</span>
                                 </a>
                             @endif
 
-                            <a href="{{ route('register') }}" class="w-full flex items-center justify-center gap-2 border border-slate-200 dark:border-navy-700 text-slate-500 dark:text-navy-300 hover:bg-slate-50 dark:hover:bg-navy-900 hover:text-slate-700 dark:hover:text-navy-100 py-3 rounded-2xl font-black text-sm transition">
-                                <span>{{ __('ليس لديك حساب؟ سجّل مجاناً') }}</span>
-                            </a>
+                            @unless($isLoggedInStudent)
+                                <a href="{{ route('register') }}" class="w-full flex items-center justify-center gap-2 border border-slate-200 dark:border-navy-700 text-slate-500 dark:text-navy-300 hover:bg-slate-50 dark:hover:bg-navy-900 hover:text-slate-700 dark:hover:text-navy-100 py-3 rounded-2xl font-black text-sm transition">
+                                    <span>{{ __('ليس لديك حساب؟ سجّل مجاناً') }}</span>
+                                </a>
+                            @endunless
                         </div>
                     </div>
 

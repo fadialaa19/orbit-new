@@ -58,7 +58,7 @@
            :class="sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'">
 
         <div class="p-7 flex items-center gap-3">
-            <div class="w-11 h-11 bg-gradient-to-br from-navy-800 to-navy-900 rounded-2xl flex items-center justify-center text-white font-black shadow-lg text-lg italic">O</div>
+            <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-11 h-11 rounded-2xl object-cover shadow-lg" alt="Orbit">
             <div>
                 <h2 class="font-black text-xl text-slate-900 leading-tight">Orbit</h2>
                 <p class="text-[11px] text-navy-700 font-bold uppercase tracking-wider">نظام مهام الموظفين</p>

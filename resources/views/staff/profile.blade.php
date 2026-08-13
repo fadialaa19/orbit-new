@@ -102,9 +102,13 @@
 
     {{-- تغيير كلمة المرور --}}
     <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-6">
-        <h2 class="text-lg font-black text-slate-900 mb-6">تغيير كلمة المرور</h2>
+        <h2 class="text-lg font-black text-slate-900 mb-2">{{ $member->hasLinkedProfile() ? 'تعيين كلمة مرور لحسابك كموظف' : 'تغيير كلمة المرور' }}</h2>
+        @if($member->hasLinkedProfile())
+            <p class="text-[11px] text-slate-400 font-bold mb-6">حسابك كموظف مرتبط تلقائياً بحسابك كأدمن وله كلمة مرور عشوائية ما حد يعرفها. عيّن هون كلمة مرور توصل فيها لحسابك كموظف بشكل مستقل (مثلاً من /staff/login) بدون المرور عبر لوحة الأدمن.</p>
+        @endif
         <form action="{{ route('staff.profile.password') }}" method="POST" class="space-y-4">
             @csrf
+            @unless($member->hasLinkedProfile())
             <div>
                 <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">كلمة المرور الحالية</label>
                 <div class="relative" x-data="{ pwShow: false }">
@@ -120,6 +124,7 @@
                     </button>
                 </div>
             </div>
+            @endunless
             <div>
                 <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">كلمة المرور الجديدة</label>
                 <div class="relative" x-data="{ pwShow: false }">
@@ -150,7 +155,7 @@
                     </button>
                 </div>
             </div>
-            <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 shadow-lg transition-all">تغيير كلمة المرور</button>
+            <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 shadow-lg transition-all">{{ $member->hasLinkedProfile() ? 'تعيين كلمة المرور' : 'تغيير كلمة المرور' }}</button>
         </form>
     </div>
 </div>

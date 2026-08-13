@@ -318,7 +318,7 @@
                         <div class="space-y-2">
                             <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">الصورة الرئيسية (بوستر المنحة - للابتوب)</label>
                             <input type="file" id="main_image_input" name="main_image" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                            <p class="text-[9px] text-slate-400">سيتم تصغير الصورة تلقائياً لتناسب حجم الموقع (١٦٠٠×٣٢٠)</p>
+                            <p class="text-[9px] text-slate-400">أي صيغة صورة قياسية (JPG, PNG, WebP...) - بتظهر كاملة بدون أي قص مهما كانت أبعادها. لو كبيرة الحجم رح تُصغّر تلقائياً بدون أي تأثير على شكلها</p>
                             <input type="url" name="main_image_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
                                    class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition">
                         </div>
@@ -326,14 +326,14 @@
                         <div class="space-y-2 pt-2 border-t border-slate-50">
                             <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">صورة مخصصة للجوال (اختياري)</label>
                             <input type="file" id="main_image_mobile_input" name="main_image_mobile" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                            <p class="text-[9px] text-slate-400">سيتم تصغير الصورة تلقائياً لمقاس الجوال (٨٠٠×٤٠٠) - لو ما رفعت شي هون، بتنعرض صورة اللابتوب كاملة بدون قص على الجوال</p>
+                            <p class="text-[9px] text-slate-400">تظهر كاملة بدون قص على الجوال - لو ما رفعت شي هون، بتنعرض صورة اللابتوب كاملة بدون قص على الجوال أيضاً</p>
                             <input type="url" name="main_image_mobile_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
                                    class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition">
                         </div>
 
                         <div class="space-y-2 pt-2 border-t border-slate-50">
                             <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">شعار الجامعة أو الجهة المانحة</label>
-                            <input type="file" name="logo_image" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                            <input type="file" id="logo_image_input" name="logo_image" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
                             <input type="url" name="logo_image_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
                                    class="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition">
                         </div>
@@ -344,11 +344,11 @@
                             <p class="text-[9px] text-slate-400 mb-3">لو تُرك فارغاً، بتظهر نفس صورة الغلاف العربي تلقائياً بالواجهة الإنجليزية.</p>
                             <div class="space-y-2">
                                 <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">غلاف اللابتوب - إنجليزي</label>
-                                <input type="file" name="main_image_en" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                                <input type="file" id="main_image_en_input" name="main_image_en" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
                             </div>
                             <div class="space-y-2 pt-2">
                                 <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">غلاف الجوال - إنجليزي (اختياري)</label>
-                                <input type="file" name="main_image_mobile_en" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                                <input type="file" id="main_image_mobile_en_input" name="main_image_mobile_en" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
                             </div>
                         </div>
                     </div>
@@ -622,42 +622,65 @@ document.addEventListener("DOMContentLoaded", () => {
     initAllEditors();
 });
 
-// تصغير/قص صورة الغلاف تلقائياً عند رفعها لتصبح بنفس نسبة العرض المستخدمة
-// بكل الموقع (٤:١)، بدل ما يوصل السيرفر ملف كبير عشوائي الأبعاد ويعتمد على
-// القص بالـ CSS فقط وقت العرض.
-function setupCoverImageResize(inputId, targetW, targetH) {
+// نتحقق أولاً هل الصورة بصيغة HEIC/HEIF (صيغة كاميرا آيفون الافتراضية) لأن
+// المتصفح ما بيقدر يعرضها بعنصر Image ولا PHP بيتحقق منها بالسيرفر، فكانت
+// ترفض دايماً بدون أي رسالة واضحة للأدمن - نوقفها بدري برسالة مفهومة.
+function isUnsupportedHeicFile(file) {
+    return /\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type || '');
+}
+
+// نصغّر الصورة فقط لو كانت أكبر من الحد الأقصى، وبدون أي قص أبداً - نحافظ
+// دائماً على أبعادها ونسبتها الأصلية بالكامل بدل فرض نسبة عرض معينة وقص الباقي
+// (صفحات العرض بالموقع صارت تعرض أي نسبة أبعاد كاملة تلقائياً).
+function setupCoverImageResize(inputId, maxW, maxH) {
     const input = document.getElementById(inputId);
     if (!input) return;
     input.addEventListener('change', function () {
         const file = input.files[0];
         if (!file) return;
+
+        if (isUnsupportedHeicFile(file)) {
+            alert('صيغة HEIC (صيغة صور آيفون الافتراضية) غير مدعومة بالمتصفح. من فضلك حوّل الصورة إلى JPEG أو PNG أولاً (من إعدادات الكاميرا اختر "الأكثر توافقاً"، أو من خيار المشاركة اختر تحويلها لـ JPEG)، ثم أعد رفعها.');
+            input.value = '';
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = function (e) {
             const img = new Image();
             img.onload = function () {
+                if (img.width <= maxW && img.height <= maxH) {
+                    return; // الصورة أصلاً بحجم مناسب، نتركها كما هي بدون أي تعديل
+                }
+                const scale = Math.min(maxW / img.width, maxH / img.height);
+                const targetW = Math.round(img.width * scale);
+                const targetH = Math.round(img.height * scale);
                 const canvas = document.createElement('canvas');
                 canvas.width = targetW;
                 canvas.height = targetH;
-                const ctx = canvas.getContext('2d');
-                const scale = Math.max(targetW / img.width, targetH / img.height);
-                const scaledW = img.width * scale;
-                const scaledH = img.height * scale;
-                ctx.drawImage(img, (targetW - scaledW) / 2, (targetH - scaledH) / 2, scaledW, scaledH);
+                canvas.getContext('2d').drawImage(img, 0, 0, targetW, targetH);
                 canvas.toBlob(function (blob) {
                     if (!blob) return;
                     const resized = new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
                     const dt = new DataTransfer();
                     dt.items.add(resized);
                     input.files = dt.files;
-                }, 'image/jpeg', 0.85);
+                }, 'image/jpeg', 0.9);
+            };
+            img.onerror = function () {
+                alert('تعذّر على المتصفح قراءة هذه الصورة. جرّب صيغة أخرى مثل JPEG أو PNG أو WebP.');
+                input.value = '';
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     });
 }
-setupCoverImageResize('main_image_input', 1600, 320);
-setupCoverImageResize('main_image_mobile_input', 800, 400);
+setupCoverImageResize('main_image_input', 1920, 1920);
+setupCoverImageResize('main_image_mobile_input', 1920, 1920);
+setupCoverImageResize('logo_image_input', 1000, 1000);
+setupCoverImageResize('main_image_en_input', 1920, 1920);
+setupCoverImageResize('main_image_mobile_en_input', 1920, 1920);
 </script>
 @endif
 @endsection

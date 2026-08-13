@@ -63,12 +63,14 @@
             @if($scholarship->localized_main_image)
                 <div class="w-full aspect-[2/1] md:aspect-[5/1] overflow-hidden relative bg-gradient-to-br from-slate-100 to-slate-50">
                     @if($scholarship->localized_main_image_mobile)
-                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover">
+                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-contain">
                     @else
                         <img src="{{ $scholarship->localized_main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
                         <img src="{{ $scholarship->localized_main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-contain">
                     @endif
-                    <img src="{{ $scholarship->localized_main_image }}" alt="" class="hidden md:block absolute inset-0 w-full h-full object-cover">
+                    <img src="{{ $scholarship->localized_main_image }}" alt="" class="hidden md:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                    <img src="{{ $scholarship->localized_main_image }}" alt="" class="hidden md:block absolute inset-0 w-full h-full object-contain">
                 </div>
             @endif
 

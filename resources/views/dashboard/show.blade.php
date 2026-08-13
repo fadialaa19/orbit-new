@@ -24,12 +24,14 @@
             <div class="relative w-full aspect-[2/1] md:aspect-[5/1] bg-slate-100 dark:bg-navy-900 overflow-hidden">
                 @if($scholarship->localized_main_image)
                     @if($scholarship->localized_main_image_mobile)
-                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="{{ $scholarship->localized('title_ar') }}" class="md:hidden absolute inset-0 w-full h-full object-cover">
+                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="{{ $scholarship->localized('title_ar') }}" class="md:hidden absolute inset-0 w-full h-full object-contain">
                     @else
                         <img src="{{ $scholarship->localized_main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
                         <img src="{{ $scholarship->localized_main_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="md:hidden absolute inset-0 w-full h-full object-contain">
                     @endif
-                    <img src="{{ $scholarship->localized_main_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="hidden md:block absolute inset-0 w-full h-full object-cover">
+                    <img src="{{ $scholarship->localized_main_image }}" alt="" class="hidden md:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                    <img src="{{ $scholarship->localized_main_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="hidden md:block absolute inset-0 w-full h-full object-contain">
                 @else
                     {{-- fallback الافتراضي --}}
                     <div class="w-full h-full bg-gradient-to-r from-gold-500 via-gold-500 to-pink-500"></div>

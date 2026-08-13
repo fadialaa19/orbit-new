@@ -87,14 +87,22 @@ class AdminScholarshipController extends Controller
         'application_url' => 'nullable|url|max:500',
         'apply_via_us_link' => 'nullable|url|max:500',
         'price' => 'nullable|numeric|min:0|max:99999999.99',
-        'main_image' => 'nullable|image|max:2048',
-        'main_image_en' => 'nullable|image|max:2048',
-        'main_image_mobile' => 'nullable|image|max:2048',
-        'main_image_mobile_en' => 'nullable|image|max:2048',
-        'logo_image' => 'nullable|image|max:1048',
+        'main_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+        'main_image_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+        'main_image_mobile' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+        'main_image_mobile_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+        'logo_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:4096',
         'main_image_url' => 'nullable|url|max:500',
         'main_image_mobile_url' => 'nullable|url|max:500',
         'logo_image_url' => 'nullable|url|max:500',
+    ], [
+        // صيغة HEIC/HEIF (افتراضية بكاميرا آيفون) بترفضها المتصفحات والسيرفر لأنها
+        // مو صيغة ويب قياسية - رسالة واضحة بدل "must be a file of type" الغامضة.
+        'main_image.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
+        'main_image_en.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
+        'main_image_mobile.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
+        'main_image_mobile_en.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
+        'logo_image.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
     ]);
 
     $data = $request->all();
@@ -219,16 +227,22 @@ public function update(Request $request, Scholarship $scholarship)
         'apply_via_us_link' => 'nullable|url|max:500',
         'price' => 'nullable|numeric|min:0|max:99999999.99',
         'status' => 'required|in:active,closed',
-        'main_image' => 'nullable|image|max:2048',
-        'main_image_en' => 'nullable|image|max:2048',
-        'main_image_mobile' => 'nullable|image|max:2048',
-        'main_image_mobile_en' => 'nullable|image|max:2048',
-        'logo_image' => 'nullable|image|max:1048',
+        'main_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+        'main_image_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+        'main_image_mobile' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+        'main_image_mobile_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+        'logo_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:4096',
         'main_image_url' => 'nullable|url|max:500',
         'main_image_mobile_url' => 'nullable|url|max:500',
         'logo_image_url' => 'nullable|url|max:500',
         'remove_main_image_en' => 'nullable|boolean',
         'remove_main_image_mobile_en' => 'nullable|boolean',
+    ], [
+        'main_image.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
+        'main_image_en.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
+        'main_image_mobile.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
+        'main_image_mobile_en.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
+        'logo_image.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
     ]);
 
     $data = $request->all();

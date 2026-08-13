@@ -115,7 +115,7 @@
                             <div>
                                 <label class="text-[11px] font-black text-slate-400 block mb-2">صورة المنحة للابتوب (Cover)</label>
                                 <input type="file" id="main_image_input" name="main_image" accept="image/*" class="text-xs">
-                                <p class="text-[9px] text-slate-400 mt-1">سيتم تصغير الصورة تلقائياً لتناسب حجم الموقع (١٦٠٠×٣٢٠)</p>
+                                <p class="text-[9px] text-slate-400 mt-1">أي صيغة صورة قياسية - بتظهر كاملة بدون أي قص مهما كانت أبعادها</p>
                                 <input type="url" name="main_image_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
                                        class="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition mt-2">
                                 @if($scholarship->main_image)
@@ -125,7 +125,7 @@
                             <div>
                                 <label class="text-[11px] font-black text-slate-400 block mb-2">صورة مخصصة للجوال (اختياري)</label>
                                 <input type="file" id="main_image_mobile_input" name="main_image_mobile" accept="image/*" class="text-xs">
-                                <p class="text-[9px] text-slate-400 mt-1">سيتم تصغير الصورة تلقائياً لمقاس الجوال (٨٠٠×٤٠٠)</p>
+                                <p class="text-[9px] text-slate-400 mt-1">تظهر كاملة بدون أي قص على الجوال</p>
                                 <input type="url" name="main_image_mobile_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
                                        class="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition mt-2">
                                 @if($scholarship->main_image_mobile)
@@ -134,7 +134,7 @@
                             </div>
                             <div>
                                 <label class="text-[11px] font-black text-slate-400 block mb-2">شعار المنحة</label>
-                                <input type="file" name="logo_image" accept="image/*" class="text-xs">
+                                <input type="file" id="logo_image_input" name="logo_image" accept="image/*" class="text-xs">
                                 <input type="url" name="logo_image_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
                                        class="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition mt-2">
                                 @if($scholarship->logo_image)
@@ -149,7 +149,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label class="text-[11px] font-black text-slate-400 block mb-2">غلاف اللابتوب - إنجليزي</label>
-                                    <input type="file" name="main_image_en" accept="image/*" class="text-xs">
+                                    <input type="file" id="main_image_en_input" name="main_image_en" accept="image/*" class="text-xs">
                                     @if($scholarship->main_image_en)
                                         <div class="flex items-center gap-2 mt-2">
                                             <img src="{{ $scholarship->main_image_en }}" class="w-20 h-20 object-cover rounded-xl border">
@@ -161,7 +161,7 @@
                                 </div>
                                 <div>
                                     <label class="text-[11px] font-black text-slate-400 block mb-2">غلاف الجوال - إنجليزي (اختياري)</label>
-                                    <input type="file" name="main_image_mobile_en" accept="image/*" class="text-xs">
+                                    <input type="file" id="main_image_mobile_en_input" name="main_image_mobile_en" accept="image/*" class="text-xs">
                                     @if($scholarship->main_image_mobile_en)
                                         <div class="flex items-center gap-2 mt-2">
                                             <img src="{{ $scholarship->main_image_mobile_en }}" class="w-20 h-20 object-cover rounded-xl border">
@@ -369,41 +369,64 @@ function uploadEditorImage(field) {
 }
 document.addEventListener("DOMContentLoaded", () => { initAllEditors(); });
 
-// تصغير/قص صورة الغلاف تلقائياً عند رفعها لتصبح بنفس نسبة العرض المستخدمة
-// بكل الموقع (٤:١)، بدل ما يوصل السيرفر ملف كبير عشوائي الأبعاد ويعتمد على
-// القص بالـ CSS فقط وقت العرض.
-function setupCoverImageResize(inputId, targetW, targetH) {
+// نتحقق أولاً هل الصورة بصيغة HEIC/HEIF (صيغة كاميرا آيفون الافتراضية) لأن
+// المتصفح ما بيقدر يعرضها بعنصر Image ولا PHP بيتحقق منها بالسيرفر، فكانت
+// ترفض دايماً بدون أي رسالة واضحة للأدمن - نوقفها بدري برسالة مفهومة.
+function isUnsupportedHeicFile(file) {
+    return /\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type || '');
+}
+
+// نصغّر الصورة فقط لو كانت أكبر من الحد الأقصى، وبدون أي قص أبداً - نحافظ
+// دائماً على أبعادها ونسبتها الأصلية بالكامل بدل فرض نسبة عرض معينة وقص الباقي
+// (صفحات العرض بالموقع صارت تعرض أي نسبة أبعاد كاملة تلقائياً).
+function setupCoverImageResize(inputId, maxW, maxH) {
     const input = document.getElementById(inputId);
     if (!input) return;
     input.addEventListener('change', function () {
         const file = input.files[0];
         if (!file) return;
+
+        if (isUnsupportedHeicFile(file)) {
+            alert('صيغة HEIC (صيغة صور آيفون الافتراضية) غير مدعومة بالمتصفح. من فضلك حوّل الصورة إلى JPEG أو PNG أولاً (من إعدادات الكاميرا اختر "الأكثر توافقاً"، أو من خيار المشاركة اختر تحويلها لـ JPEG)، ثم أعد رفعها.');
+            input.value = '';
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = function (e) {
             const img = new Image();
             img.onload = function () {
+                if (img.width <= maxW && img.height <= maxH) {
+                    return; // الصورة أصلاً بحجم مناسب، نتركها كما هي بدون أي تعديل
+                }
+                const scale = Math.min(maxW / img.width, maxH / img.height);
+                const targetW = Math.round(img.width * scale);
+                const targetH = Math.round(img.height * scale);
                 const canvas = document.createElement('canvas');
                 canvas.width = targetW;
                 canvas.height = targetH;
-                const ctx = canvas.getContext('2d');
-                const scale = Math.max(targetW / img.width, targetH / img.height);
-                const scaledW = img.width * scale;
-                const scaledH = img.height * scale;
-                ctx.drawImage(img, (targetW - scaledW) / 2, (targetH - scaledH) / 2, scaledW, scaledH);
+                canvas.getContext('2d').drawImage(img, 0, 0, targetW, targetH);
                 canvas.toBlob(function (blob) {
                     if (!blob) return;
                     const resized = new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
                     const dt = new DataTransfer();
                     dt.items.add(resized);
                     input.files = dt.files;
-                }, 'image/jpeg', 0.85);
+                }, 'image/jpeg', 0.9);
+            };
+            img.onerror = function () {
+                alert('تعذّر على المتصفح قراءة هذه الصورة. جرّب صيغة أخرى مثل JPEG أو PNG أو WebP.');
+                input.value = '';
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     });
 }
-setupCoverImageResize('main_image_input', 1600, 320);
-setupCoverImageResize('main_image_mobile_input', 800, 400);
+setupCoverImageResize('main_image_input', 1920, 1920);
+setupCoverImageResize('main_image_mobile_input', 1920, 1920);
+setupCoverImageResize('logo_image_input', 1000, 1000);
+setupCoverImageResize('main_image_en_input', 1920, 1920);
+setupCoverImageResize('main_image_mobile_en_input', 1920, 1920);
 </script>
 @endsection

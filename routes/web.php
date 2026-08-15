@@ -114,6 +114,9 @@ Route::get('/services/official-documents', [App\Http\Controllers\GuestController
 Route::get('/contact', [App\Http\Controllers\GuestController::class, 'contact'])->name('guest.contact');
 Route::post('/contact', [App\Http\Controllers\GuestController::class, 'submitContact'])->middleware('throttle:contact-form')->name('guest.contact.submit');
 
+// صفحة إعلان عامة قابلة للمشاركة مع أي زائر - نفس الرابط لكل الطلاب والزوار
+Route::get('/announcements/{announcement}', [App\Http\Controllers\GuestAnnouncementController::class, 'show'])->name('guest.announcements.show');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -322,7 +325,6 @@ Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.stude
     Route::put('/testimonial', [StudentDashboardController::class, 'updateTestimonial'])->name('testimonial.update');
     Route::get('/community', [StudentDashboardController::class, 'community'])->name('community');
     Route::get('/announcements', [\App\Http\Controllers\StudentAnnouncementController::class, 'index'])->name('announcements');
-    Route::get('/announcements/{announcement}', [\App\Http\Controllers\StudentAnnouncementController::class, 'show'])->name('announcements.show');
     Route::get('/document-requests', [StudentDashboardController::class, 'documentRequests'])->name('document-requests');
     Route::post('/document-requests', [StudentDashboardController::class, 'submitDocumentRequest'])->name('document-requests.submit');
 

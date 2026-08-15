@@ -58,7 +58,7 @@
                 'title' => $a->title,
                 'body' => $a->body,
                 'link_url' => $a->link_url,
-                'detail_url' => route('dashboard.announcements.show', $a),
+                'detail_url' => route('guest.announcements.show', $a),
                 'type' => $a->type,
             ]);
         @endphp

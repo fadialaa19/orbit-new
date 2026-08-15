@@ -48,7 +48,7 @@
         
         <div class="mb-10">
             
-                <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="h-12 w-12 md:h-14 md:w-14 rounded-full object-cover mx-auto" alt="Logo">
+                <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="h-12 w-12 md:h-14 md:w-14 rounded-2xl object-cover mx-auto" alt="Logo">
                 <h2 class="text-2xl font-black tracking-tighter italic">Orbit</h2>
             
         </div>

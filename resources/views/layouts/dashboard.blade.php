@@ -50,7 +50,7 @@
            :class="[sidebarOpen ? 'translate-x-0' : (isRtl ? 'translate-x-full lg:translate-x-0' : '-translate-x-full lg:translate-x-0'), sidebarCollapsed ? 'lg:w-20' : 'lg:w-72']">
 
         <div class="p-5 flex items-center gap-3" :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
-            <a href="/" class="shrink-0"><img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="h-10 w-10 rounded-full object-cover"></a>
+            <a href="/" class="shrink-0"><img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="h-10 w-10 rounded-2xl object-cover"></a>
             <div x-show="!sidebarCollapsed">
                 <h2 class="font-black text-lg text-slate-900 dark:text-white leading-tight">Orbit</h2>
                 <p class="text-[10px] text-gold-500 font-bold uppercase tracking-wider">{{ __('لوحة الطالب') }}</p>

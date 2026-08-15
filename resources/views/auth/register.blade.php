@@ -114,7 +114,7 @@
 
             <div class="flex justify-center mb-4 sm:mb-6">
                 <div class="w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center">
-                    <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-12 h-12 sm:w-16 sm:h-16 rounded-full object-cover" alt="Logo">
+                    <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl object-cover" alt="Logo">
                 </div>
             </div>
 

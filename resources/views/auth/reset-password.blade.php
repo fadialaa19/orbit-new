@@ -36,7 +36,7 @@
 
             <div class="flex justify-center mb-8">
                 <div class="w-20 h-20 flex items-center justify-center">
-                    <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-20 h-20 rounded-full object-cover" alt="Logo">
+                    <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-20 h-20 rounded-2xl object-cover" alt="Logo">
                 </div>
             </div>
 

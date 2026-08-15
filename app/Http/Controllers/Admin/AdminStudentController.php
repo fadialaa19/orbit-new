@@ -179,6 +179,7 @@ class AdminStudentController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'avatar' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
             'name_en' => 'nullable|string|max:255',
             'gender' => 'nullable|in:male,female',
             'phone' => 'nullable|string|max:20',
@@ -210,7 +211,20 @@ class AdminStudentController extends Controller
             'master_degree' => 'nullable|string|max:200',
             'master_gpa' => 'nullable|numeric|min:0|max:100',
             'bio' => 'nullable|string|max:1000',
+        ], [
+            'avatar.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
         ]);
+
+        // صورة رسمية للطالب - بعض الطلبات تتطلب صورة شخصية، وأحياناً الطالب
+        // يرسلها للأدمن مباشرة (واتساب/إيميل) بدل رفعها بنفسه من حسابه.
+        if ($request->hasFile('avatar')) {
+            if ($student->getRawOriginal('avatar')) {
+                \Storage::disk('public')->delete($student->getRawOriginal('avatar'));
+            }
+            $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        } else {
+            unset($validated['avatar']);
+        }
 
         $student->fill($validated);
         $student->profile_completion = $student->calculateProfileCompletion();

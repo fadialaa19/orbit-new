@@ -18,6 +18,8 @@
         { key: 'scholarships', name: 'إدارة المنح الدراسية (إضافة وتعديل)', icon: '🎓', color: 'emerald' },
         { key: 'scholarships-view', name: 'عرض تفاصيل المنح فقط (بدون تعديل)', icon: '👁️', color: 'emerald' },
         { key: 'students', name: 'إدارة الطلاب', icon: '👨‍🎓', color: 'blue' },
+        { key: 'students-edit-data', name: 'تعديل بيانات الطالب الكاملة (شخصية وتعليمية وصورة)', icon: '✏️', color: 'blue' },
+        { key: 'students-documents', name: 'رفع وإدارة مستندات الطلاب', icon: '📎', color: 'blue' },
         { key: 'applications', name: 'طلبات التقديم والعمليات', icon: '📥', color: 'amber' },
         { key: 'support', name: 'الدعم الفني والرسائل', icon: '💬', color: 'purple' },
         { key: 'communities', name: 'إدارة المجتمعات', icon: '👥', color: 'teal' },
@@ -33,14 +35,14 @@
 
     // 2️⃣ تصحيح المسميات الافتراضية للأدوار لتطابق الـ keys بالكتب تماماً
     roleDefaults: {
-        super_admin: ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins'],
+        super_admin: ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins'],
         scholarship_admin: ['dashboard', 'scholarships', 'students', 'applications'],
         support_admin: ['dashboard', 'scholarships-view', 'support', 'communities', 'official-documents', 'announcements', 'contacts']
     },
 
     // الصلاحيات المحددة تلقائياً عند فتح الواجهة لأول مرة (أو المحتفظ بها بعد فشل التحقق)
     addRole: @js(old('form_name') === 'add' ? old('role', 'super_admin') : 'super_admin'),
-    addPermissions: @js(old('form_name') === 'add' ? old('permissions', ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']) : ['dashboard', 'scholarships', 'scholarships-view', 'students', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']),
+    addPermissions: @js(old('form_name') === 'add' ? old('permissions', ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']) : ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']),
     
     // دالة لتحديث الصلاحيات تلقائياً عند تغيير الدور في الإضافة
     updateAddPermissions() {
@@ -175,6 +177,8 @@
                                                 'scholarships' => 'المنح',
                                                 'scholarships-view' => 'عرض المنح',
                                                 'students' => 'الطلاب',
+                                                'students-edit-data' => 'تعديل بيانات الطالب',
+                                                'students-documents' => 'مستندات الطلاب',
                                                 'applications' => 'الطلبات',
                                                 'support' => 'الدعم',
                                                 'communities' => 'المجتمعات',

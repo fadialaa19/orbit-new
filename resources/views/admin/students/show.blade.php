@@ -11,10 +11,12 @@
             <span>العودة لقائمة الطلاب</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
         </a>
+        @if(auth()->user()->role === 'super_admin' || in_array('students-edit-data', auth()->user()->permissions ?? []))
         <a href="{{ route('admin.students.edit-data', $student->id) }}" class="flex items-center gap-2 bg-gold-600 hover:bg-gold-700 text-white px-4 py-2 rounded-2xl font-black text-sm shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
             <span>تعديل بيانات الطالب</span>
         </a>
+        @endif
     </div>
 
     {{-- بطاقة رأس الملف --}}
@@ -223,11 +225,13 @@
                         </div>
                         <div class="flex items-center gap-3 flex-shrink-0">
                             <a href="{{ $document->url }}" target="_blank" class="text-xs font-black text-gold-600 hover:underline">عرض ↗</a>
+                            @if(auth()->user()->role === 'super_admin' || in_array('students-documents', auth()->user()->permissions ?? []))
                             <form action="{{ route('admin.students.documents.delete', [$student->id, $document->id]) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستند نهائياً؟ سيحتاج الطالب لرفعه من جديد.');">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-xs font-black text-rose-500 hover:underline" title="حذف المستند">حذف 🗑️</button>
                             </form>
+                            @endif
                         </div>
                     </div>
 
@@ -235,6 +239,7 @@
                         <p class="text-xs font-bold text-rose-500">سبب الرفض: {{ $document->admin_note }}</p>
                     @endif
 
+                    @if(auth()->user()->role === 'super_admin' || in_array('students-documents', auth()->user()->permissions ?? []))
                     <form action="{{ route('admin.students.documents.status', [$student->id, $document->id]) }}" method="POST" class="flex items-center gap-2">
                         @csrf
                         @method('PATCH')
@@ -251,12 +256,15 @@
                             <button type="submit" class="bg-rose-600 text-white rounded-xl px-4 py-2 text-xs font-black hover:bg-rose-700 transition">تأكيد الرفض</button>
                         </form>
                     </div>
+                    @endif
                 </div>
             @endforeach
         </div>
         @endif
 
-        {{-- رفع مستند من الأدمن مباشرة (بديل عن مشاركة رابط درايف خارجي) --}}
+        {{-- رفع مستند من الأدمن مباشرة (بديل عن مشاركة رابط درايف خارجي) - صلاحية
+             منفصلة (students-documents) عن صلاحية الطلاب العامة. --}}
+        @if(auth()->user()->role === 'super_admin' || in_array('students-documents', auth()->user()->permissions ?? []))
         <div class="mt-6 pt-6 border-t border-slate-100">
             <h3 class="text-sm font-black text-slate-700 mb-3">رفع مستند جديد للطالب</h3>
             <form action="{{ route('admin.students.documents.upload', $student->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-stretch gap-3">
@@ -267,6 +275,7 @@
             </form>
             <p class="text-[10px] text-slate-400 mt-2">المستندات المرفوعة من الأدمن تُعتبر مقبولة تلقائياً.</p>
         </div>
+        @endif
     </div>
 
 </div>

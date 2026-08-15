@@ -21,9 +21,10 @@ class AdminAdminController extends Controller
     // العام (اللي المفروض يملك كل الصلاحيات دايماً) رح يفقدها عند أي إضافة
     // أو تعديل لحسابه.
     private const ALL_PERMISSIONS = [
-        'dashboard', 'scholarships', 'scholarships-view', 'students', 'applications',
-        'support', 'communities', 'official-documents', 'announcements', 'contacts',
-        'xp', 'staff-accounts', 'export-reports', 'admins', 'financial-reports',
+        'dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data',
+        'students-documents', 'applications', 'support', 'communities', 'official-documents',
+        'announcements', 'contacts', 'xp', 'staff-accounts', 'export-reports', 'admins',
+        'financial-reports',
     ];
 
     private function isProtectedFromOthers(User $admin): bool

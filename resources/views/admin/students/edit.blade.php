@@ -28,7 +28,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.students.update-data', $student->id) }}" method="POST" x-data="{ has_diploma: {{ $student->diploma_institute ? 'true' : 'false' }}, has_bachelor: {{ $student->bachelor_university ? 'true' : 'false' }}, has_master: {{ $student->master_university ? 'true' : 'false' }} }">
+    <form action="{{ route('admin.students.update-data', $student->id) }}" method="POST" enctype="multipart/form-data" x-data="{ has_diploma: {{ $student->diploma_institute ? 'true' : 'false' }}, has_bachelor: {{ $student->bachelor_university ? 'true' : 'false' }}, has_master: {{ $student->master_university ? 'true' : 'false' }} }">
         @csrf
         @method('PUT')
 
@@ -37,6 +37,22 @@
             {{-- البيانات الشخصية --}}
             <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-8">
                 <h2 class="text-lg font-black text-slate-900 mb-6">البيانات الشخصية</h2>
+
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-tr from-gold-600 to-gold-400 flex items-center justify-center text-white text-2xl font-black">
+                        @if($student->avatar)
+                            <img src="{{ $student->avatar }}" class="w-full h-full object-cover">
+                        @else
+                            {{ mb_substr($student->name, 0, 1) }}
+                        @endif
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-slate-500 font-bold mb-2 text-sm">الصورة الشخصية</label>
+                        <input type="file" name="avatar" id="student_avatar_input" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                        <p class="text-[10px] text-slate-400 mt-1">مفيدة لو الطالب بعتلك صورته الشخصية مباشرة (واتساب/إيميل) بدل ما يرفعها بنفسه.</p>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label class="block text-slate-500 font-bold mb-2 text-sm">الاسم الكامل</label>
@@ -239,4 +255,20 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('student_avatar_input');
+    if (!input) return;
+    input.addEventListener('change', function () {
+        const file = input.files[0];
+        if (!file) return;
+        const isHeic = /\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type || '');
+        if (isHeic) {
+            alert('صيغة HEIC (صيغة صور آيفون الافتراضية) غير مدعومة. من فضلك حوّل الصورة إلى JPEG أو PNG أولاً ثم أعد رفعها.');
+            input.value = '';
+        }
+    });
+});
+</script>
 @endsection

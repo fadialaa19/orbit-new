@@ -170,7 +170,15 @@
     <footer class="bg-navy-950 text-white py-12 px-8 mt-20">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-7xl mx-auto">
             <div>
-                <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Logo" class="h-12 w-12 rounded-2xl object-cover mb-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
+                        <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Orbit" class="h-9 w-9 rounded-xl object-cover">
+                    </div>
+                    <div>
+                        <h2 class="font-black text-lg text-white leading-tight">Orbit</h2>
+                        <p class="text-[10px] text-gold-400 font-bold uppercase tracking-wider">{{ __('منصتك للمنح الدراسية') }}</p>
+                    </div>
+                </div>
                 <p class="text-gray-400">{{ __('منصة رائدة لمساعدة الطلاب للحصول على منح دراسية حول العالم بكل حرية وبدون قيود.') }}</p>
             </div>
             <div>

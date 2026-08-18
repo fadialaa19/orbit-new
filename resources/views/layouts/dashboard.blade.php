@@ -114,6 +114,7 @@
             </div>
             @endforeach
 
+            @if(\App\Models\Setting::get('qr_login_enabled', true))
             <div class="relative mt-4" x-data="qrScanner()">
                 <button @click="open()"
                         class="w-full flex items-center gap-4 px-4 py-3 rounded-[1.1rem] font-bold text-sm text-slate-600 dark:text-navy-100 hover:bg-gold-50 hover:text-gold-600 dark:hover:bg-navy-800 dark:hover:text-gold-400 active:bg-gold-100 dark:active:bg-navy-700 active:scale-[0.97] transition-all"
@@ -131,6 +132,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             @if(\App\Models\Setting::get('dark_mode_enabled', true))
             <div class="relative mt-4" x-data="{ theme: localStorage.getItem('theme') === 'dark' }">

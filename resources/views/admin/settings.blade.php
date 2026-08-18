@@ -225,6 +225,22 @@
             </p>
         </div>
 
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-slate-100 text-slate-600 rounded-lg flex items-center justify-center text-sm">📷</span>
+                    تسجيل الدخول عبر QR
+                </h2>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="qr_login_enabled" {{ $setting->qr_login_enabled ? 'checked' : '' }} class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+            </div>
+            <p class="text-xs font-bold text-slate-400 -mt-2">
+                لو أوقفته، زر "تسجيل جهاز جديد (QR)" بيختفي من القائمة الجانبية بلوحة الطالب. مفيد لحد ما يصير في تطبيق موبايل فعلي يستخدم هاي الخاصية، حتى ما يبقى شي بالموقع بدون فايدة واضحة للطالب.
+            </p>
+        </div>
+
         @if(auth()->user()->role === 'super_admin')
         <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
             <div class="flex items-center justify-between mb-4">

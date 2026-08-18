@@ -42,6 +42,7 @@ class AdminSettingsController extends Controller
         $setting->dark_mode_enabled = $request->has('dark_mode_enabled');
         $setting->language_switch_enabled = $request->has('language_switch_enabled');
         $setting->announcements_enabled = $request->has('announcements_enabled');
+        $setting->qr_login_enabled = $request->has('qr_login_enabled');
 
         // شات المدراء الداخلي: التفعيل/الإيقاف محصور بالمدير العام فقط، حتى
         // لو أدمن آخر عنده صلاحية "admins" الأشمل ما يقدر يلمسه من هون.

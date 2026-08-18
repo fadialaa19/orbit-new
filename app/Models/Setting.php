@@ -34,6 +34,7 @@ class Setting extends Model
         'dark_mode_enabled',
         'language_switch_enabled',
         'announcements_enabled',
+        'qr_login_enabled',
         'campaign_banner_headline',
         'campaign_banner_target_at',
         'campaign_banner_expired_title',
@@ -55,6 +56,7 @@ class Setting extends Model
         'dark_mode_enabled' => 'boolean',
         'language_switch_enabled' => 'boolean',
         'announcements_enabled' => 'boolean',
+        'qr_login_enabled' => 'boolean',
         'campaign_banner_target_at' => 'datetime',
     ];
 

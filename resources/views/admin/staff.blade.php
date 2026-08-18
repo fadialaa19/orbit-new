@@ -74,7 +74,7 @@
                                 <a href="{{ route('admin.staff.tasks-report', $member->id) }}" title="تصدير تقرير المهام المسعّرة" class="p-2 bg-slate-100 text-slate-500 rounded-xl hover:bg-slate-200 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H8a2 2 0 01-2-2V5a2 2 0 012-2h6l6 6v9a2 2 0 01-2 2z"></path></svg>
                                 </a>
-                                <button @click="editModal = true; current = {{ json_encode($member->only(['id','name','email','job_title','staff_role','status','linked_admin_user_id','show_on_site','can_access_archive','balance']), JSON_UNESCAPED_UNICODE) }};"
+                                <button @click="editModal = true; current = {{ json_encode($member->only(['id','name','email','job_title','staff_role','status','linked_admin_user_id','show_on_site','can_access_archive','can_access_tickets','balance']), JSON_UNESCAPED_UNICODE) }};"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
@@ -165,6 +165,10 @@
                         <input type="checkbox" name="can_access_archive" value="1" class="w-4 h-4 rounded text-gold-600">
                         <span class="text-xs font-bold text-slate-600">إعطاء وصول لأرشيف التقارير (عرض ورفع مستنداته هو فقط)</span>
                     </label>
+                    <label class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 cursor-pointer">
+                        <input type="checkbox" name="can_access_tickets" value="1" class="w-4 h-4 rounded text-gold-600">
+                        <span class="text-xs font-bold text-slate-600">إعطاء وصول لتذاكر خدمات الطلاب (المطالبة بالتذاكر وتسليمها)</span>
+                    </label>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 shadow-lg transition-all">إضافة الموظف</button>
                     </div>
@@ -251,6 +255,10 @@
                     <label class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 cursor-pointer">
                         <input type="checkbox" name="can_access_archive" value="1" x-model="current.can_access_archive" class="w-4 h-4 rounded text-gold-600">
                         <span class="text-xs font-bold text-slate-600">إعطاء وصول لأرشيف التقارير (عرض ورفع مستنداته هو فقط)</span>
+                    </label>
+                    <label class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 cursor-pointer">
+                        <input type="checkbox" name="can_access_tickets" value="1" x-model="current.can_access_tickets" class="w-4 h-4 rounded text-gold-600">
+                        <span class="text-xs font-bold text-slate-600">إعطاء وصول لتذاكر خدمات الطلاب (المطالبة بالتذاكر وتسليمها)</span>
                     </label>
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 shadow-lg transition-all">حفظ التعديلات</button>

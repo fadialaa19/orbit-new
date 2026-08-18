@@ -28,6 +28,7 @@
         { key: 'contacts', name: 'رسائل اتصل بنا والآراء', icon: '✉️', color: 'rose' },
         { key: 'xp', name: 'التحكم بنقاط XP للطلاب', icon: '🎮', color: 'gold' },
         { key: 'xp-requests', name: 'طلبات استبدال نقاط XP (متجر الخدمات)', icon: '🛍️', color: 'gold' },
+        { key: 'service-tickets', name: 'تذاكر خدمات الطلاب (تقديمات/سير ذاتية/خطابات)', icon: '🎫', color: 'indigo' },
         { key: 'staff-accounts', name: 'إدارة حسابات نظام مهام الموظفين', icon: '🧑‍💼', color: 'indigo' },
         { key: 'export-reports', name: 'تصدير تقرير بيانات الطلاب الكامل', icon: '📤', color: 'lime' },
         { key: 'financial-reports', name: 'الإدارة المالية والميزانية (إيرادات، مصاريف، تقارير)', icon: '💰', color: 'emerald' },
@@ -36,14 +37,14 @@
 
     // 2️⃣ تصحيح المسميات الافتراضية للأدوار لتطابق الـ keys بالكتب تماماً
     roleDefaults: {
-        super_admin: ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'xp-requests', 'staff-accounts', 'export-reports', 'financial-reports', 'admins'],
+        super_admin: ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'xp-requests', 'service-tickets', 'staff-accounts', 'export-reports', 'financial-reports', 'admins'],
         scholarship_admin: ['dashboard', 'scholarships', 'students', 'applications'],
         support_admin: ['dashboard', 'scholarships-view', 'support', 'communities', 'official-documents', 'announcements', 'contacts']
     },
 
     // الصلاحيات المحددة تلقائياً عند فتح الواجهة لأول مرة (أو المحتفظ بها بعد فشل التحقق)
     addRole: @js(old('form_name') === 'add' ? old('role', 'super_admin') : 'super_admin'),
-    addPermissions: @js(old('form_name') === 'add' ? old('permissions', ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'xp-requests', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']) : ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'xp-requests', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']),
+    addPermissions: @js(old('form_name') === 'add' ? old('permissions', ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'xp-requests', 'service-tickets', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']) : ['dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data', 'students-documents', 'applications', 'support', 'communities', 'official-documents', 'announcements', 'contacts', 'xp', 'xp-requests', 'service-tickets', 'staff-accounts', 'export-reports', 'financial-reports', 'admins']),
     
     // دالة لتحديث الصلاحيات تلقائياً عند تغيير الدور في الإضافة
     updateAddPermissions() {
@@ -188,6 +189,7 @@
                                                 'contacts' => 'اتصل بنا',
                                                 'xp' => 'نقاط XP',
                                                 'xp-requests' => 'طلبات استبدال XP',
+                                                'service-tickets' => 'تذاكر الخدمات',
                                                 'staff-accounts' => 'حسابات الموظفين',
                                                 'export-reports' => 'تصدير التقارير',
                                                 'financial-reports' => 'الإدارة المالية',

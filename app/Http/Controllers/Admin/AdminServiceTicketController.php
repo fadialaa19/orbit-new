@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\ServiceTicket;
+use App\Models\StaffMember;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class AdminServiceTicketController extends Controller
+{
+    public function index(Request $request)
+    {
+        $status = $request->query('status');
+
+        $tickets = ServiceTicket::with(['claimant:id,name', 'creator:id,name'])
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        $staffMembers = StaffMember::where('status', 'active')->orderBy('name')->get();
+
+        $counts = [
+            'pending' => ServiceTicket::where('status', 'pending')->count(),
+            'claimed' => ServiceTicket::where('status', 'claimed')->count(),
+            'submitted' => ServiceTicket::where('status', 'submitted')->count(),
+            'completed' => ServiceTicket::where('status', 'completed')->count(),
+        ];
+
+        return view('admin.service-tickets', compact('tickets', 'staffMembers', 'status', 'counts'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'student_site_id' => 'required|string|max:50',
+            'service_price' => 'nullable|integer|min:0|max:1000000',
+            'student_data_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp,zip|max:8192',
+            'extra_link' => 'nullable|url|max:500',
+            'admin_notes' => 'nullable|string|max:2000',
+            'assign_to' => 'nullable|exists:staff_members,id',
+        ]);
+
+        $studentDataPath = null;
+        if ($request->hasFile('student_data_file')) {
+            $studentDataPath = $request->file('student_data_file')->store('service-tickets/student-data', 'public');
+        }
+
+        $status = 'pending';
+        $claimedBy = null;
+        if (!empty($validated['assign_to'])) {
+            $alreadyBusy = ServiceTicket::where('claimed_by', $validated['assign_to'])
+                ->whereIn('status', ['claimed', 'submitted'])
+                ->exists();
+            if ($alreadyBusy) {
+                return back()->with('error', 'هذا الموظف يشتغل على تذكرة ثانية حالياً، لازم يسلّمها أو تُلغى قبل ما تعيّن له تذكرة جديدة.')->withInput();
+            }
+            $status = 'claimed';
+            $claimedBy = $validated['assign_to'];
+        }
+
+        ServiceTicket::create([
+            'student_site_id' => $validated['student_site_id'],
+            'service_price' => $validated['service_price'] ?? null,
+            'student_data_path' => $studentDataPath,
+            'extra_link' => $validated['extra_link'] ?? null,
+            'admin_notes' => $validated['admin_notes'] ?? null,
+            'status' => $status,
+            'claimed_by' => $claimedBy,
+            'created_by' => Auth::id(),
+        ]);
+
+        return back()->with('success', 'تم إنشاء التذكرة بنجاح');
+    }
+
+    public function assign(Request $request, ServiceTicket $ticket)
+    {
+        $validated = $request->validate([
+            'assign_to' => 'nullable|exists:staff_members,id',
+        ]);
+
+        if (empty($validated['assign_to'])) {
+            $ticket->update(['claimed_by' => null, 'status' => 'pending']);
+            return back()->with('success', 'تم إرجاع التذكرة لمجموعة الطلبات المتاحة');
+        }
+
+        $alreadyBusy = ServiceTicket::where('id', '!=', $ticket->id)
+            ->where('claimed_by', $validated['assign_to'])
+            ->whereIn('status', ['claimed', 'submitted'])
+            ->exists();
+        if ($alreadyBusy) {
+            return back()->with('error', 'هذا الموظف يشتغل على تذكرة ثانية حالياً.');
+        }
+
+        $ticket->update(['claimed_by' => $validated['assign_to'], 'status' => 'claimed']);
+
+        return back()->with('success', 'تم تعيين التذكرة بنجاح');
+    }
+
+    public function approve(ServiceTicket $ticket)
+    {
+        abort_unless($ticket->status === 'submitted', 422);
+
+        $ticket->update(['status' => 'completed']);
+
+        return back()->with('success', 'تم اعتماد التذكرة كمكتملة');
+    }
+
+    public function reject(Request $request, ServiceTicket $ticket)
+    {
+        $validated = $request->validate([
+            'admin_notes' => 'nullable|string|max:2000',
+        ]);
+
+        abort_unless($ticket->status === 'submitted', 422);
+
+        $ticket->update([
+            'status' => 'claimed',
+            'admin_notes' => $validated['admin_notes'] ?? $ticket->admin_notes,
+        ]);
+
+        return back()->with('success', 'تم إرجاع التذكرة للموظف لإعادة العمل عليها');
+    }
+
+    /**
+     * تفريغ ملفات التذاكر المكتملة (بيانات الطالب + التسليمات) - يبقي سجل
+     * التذكرة نفسه للتاريخ، نفس نمط StaffManageController::purgeAllFiles.
+     */
+    public function purgeAllFiles()
+    {
+        $deleted = 0;
+
+        ServiceTicket::where('status', 'completed')
+            ->where(function ($q) {
+                $q->whereNotNull('student_data_path')->orWhereNotNull('deliverable_paths');
+            })
+            ->each(function (ServiceTicket $ticket) use (&$deleted) {
+                if ($ticket->student_data_path) {
+                    Storage::disk('public')->delete($ticket->student_data_path);
+                    $ticket->student_data_path = null;
+                    $deleted++;
+                }
+                if ($ticket->deliverable_paths) {
+                    foreach ($ticket->deliverable_paths as $path) {
+                        Storage::disk('public')->delete($path);
+                        $deleted++;
+                    }
+                    $ticket->deliverable_paths = null;
+                }
+                $ticket->save();
+            });
+
+        return back()->with('success', "تم تفريغ {$deleted} ملف من التذاكر المكتملة نهائياً.");
+    }
+}

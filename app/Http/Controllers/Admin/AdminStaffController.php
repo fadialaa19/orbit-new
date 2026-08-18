@@ -41,6 +41,7 @@ class AdminStaffController extends Controller
             'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
             'show_on_site' => $request->boolean('show_on_site'),
             'can_access_archive' => $request->boolean('can_access_archive'),
+            'can_access_tickets' => $request->boolean('can_access_tickets'),
             'balance' => $validated['balance'] ?? 0,
         ]);
 
@@ -69,6 +70,7 @@ class AdminStaffController extends Controller
             'linked_admin_user_id' => $validated['linked_admin_user_id'] ?? null,
             'show_on_site' => $request->boolean('show_on_site'),
             'can_access_archive' => $request->boolean('can_access_archive'),
+            'can_access_tickets' => $request->boolean('can_access_tickets'),
             'balance' => $validated['balance'] ?? 0,
         ];
 

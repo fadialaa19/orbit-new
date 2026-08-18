@@ -35,6 +35,7 @@ class StaffMember extends Authenticatable
         'whatsapp_url',
         'show_on_site',
         'can_access_archive',
+        'can_access_tickets',
         'balance',
     ];
 
@@ -62,6 +63,7 @@ class StaffMember extends Authenticatable
             'last_seen_at' => 'datetime',
             'show_on_site' => 'boolean',
             'can_access_archive' => 'boolean',
+            'can_access_tickets' => 'boolean',
             'balance' => 'decimal:2',
         ];
     }
@@ -172,6 +174,25 @@ class StaffMember extends Authenticatable
     public function canManageArchive(): bool
     {
         return $this->isManager();
+    }
+
+    /**
+     * "الطلبات المتوفرة حالياً" (تذاكر الخدمات): المدير ومراقب الأداء يشوفوا
+     * الصفحة تلقائياً (المراقب بوضع "عرض فقط" فقط زي لوحة الأداء)، وأي موظف
+     * عادي يحتاج صلاحية can_access_tickets صريحة يمنحها له المدير.
+     */
+    public function canViewTickets(): bool
+    {
+        return $this->isManager() || $this->isMonitor() || $this->can_access_tickets;
+    }
+
+    /**
+     * المطالبة الفعلية بتذكرة وتسليمها محصورة بالمدير أو الموظف صاحب
+     * الصلاحية الصريحة - المراقب يقدر يشوف بس مش يطالب (نفس مبدأ الأرشيف).
+     */
+    public function canClaimTickets(): bool
+    {
+        return $this->isManager() || $this->can_access_tickets;
     }
 
     public function assignedTasks()

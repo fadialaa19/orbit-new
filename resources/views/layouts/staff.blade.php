@@ -74,6 +74,18 @@
                 <span>مهامي</span>
             </a>
 
+            @if($staff && $staff->canViewTickets())
+            <a href="{{ route('staff.tickets.index') }}"
+               class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.tickets.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">
+                <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>الطلبات المتوفرة حالياً</span>
+                @php $availableTicketsCount = \App\Models\ServiceTicket::where('status', 'pending')->count(); @endphp
+                @if($availableTicketsCount > 0)
+                    <span class="mr-auto min-w-[20px] h-5 px-1.5 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">{{ $availableTicketsCount }}</span>
+                @endif
+            </a>
+            @endif
+
             @if($staff && $staff->canViewPerformance())
             <a href="{{ route('staff.manage.index') }}"
                class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.manage.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">

@@ -253,6 +253,16 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::patch('xp-redemptions/services/{service}', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'updateService'])->name('xp-redemptions.services.update');
     });
 
+    // 6️⃣.8 تذاكر خدمات الطلاب (تقديمات/سيرة ذاتية/خطابات تُنجَز يدوياً من الفريق)
+    Route::middleware(['check.permission:service-tickets'])->group(function () {
+        Route::get('service-tickets', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'index'])->name('service-tickets.index');
+        Route::post('service-tickets', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'store'])->name('service-tickets.store');
+        Route::patch('service-tickets/{ticket}/assign', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'assign'])->name('service-tickets.assign');
+        Route::post('service-tickets/{ticket}/approve', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'approve'])->name('service-tickets.approve');
+        Route::post('service-tickets/{ticket}/reject', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'reject'])->name('service-tickets.reject');
+        Route::post('service-tickets/purge-files', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'purgeAllFiles'])->name('service-tickets.purge-files');
+    });
+
     // 7️⃣ إدارة المدراء والصلاحيات + الإعدادات العامة
     Route::middleware(['check.permission:admins'])->group(function () {
         Route::resource('admins', AdminAdminController::class);
@@ -498,5 +508,12 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::put('archive/{document}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'update'])->name('archive.update');
         Route::delete('archive/{document}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'destroy'])->name('archive.destroy');
         Route::post('archive/categories', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'storeCategory'])->name('archive.categories.store');
+
+        // الطلبات المتوفرة حالياً (تذاكر الخدمات) - الوصول محكوم من داخل
+        // الكونترولر (canViewTickets/canClaimTickets)، نفس نمط الأرشيف
+        Route::get('tickets', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'index'])->name('tickets.index');
+        Route::post('tickets/{ticket}/claim', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'claim'])->name('tickets.claim');
+        Route::post('tickets/{ticket}/release', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'release'])->name('tickets.release');
+        Route::post('tickets/{ticket}/submit', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'submit'])->name('tickets.submit');
     });
 });

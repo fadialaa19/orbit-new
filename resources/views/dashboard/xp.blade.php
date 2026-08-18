@@ -31,6 +31,18 @@
             <p class="text-slate-500 dark:text-navy-300 font-bold mt-2">{{ __('كل شي تحتاج تعرفه عن نظام النقاط بأوربيت، وكيف تستفيد منه') }}</p>
         </div>
 
+        @if(session('success'))
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)" class="mb-6 p-4 bg-emerald-500 text-white rounded-2xl text-sm font-bold flex items-center gap-2">
+            ✅ {{ session('success') }}
+        </div>
+        @endif
+
+        @if(session('error'))
+        <div class="mb-6 p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl text-sm font-bold">
+            ⚠️ {{ session('error') }}
+        </div>
+        @endif
+
         {{-- بطاقة المستوى والوقت --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 shadow-sm border border-slate-100 dark:border-navy-700">
@@ -79,9 +91,118 @@
                     <p class="text-xs font-bold text-slate-500 dark:text-navy-300 leading-relaxed">{{ __('كل ساعة فعلية تقضيها متصفح الموقع (مش مجرد فاتح تاب وغير موجود) بتضيفلك 25 نقطة تلقائياً بدون أي إجراء منك.') }}</p>
                 </div>
                 <div class="bg-slate-50 dark:bg-navy-900 rounded-3xl p-6 border border-slate-100 dark:border-navy-700">
-                    <span class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">🏆</span>
-                    <p class="font-black text-slate-800 dark:text-navy-100 mb-2">{{ __('كل 1000 XP = تقديم مجاني') }}</p>
-                    <p class="text-xs font-bold text-slate-500 dark:text-navy-300 leading-relaxed">{{ __('كل ما توصل لعتبة 1000 نقطة جديدة (1000، 2000، 3000...) بيتفتح لك تقديم مجاني على منحة من طرف فريقنا - بيتواصل معك فريق الدعم مباشرة.') }}</p>
+                    <span class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">🛍️</span>
+                    <p class="font-black text-slate-800 dark:text-navy-100 mb-2">{{ __('استبدل نقاطك بخدمات حقيقية') }}</p>
+                    <p class="text-xs font-bold text-slate-500 dark:text-navy-300 leading-relaxed">{{ __('من تقديم مجاني على منحة لحد كتابة سيرة ذاتية وخطابات - شوف متجر الخدمات تحت واختر يلي يناسبك.') }}</p>
+                </div>
+            </div>
+        </div>
+
+        {{-- متجر استبدال النقاط --}}
+        <div class="bg-white dark:bg-navy-800 rounded-[2.5rem] p-8 shadow-sm border border-slate-100 dark:border-navy-700 mb-8"
+             x-data="{
+                confirmOpen: false,
+                selected: { id: null, name: '', cost: 0, icon: '' },
+                notes: '',
+                openConfirm(service) {
+                    this.selected = service;
+                    this.notes = '';
+                    this.confirmOpen = true;
+                }
+             }">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="font-black text-slate-800 dark:text-navy-100 text-lg">🛍️ {{ __('متجر استبدال النقاط') }}</h3>
+                <span class="text-xs font-black text-gold-600 bg-gold-50 dark:bg-navy-900 px-3 py-1.5 rounded-xl">⚡ {{ $user->xp }} XP</span>
+            </div>
+            <p class="text-xs font-bold text-slate-400 dark:text-navy-300 mb-6">{{ __('اختر خدمة وادفع تكلفتها من رصيد نقاطك - فريقنا بيتواصل معك بعد إرسال الطلب مباشرة') }}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                @forelse($redemptionServices as $service)
+                    @php $unlocked = $user->xp >= $service->xp_cost; @endphp
+                    <div class="rounded-3xl p-5 border-2 transition-all {{ $unlocked ? 'border-gold-200 dark:border-gold-700 bg-gold-50/40 dark:bg-navy-900' : 'border-slate-100 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 opacity-70' }}">
+                        <span class="text-3xl">{{ $service->icon }}</span>
+                        <p class="font-black text-slate-800 dark:text-navy-100 text-sm mt-3 mb-1">{{ $service->name }}</p>
+                        <p class="text-[11px] font-bold text-slate-500 dark:text-navy-300 leading-relaxed mb-4 min-h-[2.5rem]">{{ $service->description }}</p>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-black {{ $unlocked ? 'text-gold-600' : 'text-slate-400' }}">⚡ {{ $service->xp_cost }} XP</span>
+                        </div>
+                        @if($unlocked)
+                            <button type="button" @click="openConfirm({ id: {{ $service->id }}, name: @js($service->name), cost: {{ $service->xp_cost }}, icon: @js($service->icon) })"
+                                    class="w-full bg-gold-600 text-white py-2.5 rounded-xl font-black text-xs hover:bg-gold-700 transition-all">
+                                {{ __('استبدال الآن') }}
+                            </button>
+                        @else
+                            <div class="w-full bg-slate-100 dark:bg-navy-800 text-slate-400 dark:text-navy-400 py-2.5 rounded-xl font-black text-xs text-center">
+                                {{ __('ناقصك :xp XP', ['xp' => $service->xp_cost - $user->xp]) }}
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    <p class="col-span-full text-center text-slate-400 font-bold text-sm py-6">{{ __('لا توجد خدمات متاحة حالياً') }}</p>
+                @endforelse
+            </div>
+
+            @if($redemptionRequests->isNotEmpty())
+            <div class="mt-8 pt-6 border-t border-slate-100 dark:border-navy-700">
+                <h4 class="font-black text-slate-700 dark:text-navy-100 text-sm mb-4">{{ __('طلباتك السابقة') }}</h4>
+                <div class="space-y-2">
+                    @php
+                        $reqStatusMap = [
+                            'pending' => [__('قيد الانتظار'), 'amber'],
+                            'in_progress' => [__('جاري العمل'), 'sky'],
+                            'completed' => [__('مكتملة'), 'emerald'],
+                            'rejected' => [__('مرفوضة - استرجعت نقاطك'), 'rose'],
+                        ];
+                    @endphp
+                    @foreach($redemptionRequests as $req)
+                        @php [$rLabel, $rColor] = $reqStatusMap[$req->status] ?? [$req->status, 'slate']; @endphp
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-navy-900 border border-slate-100 dark:border-navy-700">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="text-lg shrink-0">{{ $req->service?->icon ?? '🎁' }}</span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-black text-slate-700 dark:text-navy-100 truncate">{{ $req->service_name_snapshot }}</p>
+                                    <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold">{{ $req->created_at->diffForHumans() }}</p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-black bg-{{ $rColor }}-100 text-{{ $rColor }}-600">{{ $rLabel }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
+
+            {{-- مودال تأكيد الاستبدال --}}
+            <div x-show="confirmOpen" x-cloak class="fixed inset-0 z-[100]">
+                <div @click="confirmOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
+                <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
+                    <div x-show="confirmOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100" class="bg-white dark:bg-navy-800 rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
+                        <div class="p-6 border-b border-slate-100 dark:border-navy-700 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl" x-text="selected.icon"></span>
+                                <div>
+                                    <h3 class="font-black text-slate-900 dark:text-navy-100" x-text="selected.name"></h3>
+                                    <p class="text-xs font-bold text-gold-600" x-text="'⚡ ' + selected.cost + ' XP'"></p>
+                                </div>
+                            </div>
+                            <button @click="confirmOpen = false" class="p-2 hover:bg-slate-50 dark:hover:bg-navy-700 rounded-xl transition">
+                                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                        </div>
+                        <form action="{{ route('dashboard.xp.redeem') }}" method="POST" class="p-6 space-y-4">
+                            @csrf
+                            <input type="hidden" name="service_id" :value="selected.id">
+                            <div>
+                                <label class="block text-[11px] font-black text-slate-400 dark:text-navy-300 uppercase tracking-widest mb-2">{{ __('تفاصيل إضافية (اختياري)') }}</label>
+                                <textarea name="notes" x-model="notes" rows="3" placeholder="{{ __('مثلاً: اسم المنحة اللي بدك تقدم عليها...') }}"
+                                          class="w-full bg-slate-50 dark:bg-navy-900 border-2 border-slate-100 dark:border-navy-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-navy-100 focus:border-gold-500 outline-none transition"></textarea>
+                            </div>
+                            <p class="text-[11px] font-bold text-slate-400 dark:text-navy-300">{{ __('بمجرد الإرسال بينخصم الرصيد فوراً وبيتواصل معك فريقنا قريباً.') }}</p>
+                            <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">
+                                {{ __('تأكيد الطلب') }}
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

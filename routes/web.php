@@ -245,6 +245,14 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::post('xp/{student}/adjust', [\App\Http\Controllers\Admin\AdminXpController::class, 'adjust'])->name('xp.adjust');
     });
 
+    // 6️⃣.7 إدارة طلبات استبدال نقاط XP (متجر الخدمات)
+    Route::middleware(['check.permission:xp-requests'])->group(function () {
+        Route::get('xp-redemptions', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'index'])->name('xp-redemptions.index');
+        Route::patch('xp-redemptions/{redemptionRequest}', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'updateStatus'])->name('xp-redemptions.update-status');
+        Route::post('xp-redemptions/services', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'storeService'])->name('xp-redemptions.services.store');
+        Route::patch('xp-redemptions/services/{service}', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'updateService'])->name('xp-redemptions.services.update');
+    });
+
     // 7️⃣ إدارة المدراء والصلاحيات + الإعدادات العامة
     Route::middleware(['check.permission:admins'])->group(function () {
         Route::resource('admins', AdminAdminController::class);
@@ -306,6 +314,7 @@ Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.stude
     Route::post('/scholarships/match-scores', [StudentDashboardController::class, 'computeMatchScores'])->middleware('throttle:match-scores')->name('scholarships.match-scores');
     Route::post('/xp-heartbeat', [StudentDashboardController::class, 'xpHeartbeat'])->middleware('throttle:xp-heartbeat')->name('xp-heartbeat');
     Route::get('/xp', [StudentDashboardController::class, 'xp'])->name('xp');
+    Route::post('/xp/redeem', [StudentDashboardController::class, 'redeemXp'])->name('xp.redeem');
     Route::get('/my-applications', [\App\Http\Controllers\UserApplicationController::class, 'index'])->name('applications');
 
     Route::get('/services', [StudentDashboardController::class, 'services'])->name('services');

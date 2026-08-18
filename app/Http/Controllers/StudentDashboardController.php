@@ -237,7 +237,58 @@ class StudentDashboardController extends Controller
 
         $transactions = $user->xpTransactions()->with('admin:id,name')->latest()->paginate(15);
 
-        return view('dashboard.xp', compact('user', 'currentLevel', 'xpInCurrentLevel', 'xpRemaining', 'progressPercentage', 'transactions'));
+        $redemptionServices = \App\Models\XpRedemptionService::where('is_active', true)->orderBy('sort_order')->get();
+        $redemptionRequests = \App\Models\XpRedemptionRequest::where('user_id', $user->id)->with('service:id,name,icon')->latest()->get();
+
+        return view('dashboard.xp', compact('user', 'currentLevel', 'xpInCurrentLevel', 'xpRemaining', 'progressPercentage', 'transactions', 'redemptionServices', 'redemptionRequests'));
+    }
+
+    /**
+     * الطالب يطلب استبدال نقاطه بخدمة من متجر الخدمات (تقديم مجاني/سيرة
+     * ذاتية/خطاب نية/خطاب توصية). ينخصم السعر فوراً وقت الطلب (زي أي عملية
+     * شراء بنقاط) لمنع الطلب المتكرر لنفس الرصيد قبل ما الإدارة تعالجه.
+     */
+    public function redeemXp(Request $request, \App\Services\XpService $xpService)
+    {
+        if (!\App\Models\Setting::get('xp_enabled', true)) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'service_id' => 'required|exists:xp_redemption_services,id',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        $user = Auth::user();
+        $service = \App\Models\XpRedemptionService::where('is_active', true)->findOrFail($validated['service_id']);
+
+        if ($user->xp < $service->xp_cost) {
+            return back()->with('error', 'رصيدك من نقاط XP غير كافٍ لطلب هذه الخدمة.');
+        }
+
+        $redemptionRequest = \App\Models\XpRedemptionRequest::create([
+            'user_id' => $user->id,
+            'service_id' => $service->id,
+            'service_name_snapshot' => $service->name,
+            'xp_cost_snapshot' => $service->xp_cost,
+            'status' => 'pending',
+            'student_notes' => $validated['notes'] ?? null,
+        ]);
+
+        $xpService->award($user, -$service->xp_cost, 'استبدال نقاط: ' . $service->name);
+
+        try {
+            $admins = User::where('role', 'super_admin')
+                ->orWhereJsonContains('permissions', 'xp-requests')
+                ->get();
+            foreach ($admins as $admin) {
+                $admin->notify(new \App\Notifications\NewXpRedemptionRequestNotification($redemptionRequest));
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning('Failed to notify admins of new XP redemption request: ' . $e->getMessage());
+        }
+
+        return back()->with('success', 'تم إرسال طلبك بنجاح! فريقنا سيتواصل معك قريباً.');
     }
 
     public function show(Scholarship $scholarship)

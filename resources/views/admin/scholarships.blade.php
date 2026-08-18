@@ -41,7 +41,7 @@
         @endif
     </div>
 
-    <div x-show="activeTab === 'list'" x-transition class="bg-white rounded-[2rem] shadow-sm border border-slate-50 overflow-hidden">
+    <div x-show="activeTab === 'list'" class="bg-white rounded-[2rem] shadow-sm border border-slate-50 overflow-hidden">
         <div class="p-6 border-b border-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h2 class="text-sm font-black text-slate-700">قائمة المنح المنشورة بالموقع</h2>
             <div class="flex items-center gap-3">
@@ -131,7 +131,7 @@
     </div>
 
     @if($canEditScholarships)
-    <div x-show="activeTab === 'builder'" x-transition class="bg-white rounded-[2rem] shadow-sm border border-slate-50 overflow-hidden">
+    <div x-show="activeTab === 'builder'" class="bg-white rounded-[2rem] shadow-sm border border-slate-50 overflow-hidden">
         <form action="{{ route('admin.scholarships.store') }}" method="POST" id="scholarshipForm" enctype="multipart/form-data">
             @csrf
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-slate-100">
@@ -390,7 +390,7 @@
     /* تنسيقات مخصصة ومحسنة لمحرر الـ Quill ليظهر بمظهر الـ Word والاحترافي */
     .word-editor-card { display: flex; flex-direction: column; }
     .word-editor-card .editor-container { position: relative; width: 100%; }
-    .word-editor-card .ql-toolbar.ql-snow { border: 1px solid rgba(15, 23, 42, 0.06) !important; background: #f8fafc !important; border-top-left-radius: 0.75rem !important; border-top-right-radius: 0.75rem !important; text-align: right; direction: rtl; padding: 10px !important; }
+    .word-editor-card .ql-toolbar.ql-snow { border: 1px solid rgba(15, 23, 42, 0.06) !important; background: #f8fafc !important; border-top-left-radius: 0.75rem !important; border-top-right-radius: 0.75rem !important; padding: 10px !important; }
     .word-editor-card .ql-container.ql-snow { border: 1px solid rgba(15, 23, 42, 0.06) !important; border-top: none !important; border-bottom-left-radius: 0.75rem !important; border-bottom-right-radius: 0.75rem !important; min-height: 180px; max-height: 400px; overflow-y: auto; background: #ffffff; }
     .word-editor-card .ql-editor { direction: rtl; text-align: right; font-size: 0.9rem; font-weight: 600; line-height: 1.7; color: #334155; padding: 16px !important; }
     .word-editor-card .ql-editor.ql-blank::before { left: auto !important; right: 16px !important; text-align: right; direction: rtl; color: #cbd5e1; font-style: normal; }

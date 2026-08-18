@@ -287,7 +287,7 @@
   /* [تحتفظ بنفس التنسيقات والـ CSS الخاصة بـ Quill والموجودة في ملفك لضمان تجربة مستخدم أنيقة] */
   .word-editor-card { display: flex; flex-direction: column; }
   .word-editor-card .editor-container { position: relative; width: 100%; }
-  .word-editor-card .ql-toolbar.ql-snow { border: 1px solid rgba(15, 23, 42, 0.08) !important; background: #f8fafc !important; border-top-left-radius: 0.75rem !important; border-top-right-radius: 0.75rem !important; text-align: right; direction: rtl; padding: 8px !important; }
+  .word-editor-card .ql-toolbar.ql-snow { border: 1px solid rgba(15, 23, 42, 0.08) !important; background: #f8fafc !important; border-top-left-radius: 0.75rem !important; border-top-right-radius: 0.75rem !important; padding: 8px !important; }
   .word-editor-card .ql-container.ql-snow { border: 1px solid rgba(15, 23, 42, 0.08) !important; border-top: none !important; border-bottom-left-radius: 0.75rem !important; border-bottom-right-radius: 0.75rem !important; min-height: 180px; max-height: 400px; overflow-y: auto; background: #ffffff; }
   .word-editor-card .ql-editor { direction: rtl; text-align: right; font-size: 0.9rem; font-weight: 600; line-height: 1.7; color: #334155; padding: 14px !important; }
   .word-editor-card .ql-editor img { max-width: 100%; height: auto; border-radius: 0.5rem; }

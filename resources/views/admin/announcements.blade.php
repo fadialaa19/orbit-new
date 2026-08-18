@@ -4,6 +4,8 @@
 @section('breadcrumb', 'لوحة الإعلانات')
 
 @section('content')
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
 <div x-data="{
     showModal: false,
     editMode: false,
@@ -27,7 +29,7 @@
             <h1 class="text-2xl font-black text-slate-900">لوحة الإعلانات</h1>
             <p class="text-xs font-bold text-slate-400 mt-1">إعلانات تظهر بشكل بارز أعلى لوحة تحكم الطالب (نتائج، مواعيد، تنبيهات رسمية...)</p>
         </div>
-        <button @click="showModal = true; editMode = false; currentAnnouncement = { icon: '', title: '', body: '', content: '', image: '', link_url: '', type: 'info', sort_order: 0 };"
+        <button @click="showModal = true; editMode = false; currentAnnouncement = { icon: '', title: '', body: '', content: '', image: '', link_url: '', type: 'info', sort_order: 0 }; $nextTick(() => setAnnouncementQuillHtml(''));"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             إضافة إعلان جديد
@@ -95,7 +97,7 @@
                         </td>
                         <td class="p-6">
                             <div class="flex items-center gap-2">
-                                <button @click="showModal = true; editMode = true; currentAnnouncement = {{ json_encode(array_merge($announcement->only(['id','icon','title','body','content','link_url','type','sort_order']), ['image' => $announcement->image]), JSON_UNESCAPED_UNICODE) }};"
+                                <button @click="showModal = true; editMode = true; currentAnnouncement = {{ json_encode(array_merge($announcement->only(['id','icon','title','body','content','link_url','type','sort_order']), ['image' => $announcement->image]), JSON_UNESCAPED_UNICODE) }}; $nextTick(() => setAnnouncementQuillHtml(currentAnnouncement.content || ''));"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
@@ -175,11 +177,11 @@
                                       class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                         </div>
 
-                        <div>
+                        <div class="word-editor-card">
                             <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">المحتوى الكامل (يظهر بصفحة الإعلان المستقلة فقط - اختياري)</label>
-                            <textarea name="content" x-model="currentAnnouncement.content" rows="6"
-                                      placeholder="التفاصيل الكاملة للإعلان... لو تركته فارغاً، بيظهر النص المختصر فقط بصفحة الإعلان."
-                                      class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                            <p class="text-[9px] text-slate-400 mb-2">تقدر تضيف روابط وصور وعناوين وتنسيق داخل النص من شريط الأدوات. لو تركته فارغاً، بيظهر النص المختصر فقط بصفحة الإعلان.</p>
+                            <div class="editor-container"><div id="announcement_content_editor" class="quill-editor"></div></div>
+                            <input type="hidden" name="content" id="announcement_content_input" x-ref="contentInput">
                         </div>
 
                         <div>
@@ -217,6 +219,15 @@
     </div>
 </div>
 
+<style>
+    .word-editor-card .editor-container { position: relative; width: 100%; }
+    .word-editor-card .ql-toolbar.ql-snow { border: 1px solid rgba(15, 23, 42, 0.06) !important; background: #f8fafc !important; border-top-left-radius: 0.75rem !important; border-top-right-radius: 0.75rem !important; padding: 8px !important; }
+    .word-editor-card .ql-container.ql-snow { border: 1px solid rgba(15, 23, 42, 0.06) !important; border-top: none !important; border-bottom-left-radius: 0.75rem !important; border-bottom-right-radius: 0.75rem !important; min-height: 130px; max-height: 300px; overflow-y: auto; background: #ffffff; }
+    .word-editor-card .ql-editor { direction: rtl; text-align: right; font-size: 0.85rem; font-weight: 600; line-height: 1.7; color: #334155; padding: 12px !important; }
+    .word-editor-card .ql-editor.ql-blank::before { left: auto !important; right: 12px !important; text-align: right; direction: rtl; color: #cbd5e1; font-style: normal; }
+    .word-editor-card .ql-editor img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+</style>
+
 <script>
 // نتحقق من صيغة HEIC/HEIF (صيغة كاميرا آيفون الافتراضية) بدري لأن المتصفح
 // والسيرفر ما بيقدروا يعرضوها، فبدل رفض غامض نوقفها برسالة واضحة للأدمن.
@@ -233,5 +244,83 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+let announcementQuill = null;
+
+function initAnnouncementQuill() {
+    const container = document.querySelector('#announcement_content_editor');
+    if (!container || announcementQuill) return;
+
+    announcementQuill = new Quill('#announcement_content_editor', {
+        theme: 'snow',
+        dir: 'rtl',
+        placeholder: 'التفاصيل الكاملة للإعلان...',
+        modules: {
+            toolbar: {
+                container: [
+                    [{ 'header': [1, 2, 3, false] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                    ['link', 'image'],
+                    ['clean']
+                ],
+                handlers: { image: uploadAnnouncementEditorImage }
+            }
+        }
+    });
+
+    announcementQuill.on('text-change', () => {
+        document.querySelector('#announcement_content_input').value = announcementQuill.root.innerHTML;
+    });
+}
+
+function setAnnouncementQuillHtml(html) {
+    initAnnouncementQuill();
+    if (!announcementQuill) return;
+    announcementQuill.root.innerHTML = html || '';
+    document.querySelector('#announcement_content_input').value = html || '';
+}
+
+function uploadAnnouncementEditorImage() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+
+        const isHeic = /\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type || '');
+        if (isHeic) {
+            alert('صيغة HEIC (صيغة صور آيفون الافتراضية) غير مدعومة. من فضلك حوّل الصورة إلى JPEG أو PNG أولاً ثم أعد رفعها.');
+            return;
+        }
+
+        const range = announcementQuill.getSelection(true);
+        const formData = new FormData();
+        formData.append('image', file);
+
+        try {
+            const response = await fetch("{{ route('admin.announcements.rich-text.upload-image') }}", {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') },
+                body: formData
+            });
+            const data = await response.json();
+            if (response.ok && data.url) {
+                announcementQuill.insertEmbed(range.index, 'image', data.url, 'user');
+                announcementQuill.setSelection(range.index + 1);
+                document.querySelector('#announcement_content_input').value = announcementQuill.root.innerHTML;
+            } else {
+                alert(data.message || 'تعذّر رفع الصورة، الرجاء المحاولة مجدداً.');
+            }
+        } catch (error) {
+            console.error('Image upload error:', error);
+            alert('حدث خطأ أثناء رفع الصورة، تحقق من الاتصال بالشبكة.');
+        }
+    };
+    input.click();
+}
+
+document.addEventListener('DOMContentLoaded', initAnnouncementQuill);
 </script>
 @endsection

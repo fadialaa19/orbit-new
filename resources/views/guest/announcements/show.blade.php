@@ -46,9 +46,15 @@
             @endif
 
             <div class="p-8 md:p-10">
-                <div class="prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose whitespace-pre-line">
-                    {{ $announcement->content ?: $announcement->body }}
-                </div>
+                @if($announcement->content)
+                    <div class="prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose">
+                        {!! $announcement->content !!}
+                    </div>
+                @else
+                    <div class="prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose whitespace-pre-line">
+                        {{ $announcement->body }}
+                    </div>
+                @endif
 
                 <div class="flex flex-wrap items-center gap-3 mt-8 pt-8 border-t border-slate-50 dark:border-navy-700">
                     @if($announcement->link_url)

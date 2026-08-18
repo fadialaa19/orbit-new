@@ -78,9 +78,15 @@
                                             </div>
                                         @endif
 
-                                        <p class="text-slate-600 dark:text-navy-200 text-sm font-bold leading-relaxed whitespace-pre-line">
-                                            {{ $announcement->content ?: $announcement->body }}
-                                        </p>
+                                        @if($announcement->content)
+                                            <div class="prose prose-sm max-w-none text-slate-600 dark:text-navy-200 text-sm font-bold leading-relaxed">
+                                                {!! $announcement->content !!}
+                                            </div>
+                                        @else
+                                            <p class="text-slate-600 dark:text-navy-200 text-sm font-bold leading-relaxed whitespace-pre-line">
+                                                {{ $announcement->body }}
+                                            </p>
+                                        @endif
 
                                         <div class="flex items-center gap-3 pt-1">
                                             <a href="{{ route('guest.announcements.show', $announcement) }}" class="inline-flex items-center gap-1.5 text-xs font-black text-gold-600 hover:gap-2.5 transition-all">

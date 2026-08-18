@@ -236,6 +236,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::middleware(['check.permission:announcements,support'])->group(function () {
         Route::resource('announcements', \App\Http\Controllers\Admin\AdminAnnouncementController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::patch('announcements/{announcement}/toggle', [\App\Http\Controllers\Admin\AdminAnnouncementController::class, 'toggleStatus'])->name('announcements.toggle');
+        Route::post('announcements/rich-text/upload-image', [\App\Http\Controllers\Admin\AnnouncementRichTextUploadController::class, 'uploadImage'])->name('announcements.rich-text.upload-image');
     });
 
     // 6️⃣.6 التحكم بنقاط XP للطلاب

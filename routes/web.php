@@ -508,6 +508,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::put('archive/{document}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'update'])->name('archive.update');
         Route::delete('archive/{document}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'destroy'])->name('archive.destroy');
         Route::post('archive/categories', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'storeCategory'])->name('archive.categories.store');
+        Route::put('archive/categories/{category}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'updateCategory'])->name('archive.categories.update');
+        Route::post('archive/categories/{category}/share', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'shareFolder'])->name('archive.categories.share');
 
         // الطلبات المتوفرة حالياً (تذاكر الخدمات) - الوصول محكوم من داخل
         // الكونترولر (canViewTickets/canClaimTickets)، نفس نمط الأرشيف

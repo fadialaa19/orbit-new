@@ -159,21 +159,66 @@ class StaffMember extends Authenticatable
     }
 
     /**
-     * المدير يملك وصولاً كاملاً للأرشيف تلقائياً؛ أي موظف عادي يحتاج صلاحية
-     * can_access_archive صريحة يمنحها له المدير من صفحة إدارة الموظفين.
+     * المدير يملك وصولاً كاملاً للأرشيف تلقائياً؛ أي موظف عادي إما يملك
+     * صلاحية can_access_archive العامة (القديمة - عرض كل شي)، أو تمت
+     * مشاركة فولدر واحد ع الأقل معه صراحة (النمط الجديد على طراز Drive).
      */
     public function canAccessArchive(): bool
     {
-        return $this->isManager() || $this->can_access_archive;
+        return $this->isManager()
+            || $this->can_access_archive
+            || $this->hasArchiveManagePermissionViaAdmin()
+            || $this->archiveFolderPermissions()->where('can_view', true)->exists();
     }
 
     /**
-     * إدارة الأرشيف بالكامل (تعديل/حذف أي عنصر، إدارة الأقسام) محصورة
-     * بالمدير - الموظف صاحب صلاحية العرض يقدر يرفع مستنداته هو بس.
+     * إدارة الأرشيف بالكامل (إنشاء/تعديل الفولدرات، مشاركتها، تعديل/حذف أي
+     * مستند بأي فولدر) محصورة بالمدير، أو بأي أدمن مُنح صلاحية
+     * "archive-manage" الجديدة من صفحة المدراء (عبر حسابه الموظف المرتبط).
      */
     public function canManageArchive(): bool
     {
-        return $this->isManager();
+        return $this->isManager() || $this->hasArchiveManagePermissionViaAdmin();
+    }
+
+    private function hasArchiveManagePermissionViaAdmin(): bool
+    {
+        if (!$this->linked_admin_user_id) {
+            return false;
+        }
+
+        $admin = $this->linkedAdmin;
+
+        return $admin && ($admin->role === 'super_admin' || in_array('archive-manage', $admin->permissions ?? []));
+    }
+
+    public function archiveFolderPermissions()
+    {
+        return $this->hasMany(ArchiveFolderPermission::class);
+    }
+
+    public function canViewFolder(ArchiveCategory $folder): bool
+    {
+        if ($this->canManageArchive() || $this->can_access_archive) {
+            return true;
+        }
+
+        return (bool) $folder->permissionFor($this)?->can_view;
+    }
+
+    public function canAddToFolder(ArchiveCategory $folder): bool
+    {
+        return $this->canManageArchive() || (bool) $folder->permissionFor($this)?->can_add;
+    }
+
+    public function canEditInFolder(ArchiveCategory $folder): bool
+    {
+        return $this->canManageArchive() || (bool) $folder->permissionFor($this)?->can_edit;
+    }
+
+    public function canDeleteInFolder(ArchiveCategory $folder): bool
+    {
+        return $this->canManageArchive() || (bool) $folder->permissionFor($this)?->can_delete;
     }
 
     /**

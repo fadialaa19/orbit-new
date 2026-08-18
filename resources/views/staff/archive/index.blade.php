@@ -9,16 +9,22 @@
     categoryModal: false,
     editModal: false,
     editDoc: {},
-    openEdit(doc) { this.editDoc = doc; this.editModal = true; }
+    folderModal: false,
+    folderEditing: {},
+    shareModal: false,
+    shareFolder: {},
+    openEdit(doc) { this.editDoc = doc; this.editModal = true; },
+    openFolderEdit(folder) { this.folderEditing = folder; this.folderModal = true; },
+    openShare(folder) { this.shareFolder = folder; this.shareModal = true; }
 }">
     <div class="flex items-center justify-between flex-wrap gap-3">
         <div>
             <h1 class="text-xl font-black text-slate-800">الأرشيف</h1>
-            <p class="text-[11px] text-slate-400 font-bold mt-1">تقارير ومستندات العمل، مصنّفة حسب القسم</p>
+            <p class="text-[11px] text-slate-400 font-bold mt-1">فولدرات التقارير والمستندات - زي درايف بالضبط، كل فولدر يشارك مع اللي بدك إياه</p>
         </div>
         <div class="flex items-center gap-2">
             @if($member->canManageArchive())
-                <button @click="categoryModal = true" class="px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-black transition-all">+ قسم جديد</button>
+                <button @click="folderEditing = {}; folderModal = true" class="px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-black transition-all">+ فولدر جديد</button>
             @endif
             <button @click="uploadModal = true" class="px-4 py-2.5 bg-gold-600 hover:bg-gold-700 text-white rounded-xl text-xs font-black transition-all">📤 رفع مستند</button>
         </div>
@@ -27,6 +33,43 @@
     @if(session('success'))
         <div class="bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-2xl p-4 text-sm font-bold">{{ session('success') }}</div>
     @endif
+    @if($errors->any())
+        <div class="bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl p-4 text-sm font-bold space-y-1">
+            @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+        </div>
+    @endif
+
+    {{-- شبكة الفولدرات --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        @forelse($folders as $folder)
+        <div class="bg-white rounded-[1.75rem] border border-slate-100 shadow-sm overflow-hidden group">
+            <a href="{{ route('staff.archive.index', ['category' => $folder->id]) }}" class="block">
+                <div class="h-24 bg-gradient-to-br from-navy-100 to-slate-100 relative overflow-hidden">
+                    @if($folder->cover_image_url)
+                        <img src="{{ $folder->cover_image_url }}" class="w-full h-full object-cover">
+                    @else
+                        <div class="w-full h-full flex items-center justify-center text-4xl opacity-40">🗂️</div>
+                    @endif
+                </div>
+                <div class="p-4">
+                    <p class="font-black text-sm text-slate-800 truncate">{{ $folder->name }}</p>
+                    @if($folder->description)
+                        <p class="text-[11px] text-slate-400 font-bold mt-1 line-clamp-2">{{ $folder->description }}</p>
+                    @endif
+                    <p class="text-[10px] text-slate-300 font-bold mt-2">{{ $folder->documents_count }} مستند</p>
+                </div>
+            </a>
+            @if($member->canManageArchive())
+            <div class="px-4 pb-4 flex gap-2">
+                <button @click="openFolderEdit({{ Illuminate\Support\Js::from(['id' => $folder->id, 'name' => $folder->name, 'description' => $folder->description]) }})" class="flex-1 text-[10px] font-black bg-slate-50 text-slate-500 py-2 rounded-lg hover:bg-slate-100 transition">✏️ تعديل</button>
+                <button @click="openShare({{ Illuminate\Support\Js::from(['id' => $folder->id, 'name' => $folder->name, 'grants' => $folder->permissions->map(fn($p) => ['staff_member_id' => $p->staff_member_id, 'can_view' => $p->can_view, 'can_edit' => $p->can_edit, 'can_add' => $p->can_add, 'can_delete' => $p->can_delete])->values()]) }})" class="flex-1 text-[10px] font-black bg-navy-50 text-navy-700 py-2 rounded-lg hover:bg-navy-100 transition">👥 مشاركة</button>
+            </div>
+            @endif
+        </div>
+        @empty
+        <p class="col-span-full text-center text-xs font-bold text-slate-400 py-8">لا توجد فولدرات بعد.</p>
+        @endforelse
+    </div>
 
     {{-- فلاتر --}}
     <form method="GET" class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
@@ -40,9 +83,9 @@
         </select>
         @endif
         <select name="category" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
-            <option value="">كل الأقسام</option>
-            @foreach($categories as $cat)
-                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+            <option value="">كل الفولدرات</option>
+            @foreach($folders as $folder)
+                <option value="{{ $folder->id }}" {{ request('category') == $folder->id ? 'selected' : '' }}>{{ $folder->name }}</option>
             @endforeach
         </select>
         <input type="date" name="from" value="{{ request('from') }}" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300" placeholder="من تاريخ">
@@ -57,7 +100,7 @@
                 <thead class="bg-slate-50/50">
                     <tr>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">العنوان</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">القسم</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الفولدر</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الموظف</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">التاريخ</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">التقييم</th>
@@ -91,8 +134,10 @@
                                 @if($doc->external_link)
                                     <a href="{{ $doc->external_link }}" target="_blank" class="p-2 bg-slate-50 hover:bg-navy-100 text-slate-400 hover:text-navy-700 rounded-xl border transition-all" title="فتح الرابط">🔗</a>
                                 @endif
-                                @if($member->canManageArchive())
+                                @if($member->canEditInFolder($doc->category))
                                     <button @click="openEdit({{ Illuminate\Support\Js::from(['id' => $doc->id, 'title' => $doc->title, 'category_id' => $doc->category_id, 'rating' => $doc->rating, 'rating_note' => $doc->rating_note]) }})" class="p-2 bg-slate-50 hover:bg-gold-100 hover:text-gold-600 text-slate-400 rounded-xl border transition-all">✏️</button>
+                                @endif
+                                @if($member->canDeleteInFolder($doc->category))
                                     <form action="{{ route('staff.archive.destroy', $doc) }}" method="POST" onsubmit="return confirm('حذف هذا المستند نهائياً؟')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="p-2 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 text-slate-400 rounded-xl border transition-all">🗑️</button>
@@ -128,10 +173,12 @@
                         <input type="text" name="title" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">القسم</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الفولدر</label>
                         <select name="category_id" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                            @foreach($folders as $folder)
+                                @if($member->canAddToFolder($folder))
+                                    <option value="{{ $folder->id }}">{{ $folder->name }}</option>
+                                @endif
                             @endforeach
                         </select>
                     </div>
@@ -182,24 +229,84 @@
         </div>
     </div>
 
-    {{-- مودال قسم جديد --}}
     @if($member->canManageArchive())
-    <div x-show="categoryModal" x-cloak class="fixed inset-0 z-[100]">
-        <div @click="categoryModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+    {{-- مودال إنشاء/تعديل فولدر --}}
+    <div x-show="folderModal" x-cloak class="fixed inset-0 z-[100]">
+        <div @click="folderModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
-            <div x-show="categoryModal" x-transition class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm pointer-events-auto">
+            <div x-show="folderModal" x-transition class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="font-black text-lg text-slate-900">قسم أرشيف جديد</h3>
-                    <button @click="categoryModal = false" class="p-2 hover:bg-slate-50 rounded-xl">✕</button>
+                    <h3 class="font-black text-lg text-slate-900" x-text="folderEditing.id ? 'تعديل الفولدر' : 'فولدر جديد'"></h3>
+                    <button @click="folderModal = false" class="p-2 hover:bg-slate-50 rounded-xl">✕</button>
                 </div>
-                <form action="{{ route('staff.archive.categories.store') }}" method="POST" class="p-6 space-y-4">
+                <form :action="folderEditing.id ? '{{ url('/staff/archive/categories') }}/' + folderEditing.id : '{{ route('staff.archive.categories.store') }}'" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                     @csrf
-                    <input type="text" name="name" required placeholder="مثال: التقارير المالية" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                    <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 transition-all">إضافة القسم</button>
+                    <template x-if="folderEditing.id"><input type="hidden" name="_method" value="PUT"></template>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اسم الفولدر</label>
+                        <input type="text" name="name" x-model="folderEditing.name" required placeholder="مثال: التقارير المالية" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف (اختياري)</label>
+                        <textarea name="description" x-model="folderEditing.description" rows="2" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">صورة غلاف (اختياري)</label>
+                        <input type="file" name="cover_image" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-xs font-bold">
+                    </div>
+                    <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 transition-all">حفظ</button>
                 </form>
             </div>
         </div>
     </div>
+
+    {{-- مودال مشاركة فولدر --}}
+    <div x-show="shareModal" x-cloak class="fixed inset-0 z-[100]" x-data="{
+        grants: @js($members->map(fn($m) => ['staff_member_id' => $m->id, 'name' => $m->name, 'can_view' => false, 'can_edit' => false, 'can_add' => false, 'can_delete' => false])),
+        syncFromExisting() {
+            this.grants.forEach(g => { g.can_view = false; g.can_edit = false; g.can_add = false; g.can_delete = false; });
+            (shareFolder.grants || []).forEach(existing => {
+                const g = this.grants.find(x => x.staff_member_id === existing.staff_member_id);
+                if (g) { g.can_view = existing.can_view; g.can_edit = existing.can_edit; g.can_add = existing.can_add; g.can_delete = existing.can_delete; }
+            });
+        }
+    }" x-init="$watch('shareFolder', () => syncFromExisting())">
+        <div @click="shareModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div x-show="shareModal" x-transition class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto pointer-events-auto">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-black text-lg text-slate-900" x-text="'مشاركة: ' + shareFolder.name"></h3>
+                    <button @click="shareModal = false" class="p-2 hover:bg-slate-50 rounded-xl">✕</button>
+                </div>
+                <form :action="'{{ url('/staff/archive/categories') }}/' + shareFolder.id + '/share'" method="POST" class="p-6 space-y-3">
+                    @csrf
+                    <p class="text-[10px] text-slate-400 font-bold mb-3">حدد لكل موظف الصلاحيات اللي بدك تعطيه إياها بهالفولدر تحديداً</p>
+                    <template x-for="(g, i) in grants" :key="g.staff_member_id">
+                        <div class="border border-slate-100 rounded-xl p-3 space-y-2">
+                            <input type="hidden" :name="'grants[' + i + '][staff_member_id]'" :value="g.staff_member_id">
+                            <p class="text-xs font-black text-slate-700" x-text="g.name"></p>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                                    <input type="checkbox" :name="'grants[' + i + '][can_view]'" value="1" x-model="g.can_view" class="w-3.5 h-3.5 rounded text-gold-600"> عرض
+                                </label>
+                                <label class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                                    <input type="checkbox" :name="'grants[' + i + '][can_add]'" value="1" x-model="g.can_add" class="w-3.5 h-3.5 rounded text-gold-600"> إضافة
+                                </label>
+                                <label class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                                    <input type="checkbox" :name="'grants[' + i + '][can_edit]'" value="1" x-model="g.can_edit" class="w-3.5 h-3.5 rounded text-gold-600"> تعديل
+                                </label>
+                                <label class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 cursor-pointer">
+                                    <input type="checkbox" :name="'grants[' + i + '][can_delete]'" value="1" x-model="g.can_delete" class="w-3.5 h-3.5 rounded text-gold-600"> حذف
+                                </label>
+                            </div>
+                        </div>
+                    </template>
+                    <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 transition-all mt-2">حفظ المشاركة</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endif
 
     {{-- مودال تعديل مستند --}}
     <div x-show="editModal" x-cloak class="fixed inset-0 z-[100]">
@@ -218,10 +325,10 @@
                         <input type="text" name="title" x-model="editDoc.title" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">القسم</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الفولدر</label>
                         <select name="category_id" x-model="editDoc.category_id" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                            @foreach($folders as $folder)
+                                <option value="{{ $folder->id }}">{{ $folder->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -245,6 +352,5 @@
             </div>
         </div>
     </div>
-    @endif
 </div>
 @endsection

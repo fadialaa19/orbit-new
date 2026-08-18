@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\ArchiveCategory;
 use App\Models\ArchiveDocument;
+use App\Models\ArchiveFolderPermission;
 use App\Models\StaffMember;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,16 @@ class StaffArchiveController extends Controller
         $member = Auth::guard('staff')->user();
         abort_unless($member->canAccessArchive(), 403);
 
-        $query = ArchiveDocument::with(['category', 'staffMember', 'archivedBy'])->latest('worked_at');
+        $allFolders = ArchiveCategory::with(['permissions', 'creator:id,name'])->withCount('documents')->orderBy('name')->get();
+        $folders = $member->canManageArchive() || $member->can_access_archive
+            ? $allFolders
+            : $allFolders->filter(fn ($folder) => $member->canViewFolder($folder))->values();
+
+        $accessibleFolderIds = $folders->pluck('id');
+
+        $query = ArchiveDocument::with(['category', 'staffMember', 'archivedBy'])
+            ->whereIn('category_id', $accessibleFolderIds)
+            ->latest('worked_at');
 
         // موظف بصلاحية عرض فقط (بدون كونه مدير) يشوف مستنداته هو بس
         if (!$member->canManageArchive()) {
@@ -41,10 +51,9 @@ class StaffArchiveController extends Controller
         }
 
         $documents = $query->paginate(20)->withQueryString();
-        $categories = ArchiveCategory::orderBy('name')->get();
         $members = StaffMember::where('status', 'active')->orderBy('name')->get();
 
-        return view('staff.archive.index', compact('documents', 'categories', 'members', 'member'));
+        return view('staff.archive.index', compact('documents', 'folders', 'members', 'member'));
     }
 
     public function store(Request $request)
@@ -62,6 +71,9 @@ class StaffArchiveController extends Controller
             'rating' => 'nullable|integer|min:1|max:5',
             'rating_note' => 'nullable|string|max:1000',
         ]);
+
+        $folder = ArchiveCategory::findOrFail($validated['category_id']);
+        abort_unless($member->canAddToFolder($folder), 403);
 
         // موظف بصلاحية عرض بس يقدر يرفع مستنداته هو، مش نيابة عن غيره
         if (!$member->canManageArchive() && (int) $validated['staff_member_id'] !== (int) $member->id) {
@@ -96,7 +108,7 @@ class StaffArchiveController extends Controller
     public function update(Request $request, ArchiveDocument $document)
     {
         $member = Auth::guard('staff')->user();
-        abort_unless($member->canManageArchive(), 403);
+        abort_unless($member->canEditInFolder($document->category), 403);
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -113,7 +125,7 @@ class StaffArchiveController extends Controller
     public function destroy(ArchiveDocument $document)
     {
         $member = Auth::guard('staff')->user();
-        abort_unless($member->canManageArchive(), 403);
+        abort_unless($member->canDeleteInFolder($document->category), 403);
 
         if ($document->file_path) {
             Storage::disk('public')->delete($document->file_path);
@@ -124,6 +136,10 @@ class StaffArchiveController extends Controller
         return redirect()->route('staff.archive.index')->with('success', 'تم حذف المستند من الأرشيف.');
     }
 
+    /**
+     * إنشاء فولدر جديد (زي فولدر Drive: اسم + وصف + صورة غلاف اختيارية) -
+     * محصور بالمدير أو الأدمن صاحب صلاحية "archive-manage".
+     */
     public function storeCategory(Request $request)
     {
         $member = Auth::guard('staff')->user();
@@ -131,10 +147,88 @@ class StaffArchiveController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:archive_categories,name',
+            'description' => 'nullable|string|max:1000',
+            'cover_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,avif|max:4096',
         ]);
 
-        ArchiveCategory::create($validated);
+        $coverPath = $request->hasFile('cover_image')
+            ? $request->file('cover_image')->store('archive_folder_covers', 'public')
+            : null;
 
-        return redirect()->route('staff.archive.index')->with('success', 'تمت إضافة القسم.');
+        ArchiveCategory::create([
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
+            'cover_image' => $coverPath,
+            'created_by' => $member->id,
+        ]);
+
+        return redirect()->route('staff.archive.index')->with('success', 'تم إنشاء الفولدر.');
+    }
+
+    public function updateCategory(Request $request, ArchiveCategory $category)
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless($member->canManageArchive(), 403);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:archive_categories,name,' . $category->id,
+            'description' => 'nullable|string|max:1000',
+            'cover_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,avif|max:4096',
+        ]);
+
+        if ($request->hasFile('cover_image')) {
+            if ($category->cover_image) {
+                Storage::disk('public')->delete($category->cover_image);
+            }
+            $validated['cover_image'] = $request->file('cover_image')->store('archive_folder_covers', 'public');
+        }
+
+        $category->update($validated);
+
+        return redirect()->route('staff.archive.index')->with('success', 'تم تحديث الفولدر.');
+    }
+
+    /**
+     * مشاركة فولدر مع موظفين محددين بصلاحيات مستقلة لكل واحد (عرض/تعديل/
+     * إضافة/حذف) - نفس فكرة "Share" بگوگل درايف بالضبط.
+     */
+    public function shareFolder(Request $request, ArchiveCategory $category)
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless($member->canManageArchive(), 403);
+
+        $validated = $request->validate([
+            'grants' => 'nullable|array',
+            'grants.*.staff_member_id' => 'required_with:grants|exists:staff_members,id',
+            'grants.*.can_view' => 'nullable|boolean',
+            'grants.*.can_edit' => 'nullable|boolean',
+            'grants.*.can_add' => 'nullable|boolean',
+            'grants.*.can_delete' => 'nullable|boolean',
+        ]);
+
+        // إعادة بناء كامل قائمة المشاركة لهذا الفولدر من الصفر بكل مرة -
+        // أبسط وأضمن من مطابقة الفروقات يدوياً، والفولدر الواحد ما بتوقع
+        // يكون إله عشرات الموظفين المشاركين فيتصير عملية مكلفة.
+        $category->permissions()->delete();
+
+        foreach ($request->input('grants', []) as $grant) {
+            if (empty($grant['staff_member_id'])) {
+                continue;
+            }
+            $hasAny = ($grant['can_view'] ?? false) || ($grant['can_edit'] ?? false) || ($grant['can_add'] ?? false) || ($grant['can_delete'] ?? false);
+            if (!$hasAny) {
+                continue;
+            }
+            ArchiveFolderPermission::create([
+                'archive_category_id' => $category->id,
+                'staff_member_id' => $grant['staff_member_id'],
+                'can_view' => (bool) ($grant['can_view'] ?? false),
+                'can_edit' => (bool) ($grant['can_edit'] ?? false),
+                'can_add' => (bool) ($grant['can_add'] ?? false),
+                'can_delete' => (bool) ($grant['can_delete'] ?? false),
+            ]);
+        }
+
+        return redirect()->route('staff.archive.index')->with('success', 'تم تحديث صلاحيات مشاركة الفولدر.');
     }
 }

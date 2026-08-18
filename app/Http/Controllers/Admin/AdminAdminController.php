@@ -23,7 +23,7 @@ class AdminAdminController extends Controller
     private const ALL_PERMISSIONS = [
         'dashboard', 'scholarships', 'scholarships-view', 'students', 'students-edit-data',
         'students-documents', 'applications', 'support', 'communities', 'official-documents',
-        'announcements', 'contacts', 'xp', 'xp-requests', 'service-tickets', 'staff-accounts', 'export-reports', 'admins',
+        'announcements', 'contacts', 'xp', 'xp-requests', 'service-tickets', 'archive-manage', 'staff-accounts', 'export-reports', 'admins',
         'financial-reports',
     ];
 

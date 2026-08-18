@@ -3,16 +3,17 @@
 namespace App\Notifications;
 
 use App\Models\User;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\URL;
 
-class VerifyEmailSignedUrlNotification extends Notification implements ShouldQueue
+// ملاحظة مهمة: هاد الإشعار عمداً غير مؤجّل (لا ShouldQueue) لأنه على
+// الاستضافة الحية ما في queue worker دائم يشتغل بالخلفية - أي إشعار
+// Queue بيضل عالق بجدول jobs بدون ما يترسل أبداً. لو احتجت لاحقاً تأجيله،
+// لازم أولاً تضيف Schedule::command('queue:work --stop-when-empty') لملف
+// routes/console.php وإلا رح يتكرر نفس مشكلة عدم وصول الإيميلات.
+class VerifyEmailSignedUrlNotification extends Notification
 {
-    use Queueable;
-
     public function __construct(public User $user)
     {
     }

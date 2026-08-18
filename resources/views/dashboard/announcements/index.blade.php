@@ -20,9 +20,9 @@
         @else
             @php
                 $typeStyles = [
-                    'info' => ['dot' => 'bg-navy-600', 'badge' => 'bg-navy-100 text-navy-700', 'label' => __('معلومة')],
-                    'warning' => ['dot' => 'bg-amber-500', 'badge' => 'bg-amber-100 text-amber-700', 'label' => __('تنبيه')],
-                    'urgent' => ['dot' => 'bg-rose-500', 'badge' => 'bg-rose-100 text-rose-700', 'label' => __('عاجل')],
+                    'info' => ['dot' => 'bg-navy-600', 'grad' => 'from-navy-900 to-navy-800', 'badge' => 'bg-navy-100 text-navy-700', 'label' => __('معلومة')],
+                    'warning' => ['dot' => 'bg-amber-500', 'grad' => 'from-amber-600 to-amber-500', 'badge' => 'bg-amber-100 text-amber-700', 'label' => __('تنبيه')],
+                    'urgent' => ['dot' => 'bg-rose-500', 'grad' => 'from-rose-700 to-rose-600', 'badge' => 'bg-rose-100 text-rose-700', 'label' => __('عاجل')],
                 ];
             @endphp
 
@@ -35,7 +35,13 @@
                     <div class="accordion-item" style="animation-delay: {{ $i * 50 }}ms">
                         <button type="button" @click="open = (open === {{ $announcement->id }} ? null : {{ $announcement->id }})"
                                 class="w-full flex items-center gap-4 px-5 py-4 md:px-6 md:py-5 text-start hover:bg-slate-50/70 dark:hover:bg-navy-700/40 transition-colors duration-150">
-                            <span class="w-2 h-2 rounded-full shrink-0 {{ $style['dot'] }}"></span>
+                            <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br {{ $style['grad'] }} flex items-center justify-center">
+                                @if($announcement->image)
+                                    <img src="{{ $announcement->image }}" alt="" class="w-full h-full object-cover">
+                                @else
+                                    <span class="text-base">{{ $announcement->icon }}</span>
+                                @endif
+                            </div>
 
                             <span class="flex-1 min-w-0 flex items-center gap-3 flex-wrap">
                                 <span class="font-black text-slate-800 dark:text-navy-100 text-sm md:text-base"

@@ -2,23 +2,16 @@
 
 namespace App\Services;
 
-use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\XpTransaction;
-use App\Notifications\NewTicketNotification;
 use App\Notifications\StudentAlertNotification;
 use Illuminate\Support\Facades\Log;
 
 class XpService
 {
-    private const MILESTONE = 1000;
-
     /**
      * Adjust a student's XP (positive to award, negative for an admin
-     * deduction) and log an XpTransaction either way. If this crosses a new
-     * 1000-point milestone upward, automatically open a support ticket
-     * offering a free scholarship application on the student's behalf.
-     * Milestones repeat every 1000 XP (2000, 3000, ...), not just the first.
+     * deduction) and log an XpTransaction either way.
      *
      * $actor is the admin performing a manual adjustment; leave null for
      * system-triggered awards (referral, hourly, etc.).
@@ -46,15 +39,6 @@ class XpService
         ]);
 
         Log::info("User ID {$user->id} XP changed by {$clampedAmount} ({$reason}). Total: {$after}");
-
-        if ($clampedAmount > 0) {
-            $milestonesBefore = intdiv($before, self::MILESTONE);
-            $milestonesAfter = intdiv($after, self::MILESTONE);
-
-            for ($m = $milestonesBefore + 1; $m <= $milestonesAfter; $m++) {
-                $this->grantMilestoneReward($user, $m * self::MILESTONE);
-            }
-        }
 
         if ($actor) {
             $sign = $clampedAmount > 0 ? '+' : '';
@@ -94,32 +78,5 @@ class XpService
         }
 
         $referredUser->update(['referral_reward_granted' => true]);
-    }
-
-    private function grantMilestoneReward(User $user, int $milestoneXp): void
-    {
-        $ticket = SupportTicket::create([
-            'user_id' => $user->id,
-            'subject' => "🎁 مكافأة {$milestoneXp} XP: تقديم مجاني على منحة",
-            'priority' => 'high',
-            'status' => 'pending',
-            'ai_summary' => "وصل الطالب {$user->name} إلى {$milestoneXp} نقطة XP، ما يستحقه تقديم مجاني على منحة من طرف فريق أوربيت. يرجى التواصل معه لمعرفة المنحة المطلوبة ومتابعة التقديم نيابة عنه.",
-        ]);
-
-        try {
-            User::admins()->get()->each->notify(new NewTicketNotification($ticket));
-        } catch (\Exception $e) {
-            Log::warning('Failed to notify admins of XP milestone ticket: ' . $e->getMessage());
-        }
-
-        try {
-            $user->notify(new StudentAlertNotification(
-                '🎉 وصلت إلى ' . $milestoneXp . ' نقطة!',
-                'مبروك! وصلت إلى ' . $milestoneXp . ' نقطة XP وتستحق تقديم مجاني على منحة من طرفنا. فريقنا سيتواصل معك قريباً لمعرفة المنحة اللي بدك نساعدك فيها.',
-                route('dashboard.communications', ['panel' => 'support', 'open' => $ticket->id])
-            ));
-        } catch (\Exception $e) {
-            Log::warning('Failed to notify student of XP milestone: ' . $e->getMessage());
-        }
     }
 }

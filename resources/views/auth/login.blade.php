@@ -1514,7 +1514,7 @@
 
 
                 <!-- QR -->
-
+                @if(\App\Models\Setting::get('qr_login_enabled', true))
                 <div
                     x-data="qrLogin()"
                     class="orbit-qr"
@@ -1623,6 +1623,7 @@
                     </div>
 
                 </div>
+                @endif
 
             </div>
 

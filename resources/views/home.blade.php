@@ -70,8 +70,8 @@
 
     {{-- حاوية مشتركة: الصورة تمتد على طول عرض الصفحة بالكامل (desktop)، والنص/الشارات فوقها --}}
     <div class="relative">
-        {{-- الصورة بعرض الشاشة الكامل وبنسبة أبعادها الحقيقية (3:2) بدون أي قص - هي اللي بتحدد طول قسم الهيرو --}}
-        <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen aspect-[3/2]">
+        {{-- الصورة بعرض الشاشة الكامل، وبطول قسم الهيرو العادي (مش بطول نسبة الصورة الحقيقية) --}}
+        <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen h-[min(78svh,720px)]">
             <img
                 src="{{ asset('assets/images/orbit-home-hero.png') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
@@ -83,8 +83,8 @@
             <div class="absolute inset-0 bg-gradient-to-b from-orange-50/50 dark:from-navy-950/60 from-0% via-transparent via-25% to-orange-50/40 dark:to-navy-950/50 to-100%"></div>
         </div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-0 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-center">
-        <div class="relative grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-center w-full">
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-0 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">
+        <div class="relative grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-start lg:pt-14 xl:pt-16 w-full">
 
             <div data-aos="fade-up" data-aos-duration="900" class="relative z-10 text-right order-2 lg:order-1">
                 <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-4 lg:mb-3">
@@ -134,7 +134,7 @@
                 </div>
             </div>
 
-            <div data-aos="fade-right" data-aos-duration="1100" class="relative z-10 order-1 lg:order-2 self-stretch min-h-[280px] sm:min-h-[380px]">
+            <div data-aos="fade-right" data-aos-duration="1100" class="relative z-10 order-1 lg:order-2 self-stretch min-h-[280px] sm:min-h-[380px] lg:h-[min(78svh,720px)]">
                 {{-- على الجوال/التابلت: صورة عادية داخل بطاقة مدورة. على اللابتوب: الصورة صارت خلفية كاملة للقسم (فوق)، وهاد العمود بيضل فاضي بس لترتيب الشارات فوقه --}}
                 <div class="lg:hidden relative w-full h-full rounded-[2rem] overflow-hidden shadow-[0_35px_90px_-30px_rgba(15,23,42,.35)]">
                     <img

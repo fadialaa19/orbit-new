@@ -26,6 +26,8 @@
     @vite(['resources/css/app.css'])
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    {{-- Orbitron: خط شعار Orbit التقني بالضبط متل الشعار الجديد --}}
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
     @include('layouts.partials._brand-styles')
     <style>
         body { font-family: 'Cairo', sans-serif; }

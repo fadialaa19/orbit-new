@@ -6,9 +6,9 @@
     {{-- الشعار الأساسي: ثابت بأعلى القسم دايماً، بمعزل عن أي تعديل على
          حجم/مسافات الصورة تحته - أقصى اليسار دايماً (LTR) بغض النظر عن
          اتجاه الصفحة --}}
-    <div class="w-full flex items-center justify-start gap-2.5 mb-5 shrink-0" dir="ltr">
-        <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-9 h-9 rounded-xl object-cover shrink-0" alt="Orbit">
-        <span class="text-xl font-black uppercase tracking-wide text-slate-800 dark:text-white">Orbit</span>
+    <div class="w-full flex items-center justify-start gap-3 mb-5 shrink-0" dir="ltr">
+        <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-12 h-12 rounded-xl object-cover shrink-0" alt="Orbit">
+        <span class="text-2xl font-black uppercase tracking-wider text-slate-800 dark:text-white" style="font-family: 'Orbitron', sans-serif;">Orbit</span>
     </div>
 
     {{-- باقي المحتوى (العنوان + الوصف + الصورة) في منتصف القسم، بمسافات

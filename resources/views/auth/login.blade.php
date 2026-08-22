@@ -69,6 +69,11 @@
         href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
 
+    <!-- Orbitron: خط شعار Orbit التقني بالضبط متل الشعار الجديد -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap"
+        rel="stylesheet">
+
 
     @include('layouts.partials._brand-styles')
 

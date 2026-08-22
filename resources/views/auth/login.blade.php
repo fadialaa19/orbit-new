@@ -124,9 +124,8 @@
             min-height: 100dvh;
 
             padding:
-                48px
-                5.4vw
-                28px;
+                36px
+                5.4vw;
 
             display: flex;
 
@@ -134,60 +133,6 @@
             justify-content: center;
 
             overflow: hidden;
-        }
-
-
-        /* =========================================================
-           TOP LOGO
-           IMPORTANT:
-           الشعار دائمًا أقصى اليسار
-        ========================================================= */
-
-        .orbit-top-logo {
-
-            position: absolute;
-
-            top: 29px;
-            left: 5.4vw;
-
-            z-index: 20;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 9px;
-
-            direction: ltr;
-
-            text-decoration: none;
-        }
-
-
-        .orbit-top-logo img {
-
-            width: 43px;
-            height: 43px;
-
-            object-fit: contain;
-
-            display: block;
-        }
-
-
-        .orbit-top-logo span {
-
-            color: #172033;
-
-            font-family: Arial, sans-serif;
-
-            font-size: 27px;
-
-            line-height: 1;
-
-            font-weight: 700;
-
-            letter-spacing: -0.8px;
         }
 
 
@@ -205,7 +150,7 @@
 
             height: min(
                 900px,
-                calc(100dvh - 76px)
+                calc(100dvh - 72px)
             );
 
             min-height: 570px;
@@ -890,12 +835,6 @@
         }
 
 
-        .dark .orbit-top-logo span {
-
-            color: #ffffff;
-        }
-
-
         /* =========================================================
            DESKTOP 1400px+
         ========================================================= */
@@ -905,9 +844,8 @@
             .orbit-page {
 
                 padding:
-                    48px
-                    5.4vw
-                    28px;
+                    36px
+                    5.4vw;
             }
 
 
@@ -918,7 +856,7 @@
                 height:
                     min(
                         900px,
-                        calc(100dvh - 76px)
+                        calc(100dvh - 72px)
                     );
 
                 padding:
@@ -948,36 +886,15 @@
             .orbit-page {
 
                 padding:
-                    55px
-                    20px
+                    32px
                     20px;
-            }
-
-
-            .orbit-top-logo {
-
-                top: 18px;
-                left: 20px;
-            }
-
-
-            .orbit-top-logo img {
-
-                width: 37px;
-                height: 37px;
-            }
-
-
-            .orbit-top-logo span {
-
-                font-size: 23px;
             }
 
 
             .orbit-card {
 
                 height:
-                    calc(100dvh - 75px);
+                    calc(100dvh - 64px);
 
                 min-height: 560px;
 
@@ -1072,29 +989,9 @@
 
                 min-height: 100dvh;
 
-                padding: 65px 15px 15px;
+                padding: 32px 15px;
 
                 overflow: visible;
-            }
-
-
-            .orbit-top-logo {
-
-                top: 17px;
-                left: 18px;
-            }
-
-
-            .orbit-top-logo img {
-
-                width: 36px;
-                height: 36px;
-            }
-
-
-            .orbit-top-logo span {
-
-                font-size: 23px;
             }
 
 
@@ -1156,8 +1053,7 @@
             .orbit-page {
 
                 padding:
-                    60px
-                    10px
+                    24px
                     10px;
             }
 
@@ -1173,27 +1069,6 @@
                 gap: 25px;
             }
 
-
-            .orbit-top-logo {
-
-                top: 14px;
-                left: 13px;
-
-                gap: 7px;
-            }
-
-
-            .orbit-top-logo img {
-
-                width: 33px;
-                height: 33px;
-            }
-
-
-            .orbit-top-logo span {
-
-                font-size: 21px;
-            }
 
 
             .orbit-title {
@@ -1281,29 +1156,6 @@
 
 
 <div class="orbit-page">
-
-
-    <!-- =========================================================
-         ORBIT LOGO
-         أقصى اليسار مثل الصورة المرجعية
-    ========================================================== -->
-
-    <a
-        href="{{ url('/') }}"
-        class="orbit-top-logo"
-        aria-label="Orbit"
-    >
-
-        <img
-            src="{{ asset('assets/images/logo-icon.png') }}"
-            alt="Orbit"
-        >
-
-        <span>
-            Orbit
-        </span>
-
-    </a>
 
 
     <!-- =========================================================

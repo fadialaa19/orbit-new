@@ -129,6 +129,7 @@
                         src="{{ asset('assets/images/orbit-home-hero.png') }}"
                         alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
                         class="w-full max-w-[720px] max-h-[46svh] lg:max-h-[32svh] xl:max-h-[38svh] h-auto object-contain block drop-shadow-[0_35px_60px_rgba(15,23,42,.20)]"
+                        style="-webkit-mask-image: radial-gradient(ellipse 78% 82% at center, black 62%, transparent 100%); mask-image: radial-gradient(ellipse 78% 82% at center, black 62%, transparent 100%);"
                         loading="eager"
                         decoding="async"
                     >

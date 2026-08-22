@@ -8,7 +8,7 @@
          اتجاه الصفحة --}}
     <div class="w-full flex items-center justify-start gap-2.5 mb-5 shrink-0" dir="ltr">
         <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-9 h-9 rounded-xl object-cover shrink-0" alt="Orbit">
-        <span class="text-xl font-black text-slate-800 dark:text-white">Orbit</span>
+        <span class="text-xl font-black uppercase tracking-wide text-slate-800 dark:text-white">Orbit</span>
     </div>
 
     {{-- باقي المحتوى (العنوان + الوصف + الصورة) في منتصف القسم، بمسافات
@@ -62,7 +62,7 @@
             <path d="M0,12 Q22,12 40,28" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
         </svg>
         <div class="absolute top-[65%] -start-32 xl:-start-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
-            <span class="w-6 h-6 rounded-lg bg-navy-100 dark:bg-navy-700 text-navy-700 dark:text-gold-400 flex items-center justify-center text-sm shrink-0">🧑‍🎓</span>
+            <span class="w-6 h-6 rounded-lg bg-navy-100 dark:bg-navy-700 text-navy-700 dark:text-gold-400 flex items-center justify-center text-sm shrink-0">🚀</span>
             <span class="text-[10px] font-black text-slate-700 dark:text-navy-100 whitespace-nowrap">{{ __('مستقبلك') }}</span>
         </div>
     </div>

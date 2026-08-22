@@ -7,7 +7,7 @@
          حجم/مسافات الصورة تحته - أقصى اليسار دايماً (LTR) بغض النظر عن
          اتجاه الصفحة --}}
     <div class="w-full flex items-center justify-start gap-3 mb-5 shrink-0" dir="ltr">
-        <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-8 h-8 rounded-lg object-cover shrink-0" alt="Orbit">
+        <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-10 h-10 rounded-lg object-cover shrink-0" alt="Orbit">
         {{-- كلمة ORBIT محوّلة لمسارات SVG ثابتة من خط Good Times (وليست خط حي محمّل بالمتصفح) -
              ترخيص الخط Desktop-only ولا يسمح بتضمينه كـ webfont، فتم استخراج أشكال الحروف فقط --}}
         <svg viewBox="0 0 3944 727" class="h-5 w-auto text-slate-800 dark:text-white shrink-0" role="img" aria-label="Orbit">

@@ -1,53 +1,1222 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
-<head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-H7HBHJX5PF"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+<html lang="{{ app()->getLocale() }}"
+      dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 
-      gtag('config', 'G-H7HBHJX5PF');
-    </script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" href="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" type="image/png">
-    <title>{{ __('إنشاء حساب جديد') }} - Orbit</title>
+<head>
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-H7HBHJX5PF"></script>
+
     <script>
-        /* Applied before first paint so there's no flash of the wrong theme. */
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+        gtag('config', 'G-H7HBHJX5PF');
+    </script>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token"
+          content="{{ csrf_token() }}">
+
+    <link rel="icon"
+          href="{{ asset('assets/images/logo-icon.png') . '?v=2' }}"
+          type="image/png">
+
+    <title>{{ __('إنشاء حساب جديد') }} - Orbit</title>
+
+
+    <!-- Theme -->
+    <script>
+
         @if(\App\Models\Setting::get('dark_mode_enabled', true))
+
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         }
+
         @endif
+
     </script>
+
+
     @vite(['resources/css/app.css'])
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-    {{-- Orbitron: خط شعار Orbit التقني بالضبط متل الشعار الجديد --}}
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+
+
+    <!-- Alpine -->
+    <script
+        defer
+        src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js">
+    </script>
+
+
+    <!-- Cairo -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Orbitron: خط شعار Orbit التقني بالضبط متل الشعار الجديد -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap"
+        rel="stylesheet">
+
+
     @include('layouts.partials._brand-styles')
+
+
     <style>
-        body { font-family: 'Cairo', sans-serif; }
-        [x-cloak] { display: none !important; }
+
+        /* =========================================================
+           RESET
+        ========================================================= */
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+            font-family: 'Cairo', sans-serif;
+
+            background: #f7f8fa;
+
+            overflow: hidden;
+        }
+
+
+        [x-cloak] {
+            display: none !important;
+        }
+
+
+        /* =========================================================
+           PAGE
+        ========================================================= */
+
+        .orbit-page {
+
+            position: relative;
+
+            width: 100vw;
+            height: 100dvh;
+
+            min-height: 100dvh;
+
+            padding:
+                36px
+                5.4vw;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            overflow: hidden;
+        }
+
+
+        /* =========================================================
+           BACK TO HOME
+        ========================================================= */
+
+        .orbit-back-home {
+
+            position: absolute;
+
+            top: 22px;
+            inset-inline-start: 28px;
+
+            z-index: 20;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 6px;
+
+            color: #5b6472;
+
+            font-family: 'Cairo', sans-serif;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            text-decoration: none;
+        }
+
+        .orbit-back-home:hover {
+
+            color: #ff7200;
+        }
+
+        .dark .orbit-back-home {
+
+            color: #9ca8ba;
+        }
+
+
+        /* =========================================================
+           MAIN CARD
+        ========================================================= */
+
+        .orbit-card {
+
+            position: relative;
+
+            width: 100%;
+
+            max-width: 1255px;
+
+            height: min(
+                900px,
+                calc(100dvh - 72px)
+            );
+
+            min-height: 570px;
+
+            display: grid;
+
+            /*
+             * RTL:
+             *
+             * أول عمود = يمين
+             * ثاني عمود = يسار
+             *
+             * لذلك:
+             * FORM     → RIGHT
+             * BRANDING → LEFT
+             */
+
+            grid-template-columns:
+                minmax(390px, 0.88fr)
+                minmax(500px, 1.12fr);
+
+            column-gap: 32px;
+
+            padding:
+                27px
+                44px
+                27px
+                40px;
+
+            background: #ffffff;
+
+            border:
+                1px solid
+                #e4e7eb;
+
+            border-radius: 34px;
+
+            box-shadow:
+                0 8px 30px
+                rgba(15, 23, 42, 0.055);
+
+            overflow: hidden;
+        }
+
+
+        /* =========================================================
+           FORM SIDE
+           RIGHT
+        ========================================================= */
+
+        .orbit-form-side {
+
+            width: 100%;
+            height: 100%;
+
+            min-width: 0;
+            min-height: 0;
+
+            display: flex;
+
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 28px;
+
+            overflow-y: auto;
+        }
+
+
+        .orbit-form {
+
+            width: 100%;
+
+            max-width: 405px;
+
+            margin: 0 auto;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+        }
+
+
+        /* =========================================================
+           TITLE
+        ========================================================= */
+
+        .orbit-title {
+
+            margin: 0;
+
+            color: #172033;
+
+            font-size: 25px;
+
+            line-height: 1.4;
+
+            font-weight: 900;
+
+            text-align: center;
+        }
+
+
+        .orbit-subtitle {
+
+            margin:
+                2px
+                0
+                17px;
+
+            color: #929aa8;
+
+            font-size: 12px;
+
+            line-height: 1.65;
+
+            font-weight: 600;
+
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           STEP PROGRESS
+        ========================================================= */
+
+        .orbit-step-label {
+
+            margin: 2px 0 10px;
+
+            color: #929aa8;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            text-align: center;
+        }
+
+        .orbit-progress {
+
+            width: 100%;
+
+            height: 6px;
+
+            margin-bottom: 20px;
+
+            border-radius: 999px;
+
+            background: #edeff2;
+
+            overflow: hidden;
+        }
+
+        .orbit-progress-fill {
+
+            height: 100%;
+
+            border-radius: 999px;
+
+            background: linear-gradient(135deg, #ff7600 0%, #ff6700 100%);
+
+            transition: width .4s ease;
+        }
+
+        .dark .orbit-progress {
+
+            background: #1e293b;
+        }
+
+
+        /* =========================================================
+           STEP HEADING
+        ========================================================= */
+
+        .orbit-step-heading {
+
+            margin: 0 0 14px;
+
+            padding-inline-end: 10px;
+
+            border-inline-end: 4px solid #ff7600;
+
+            color: #172033;
+
+            font-size: 15px;
+
+            font-weight: 900;
+        }
+
+        .dark .orbit-step-heading {
+
+            color: #ffffff;
+        }
+
+
+        /* =========================================================
+           FIELD
+        ========================================================= */
+
+        .orbit-field {
+
+            width: 100%;
+
+            margin-bottom: 10px;
+        }
+
+
+        .orbit-label {
+
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #263246;
+
+            font-size: 12px;
+
+            line-height: 1.4;
+
+            font-weight: 800;
+
+            text-align: right;
+        }
+
+
+        .orbit-input-wrap {
+
+            position: relative;
+
+            width: 100%;
+        }
+
+
+        .orbit-input {
+
+            width: 100%;
+
+            height: 48px;
+
+            display: block;
+
+            padding: 0 15px;
+
+            border:
+                1px solid
+                #dfe3e8;
+
+            border-radius: 12px;
+
+            outline: none;
+
+            background: #ffffff;
+
+            color: #172033;
+
+            font-family: 'Cairo', sans-serif;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            transition:
+                border-color .2s ease,
+                box-shadow .2s ease;
+        }
+
+        .orbit-input.has-icon {
+
+            padding-inline-end: 43px;
+        }
+
+
+        .orbit-input:focus {
+
+            border-color: #ff7200;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(255, 114, 0, .08);
+        }
+
+        .orbit-input.orbit-input-error {
+
+            border-color: #ef4444;
+        }
+
+
+        .orbit-input::placeholder {
+
+            color: #a1a9b5;
+
+            font-weight: 500;
+        }
+
+        .orbit-error-text {
+
+            margin-top: 4px;
+
+            color: #ef4444;
+
+            font-size: 11px;
+
+            font-weight: 700;
+        }
+
+
+        /* =========================================================
+           PASSWORD BUTTON
+        ========================================================= */
+
+        .orbit-password-button {
+
+            position: absolute;
+
+            inset-inline-end: 13px;
+
+            top: 50%;
+
+            width: 19px;
+            height: 19px;
+
+            padding: 0;
+
+            border: 0;
+
+            background: transparent;
+
+            color: #9da6b3;
+
+            transform:
+                translateY(-50%);
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+        }
+
+
+        .orbit-password-button:hover {
+
+            color: #ff7200;
+        }
+
+
+        .orbit-password-button svg {
+
+            width: 17px;
+            height: 17px;
+        }
+
+
+        /* =========================================================
+           BUTTONS
+        ========================================================= */
+
+        .orbit-submit {
+
+            width: 100%;
+
+            height: 53px;
+
+            margin-top: 1px;
+
+            border: 0;
+
+            border-radius: 12px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff7600 0%,
+                    #ff6700 100%
+                );
+
+            color: #ffffff;
+
+            font-family: 'Cairo', sans-serif;
+
+            font-size: 14px;
+
+            font-weight: 900;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            gap: 8px;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 7px 16px
+                rgba(255, 105, 0, .18);
+
+            transition:
+                transform .2s ease,
+                box-shadow .2s ease;
+        }
+
+
+        .orbit-submit:hover {
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 10px 20px
+                rgba(255, 105, 0, .25);
+        }
+
+        .orbit-btn-row {
+
+            display: flex;
+
+            gap: 12px;
+
+            margin-top: 16px;
+        }
+
+        .orbit-btn-row .orbit-submit {
+
+            margin-top: 0;
+        }
+
+        .orbit-btn-secondary {
+
+            flex: 1;
+
+            height: 53px;
+
+            border: 1px solid #dfe3e8;
+
+            border-radius: 12px;
+
+            background: #ffffff;
+
+            color: #5b6472;
+
+            font-family: 'Cairo', sans-serif;
+
+            font-size: 13px;
+
+            font-weight: 900;
+
+            cursor: pointer;
+
+            transition: background .2s ease;
+        }
+
+        .orbit-btn-secondary:hover {
+
+            background: #f7f8fa;
+        }
+
+        .dark .orbit-btn-secondary {
+
+            background: #172033;
+
+            border-color: #29364a;
+
+            color: #cbd5e1;
+        }
+
+        .dark .orbit-btn-secondary:hover {
+
+            background: #1a2436;
+        }
+
+
+        /* =========================================================
+           REGISTER / LOGIN LINK
+        ========================================================= */
+
+        .orbit-register {
+
+            margin:
+                14px
+                0
+                0;
+
+            text-align: center;
+
+            color: #737d8c;
+
+            font-size: 10.5px;
+
+            font-weight: 700;
+        }
+
+
+        .orbit-register a {
+
+            color: #f47716;
+
+            font-weight: 900;
+
+            text-decoration: none;
+        }
+
+
+        .orbit-register a:hover {
+
+            text-decoration: underline;
+        }
+
+
+        /* =========================================================
+           GIFT BOX (step 2, campaign GPA gift)
+        ========================================================= */
+
+        .orbit-gift-box {
+
+            padding: 16px;
+
+            margin-top: 4px;
+
+            border: 2px solid #ffd9b3;
+
+            border-radius: 16px;
+
+            background: #fff6ec;
+        }
+
+        .dark .orbit-gift-box {
+
+            background: #172033;
+
+            border-color: rgba(255, 118, 0, .35);
+        }
+
+        .orbit-gift-text {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            margin: 0 0 10px;
+
+            color: #b45309;
+
+            font-size: 13px;
+
+            font-weight: 900;
+        }
+
+        .dark .orbit-gift-text {
+
+            color: #fbbf24;
+        }
+
+
+        /* =========================================================
+           STEP 3: SUCCESS + SUMMARY
+        ========================================================= */
+
+        .orbit-success-icon {
+
+            width: 64px;
+            height: 64px;
+
+            margin: 0 auto 14px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 999px;
+
+            background: #dcfce7;
+
+            color: #16a34a;
+        }
+
+        .dark .orbit-success-icon {
+
+            background: rgba(34, 197, 94, .12);
+
+            color: #4ade80;
+        }
+
+        .orbit-success-icon svg {
+
+            width: 34px;
+            height: 34px;
+        }
+
+        .orbit-summary {
+
+            margin: 18px 0;
+
+            padding: 18px;
+
+            border: 1px solid #eceef1;
+
+            border-radius: 16px;
+
+            background: #f9fafb;
+        }
+
+        .dark .orbit-summary {
+
+            background: #172033;
+
+            border-color: #29364a;
+        }
+
+        .orbit-summary-row {
+
+            display: flex;
+
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 8px 0;
+
+            border-bottom: 1px solid #eceef1;
+
+            font-size: 12px;
+        }
+
+        .dark .orbit-summary-row {
+
+            border-color: #29364a;
+        }
+
+        .orbit-summary-row:last-child {
+
+            border-bottom: 0;
+        }
+
+        .orbit-summary-label {
+
+            color: #929aa8;
+
+            font-weight: 700;
+        }
+
+        .orbit-summary-value {
+
+            color: #172033;
+
+            font-weight: 900;
+        }
+
+        .dark .orbit-summary-value {
+
+            color: #ffffff;
+        }
+
+
+        /* =========================================================
+           BRANDING SIDE
+           LEFT
+        ========================================================= */
+
+        .orbit-branding-side {
+
+            width: 100%;
+            height: 100%;
+
+            min-width: 0;
+            min-height: 0;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: flex-start;
+
+            padding-left: 0;
+        }
+
+
+        .orbit-branding-side > * {
+
+            max-width: 100%;
+        }
+
+
+        /* =========================================================
+           DARK MODE
+        ========================================================= */
+
+        .dark body {
+
+            background: #080d17;
+        }
+
+
+        .dark .orbit-card {
+
+            background: #101827;
+
+            border-color: #1e293b;
+
+            box-shadow: none;
+        }
+
+
+        .dark .orbit-title,
+        .dark .orbit-summary-value {
+
+            color: #ffffff;
+        }
+
+
+        .dark .orbit-subtitle,
+        .dark .orbit-step-label {
+
+            color: #a5b0c0;
+        }
+
+
+        .dark .orbit-input {
+
+            background: #172033;
+
+            border-color: #29364a;
+
+            color: #ffffff;
+        }
+
+
+        .dark .orbit-label {
+
+            color: #e5e7eb;
+        }
+
+
+        .dark .orbit-register {
+
+            color: #9ca8ba;
+        }
+
+
+        /* =========================================================
+           DESKTOP 1400px+
+        ========================================================= */
+
+        @media (min-width: 1200px) {
+
+            .orbit-page {
+
+                padding:
+                    36px
+                    5.4vw;
+            }
+
+
+            .orbit-card {
+
+                width: 1255px;
+
+                height:
+                    min(
+                        900px,
+                        calc(100dvh - 72px)
+                    );
+
+                padding:
+                    27px
+                    44px
+                    27px
+                    40px;
+            }
+
+
+            .orbit-form {
+
+                max-width: 405px;
+            }
+        }
+
+
+        /* =========================================================
+           LAPTOP
+        ========================================================= */
+
+        @media
+        (min-width: 1024px)
+        and
+        (max-width: 1199px) {
+
+            .orbit-page {
+
+                padding:
+                    32px
+                    20px;
+            }
+
+
+            .orbit-card {
+
+                height:
+                    calc(100dvh - 64px);
+
+                min-height: 560px;
+
+                padding:
+                    24px
+                    30px;
+
+                column-gap: 18px;
+
+                grid-template-columns:
+                    minmax(330px, .88fr)
+                    minmax(420px, 1.12fr);
+            }
+
+
+            .orbit-form {
+
+                max-width: 365px;
+            }
+
+
+            .orbit-title {
+
+                font-size: 22px;
+            }
+
+
+            .orbit-input {
+
+                height: 45px;
+            }
+
+
+            .orbit-submit,
+            .orbit-btn-secondary {
+
+                height: 49px;
+            }
+        }
+
+
+        /* =========================================================
+           TABLET
+        ========================================================= */
+
+        @media (max-width: 1023px) {
+
+            body {
+
+                overflow: auto;
+            }
+
+
+            .orbit-page {
+
+                width: 100%;
+
+                height: auto;
+
+                min-height: 100dvh;
+
+                padding: 32px 15px;
+
+                overflow: visible;
+            }
+
+
+            .orbit-card {
+
+                width: 100%;
+
+                height: auto;
+
+                min-height: 0;
+
+                max-height: none;
+
+                display: flex;
+
+                flex-direction: column;
+
+                gap: 30px;
+
+                padding: 30px 24px;
+
+                overflow: visible;
+            }
+
+
+            .orbit-form-side {
+
+                order: 1;
+
+                height: auto;
+
+                overflow-y: visible;
+            }
+
+
+            .orbit-branding-side {
+
+                order: 2;
+
+                height: auto;
+
+                min-height: 350px;
+
+                justify-content: center;
+            }
+
+
+            .orbit-form {
+
+                max-width: 520px;
+            }
+        }
+
+
+        /* =========================================================
+           MOBILE
+        ========================================================= */
+
+        @media (max-width: 640px) {
+
+            .orbit-page {
+
+                padding:
+                    24px
+                    10px;
+            }
+
+
+            .orbit-card {
+
+                padding:
+                    24px
+                    17px;
+
+                border-radius: 23px;
+
+                gap: 25px;
+            }
+
+
+            .orbit-title {
+
+                font-size: 21px;
+            }
+
+
+            .orbit-input {
+
+                height: 49px;
+            }
+
+
+            .orbit-submit,
+            .orbit-btn-secondary {
+
+                height: 52px;
+
+                font-size: 13px;
+            }
+
+
+            .orbit-branding-side {
+
+                min-height: 270px;
+            }
+        }
+
+
+        /* =========================================================
+           VERY SMALL MOBILE
+        ========================================================= */
+
+        @media (max-width: 380px) {
+
+            .orbit-card {
+
+                padding:
+                    20px
+                    14px;
+            }
+
+
+            .orbit-title {
+
+                font-size: 19px;
+            }
+        }
+
     </style>
+
 </head>
-<body class="bg-slate-100 dark:bg-navy-950 h-dvh overflow-hidden transition-colors">
 
-    <div class="max-w-6xl mx-auto h-full flex flex-col p-4 sm:p-6 lg:p-10">
-        <div class="shrink-0">
-            @include('auth.partials._header-toggles')
-        </div>
 
-        <div class="flex-1 min-h-0 bg-slate-50 dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white dark:border-navy-800 p-5 sm:p-7 lg:p-10 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 transition-colors overflow-hidden">
+<body>
 
-            {{-- ترتيب العنصرين بالـ DOM مقصود: النموذج أولاً ثم لوحة العرض، لأن
-            CSS Grid بيعكس ترتيب الأعمدة تلقائياً مع dir="rtl" - نفس المنطق
-            المطبّق بصفحة تسجيل الدخول (شوف auth/login.blade.php). --}}
-            {{-- نموذج التسجيل (معالج من 3 خطوات) --}}
-            <div class="w-full max-w-md mx-auto lg:mx-0 order-2 lg:order-1 h-full flex flex-col justify-center min-h-0"
+
+<div class="orbit-page">
+
+    <!-- =========================================================
+         MAIN CARD
+    ========================================================== -->
+
+    <main class="orbit-card">
+
+        <!-- =====================================================
+             BACK TO HOME
+        ====================================================== -->
+
+        <a href="{{ url('/') }}" class="orbit-back-home">
+            <span>{{ __('العودة للرئيسية') }}</span>
+            <svg width="16" height="16" class="{{ app()->getLocale() === 'en' ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        </a>
+
+        <!-- =====================================================
+             REGISTER (3-step wizard)
+             RTL → RIGHT
+        ====================================================== -->
+
+        <section class="orbit-form-side">
+
+            <div class="orbit-form"
                  x-data="{
                     step: 1,
                     name: '{{ old('name', '') }}',
@@ -63,7 +1232,6 @@
                     serverErrors: @js($errors->toArray()),
 
                     init() {
-                        // Stay on step with errors
                         if (this.hasStepErrors(1)) this.step = 1;
                         else if (this.hasStepErrors(2)) this.step = 2;
                         else if (this.step === 3) this.step = 3;
@@ -125,190 +1293,194 @@
                     }
                  }">
 
-                <h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white mb-1">{{ __('إنشاء حساب جديد') }}</h1>
-                <p class="text-slate-400 dark:text-navy-200 mb-3 font-bold text-sm">{{ __('خطوة') }} <span x-text="step"></span> {{ __('من 3') }}</p>
+                <!-- TITLE -->
 
-                <div class="w-full bg-slate-200 dark:bg-navy-800 h-2 rounded-full mb-4 flex overflow-hidden">
-                    <div class="grad-bg h-full transition-all duration-500" :style="'width: ' + (step * 33.33) + '%'"></div>
+                <h1 class="orbit-title">{{ __('إنشاء حساب جديد') }}</h1>
+                <p class="orbit-step-label">{{ __('خطوة') }} <span x-text="step"></span> {{ __('من 3') }}</p>
+
+                <div class="orbit-progress">
+                    <div class="orbit-progress-fill" :style="'width: ' + (step * 33.33) + '%'"></div>
                 </div>
-
-                @php
-                    $step1Error = $errors->has('name') || $errors->has('email') || $errors->has('password') || $errors->has('password_confirmation');
-                    $step2Error = $errors->has('country');
-                @endphp
 
                 <form action="{{ route('register') }}" method="POST" @submit="if (step < 3) { $event.preventDefault(); goNext(); }">
                     @csrf
 
                     <!-- STEP 1 -->
-                    <div x-show="step === 1" x-cloak>
-                        <h2 class="font-black text-slate-800 dark:text-white mb-3 border-e-4 border-gold-600 pe-3">{{ __('المعلومات الأساسية') }}</h2>
+                    <template x-if="step === 1">
+                    <div>
+                        <h2 class="orbit-step-heading">{{ __('المعلومات الأساسية') }}</h2>
 
-                        <div class="space-y-2.5">
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('الاسم الكامل') }}</label>
-                                <input type="text" name="name" x-model="name" placeholder="{{ __('أحمد محمد') }}"
-                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 px-5 outline-none transition-all"
-                                    :class="(errors.name || serverErrors.name) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
-                                <p x-show="errors.name" x-text="errors.name" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
-                                @error('name')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('البريد الإلكتروني') }}</label>
-                                <input type="email" name="email" x-model="email" placeholder="your.email@example.com"
-                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 px-5 outline-none transition-all text-left" dir="ltr"
-                                    :class="(errors.email || serverErrors.email) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
-                                <p x-show="errors.email" x-text="errors.email" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
-                                @error('email')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('كلمة المرور') }}</label>
-                                    <div class="relative" x-data="{ pwShow: false }">
-                                        <input type="password" :type="pwShow ? 'text' : 'password'" name="password" x-model="password" placeholder="••••••••"
-                                            class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 ps-5 pe-11 outline-none transition-all text-left" dir="ltr"
-                                            :class="(errors.password || serverErrors.password) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
-                                        <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 end-3 flex items-center text-slate-300 dark:text-navy-400 hover:text-gold-600 transition-colors">
-                                            <svg x-show="!pwShow" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                            </svg>
-                                            <svg x-show="pwShow" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 012.132-3.411m3.132-2.507A9.958 9.958 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.964 9.964 0 01-1.563 3.029M3 3l18 18"></path>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    <p x-show="errors.password" x-text="errors.password" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
-                                    @error('password')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('تأكيد كلمة المرور') }}</label>
-                                    <div class="relative" x-data="{ pwShow: false }">
-                                        <input type="password" :type="pwShow ? 'text' : 'password'" name="password_confirmation" x-model="password_confirmation" placeholder="••••••••"
-                                            class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 ps-5 pe-11 outline-none transition-all text-left" dir="ltr"
-                                            :class="(errors.password_confirmation || serverErrors.password_confirmation) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
-                                        <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 end-3 flex items-center text-slate-300 dark:text-navy-400 hover:text-gold-600 transition-colors">
-                                            <svg x-show="!pwShow" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                            </svg>
-                                            <svg x-show="pwShow" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 012.132-3.411m3.132-2.507A9.958 9.958 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.964 9.964 0 01-1.563 3.029M3 3l18 18"></path>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    <p x-show="errors.password_confirmation" x-text="errors.password_confirmation" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
-                                    @error('password_confirmation')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
-                                </div>
-                            </div>
+                        <div class="orbit-field">
+                            <label class="orbit-label">{{ __('الاسم الكامل') }}</label>
+                            <input type="text" name="name" x-model="name" placeholder="{{ __('أحمد محمد') }}"
+                                   class="orbit-input" :class="(errors.name || serverErrors.name) ? 'orbit-input-error' : ''">
+                            <p x-show="errors.name" x-text="errors.name" class="orbit-error-text" x-cloak></p>
+                            @error('name')<p class="orbit-error-text">{{ $message }}</p>@enderror
                         </div>
 
-                        <div class="mt-4">
-                            <button type="button" @click="goNext()" class="w-full grad-bg text-white py-3 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
-                                {{ __('التالي') }}
-                            </button>
+                        <div class="orbit-field">
+                            <label class="orbit-label">{{ __('البريد الإلكتروني') }}</label>
+                            <input type="email" name="email" x-model="email" placeholder="your.email@example.com" dir="ltr"
+                                   class="orbit-input" :class="(errors.email || serverErrors.email) ? 'orbit-input-error' : ''">
+                            <p x-show="errors.email" x-text="errors.email" class="orbit-error-text" x-cloak></p>
+                            @error('email')<p class="orbit-error-text">{{ $message }}</p>@enderror
                         </div>
+
+                        <div class="orbit-field">
+                            <label class="orbit-label">{{ __('كلمة المرور') }}</label>
+                            <div class="orbit-input-wrap" x-data="{ pwShow: false }">
+                                <input :type="pwShow ? 'text' : 'password'" name="password" x-model="password" placeholder="••••••••" dir="ltr"
+                                       class="orbit-input has-icon" :class="(errors.password || serverErrors.password) ? 'orbit-input-error' : ''">
+                                <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="orbit-password-button">
+                                    <svg x-show="!pwShow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <svg x-show="pwShow" x-cloak fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 012.132-3.411m3.132-2.507A9.958 9.958 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.964 9.964 0 01-1.563 3.029M3 3l18 18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p x-show="errors.password" x-text="errors.password" class="orbit-error-text" x-cloak></p>
+                            @error('password')<p class="orbit-error-text">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div class="orbit-field">
+                            <label class="orbit-label">{{ __('تأكيد كلمة المرور') }}</label>
+                            <div class="orbit-input-wrap" x-data="{ pwShow: false }">
+                                <input :type="pwShow ? 'text' : 'password'" name="password_confirmation" x-model="password_confirmation" placeholder="••••••••" dir="ltr"
+                                       class="orbit-input has-icon" :class="(errors.password_confirmation || serverErrors.password_confirmation) ? 'orbit-input-error' : ''">
+                                <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="orbit-password-button">
+                                    <svg x-show="!pwShow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <svg x-show="pwShow" x-cloak fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 012.132-3.411m3.132-2.507A9.958 9.958 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.964 9.964 0 01-1.563 3.029M3 3l18 18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p x-show="errors.password_confirmation" x-text="errors.password_confirmation" class="orbit-error-text" x-cloak></p>
+                            @error('password_confirmation')<p class="orbit-error-text">{{ $message }}</p>@enderror
+                        </div>
+
+                        <button type="button" @click="goNext()" class="orbit-submit" style="margin-top: 8px;">
+                            <span>{{ __('التالي') }}</span>
+                        </button>
                     </div>
+                    </template>
 
                     <!-- STEP 2 -->
-                    <div x-show="step === 2" x-cloak>
-                        <h2 class="font-black text-slate-800 dark:text-white mb-3 border-e-4 border-gold-600 pe-3">{{ __('التفاصيل الأكاديمية') }}</h2>
+                    <template x-if="step === 2">
+                    <div>
+                        <h2 class="orbit-step-heading">{{ __('التفاصيل الأكاديمية') }}</h2>
 
-                        <div class="space-y-2.5">
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('البلد') }}</label>
-                                <input type="text" name="country" x-model="country" placeholder="{{ __('السعودية') }}"
-                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 px-5 outline-none transition-all"
-                                    :class="(errors.country || serverErrors.country) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
-                                <p x-show="errors.country" x-text="errors.country" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
-                                @error('country')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('مجال الدراسة') }}</label>
-                                <input type="text" name="field" x-model="field" placeholder="{{ __('علوم الحاسب') }}"
-                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-xl py-2.5 px-5 outline-none transition-all">
-                            </div>
-
-                            <div x-show="campaignGift" x-cloak class="bg-gold-50 dark:bg-navy-800 border-2 border-gold-200 dark:border-gold-600/40 rounded-2xl p-5">
-                                <p class="font-black text-gold-700 dark:text-gold-400 mb-3 flex items-center gap-2">
-                                    <span>🎁</span>
-                                    <span>{{ __('أدخل معدلك بالثانوية العامة واحصل فوراً على :xp XP هدية!', ['xp' => $campaignXpGift]) }}</span>
-                                </p>
-                                <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('المعدل (من 100)') }}</label>
-                                <input type="number" name="high_school_gpa" x-model="gpa" min="0" max="100" step="0.01" placeholder="85.5"
-                                    class="w-full bg-white dark:bg-navy-900 border-2 rounded-xl py-2.5 px-5 outline-none transition-all dark:text-white"
-                                    :class="(errors.gpa || serverErrors.high_school_gpa) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
-                                <p x-show="errors.gpa" x-text="errors.gpa" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
-                                @error('high_school_gpa')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
-                            </div>
+                        <div class="orbit-field">
+                            <label class="orbit-label">{{ __('البلد') }}</label>
+                            <input type="text" name="country" x-model="country" placeholder="{{ __('السعودية') }}"
+                                   class="orbit-input" :class="(errors.country || serverErrors.country) ? 'orbit-input-error' : ''">
+                            <p x-show="errors.country" x-text="errors.country" class="orbit-error-text" x-cloak></p>
+                            @error('country')<p class="orbit-error-text">{{ $message }}</p>@enderror
                         </div>
 
-                        <div class="mt-4 flex gap-4">
-                            <button type="button" @click="goBack()" class="flex-1 border-2 border-slate-100 dark:border-navy-700 py-3 rounded-2xl font-black text-slate-500 dark:text-navy-200 hover:bg-slate-50 dark:hover:bg-navy-800 transition">
-                                {{ __('السابق') }}
-                            </button>
-                            <button type="button" @click="goNext()" class="flex-[2] grad-bg text-white py-3 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
-                                {{ __('التالي') }}
+                        <div class="orbit-field">
+                            <label class="orbit-label">{{ __('مجال الدراسة') }}</label>
+                            <input type="text" name="field" x-model="field" placeholder="{{ __('علوم الحاسب') }}" class="orbit-input">
+                        </div>
+
+                        <div x-show="campaignGift" x-cloak class="orbit-gift-box">
+                            <p class="orbit-gift-text">
+                                <span>🎁</span>
+                                <span>{{ __('أدخل معدلك بالثانوية العامة واحصل فوراً على :xp XP هدية!', ['xp' => $campaignXpGift]) }}</span>
+                            </p>
+                            <label class="orbit-label">{{ __('المعدل (من 100)') }}</label>
+                            <input type="number" name="high_school_gpa" x-model="gpa" min="0" max="100" step="0.01" placeholder="85.5"
+                                   class="orbit-input" :class="(errors.gpa || serverErrors.high_school_gpa) ? 'orbit-input-error' : ''">
+                            <p x-show="errors.gpa" x-text="errors.gpa" class="orbit-error-text" x-cloak></p>
+                            @error('high_school_gpa')<p class="orbit-error-text">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div class="orbit-btn-row">
+                            <button type="button" @click="goBack()" class="orbit-btn-secondary">{{ __('السابق') }}</button>
+                            <button type="button" @click="goNext()" class="orbit-submit" style="flex: 2;">
+                                <span>{{ __('التالي') }}</span>
                             </button>
                         </div>
                     </div>
+                    </template>
 
                     <!-- STEP 3 -->
-                    <div x-show="step === 3" x-cloak>
-                        <div class="text-center mb-6">
-                            <div class="w-20 h-20 bg-green-100 dark:bg-emerald-500/10 text-green-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    <template x-if="step === 3">
+                    <div>
+                        <div style="text-align: center;">
+                            <div class="orbit-success-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                             </div>
-                            <h2 class="font-black text-2xl text-slate-800 dark:text-white">{{ __('جاهز للبدء!') }}</h2>
-                            <p class="text-slate-400 dark:text-navy-200">{{ __('راجع معلوماتك وابدأ رحلتك الدراسية') }}</p>
+                            <h2 class="orbit-step-heading" style="border: 0; padding: 0; text-align: center; font-size: 20px;">{{ __('جاهز للبدء!') }}</h2>
+                            <p class="orbit-subtitle" style="margin-top: 4px;">{{ __('راجع معلوماتك وابدأ رحلتك الدراسية') }}</p>
                         </div>
 
-                        <div class="bg-white dark:bg-navy-800 rounded-2xl p-6 space-y-3 mb-6 border border-slate-100 dark:border-navy-700">
-                            <div class="flex justify-between border-b border-slate-100 dark:border-navy-700 pb-2">
-                                <span class="text-slate-400 dark:text-navy-300">{{ __('الاسم:') }}</span>
-                                <span class="font-bold text-slate-700 dark:text-white" x-text="name || @js(__('غير محدد'))"></span>
+                        <div class="orbit-summary">
+                            <div class="orbit-summary-row">
+                                <span class="orbit-summary-label">{{ __('الاسم:') }}</span>
+                                <span class="orbit-summary-value" x-text="name || @js(__('غير محدد'))"></span>
                             </div>
-                            <div class="flex justify-between border-b border-slate-100 dark:border-navy-700 pb-2">
-                                <span class="text-slate-400 dark:text-navy-300">{{ __('البريد:') }}</span>
-                                <span class="font-bold text-slate-700 dark:text-white" x-text="email || @js(__('غير محدد'))"></span>
+                            <div class="orbit-summary-row">
+                                <span class="orbit-summary-label">{{ __('البريد:') }}</span>
+                                <span class="orbit-summary-value" x-text="email || @js(__('غير محدد'))"></span>
                             </div>
-                            <div class="flex justify-between border-b border-slate-100 dark:border-navy-700 pb-2">
-                                <span class="text-slate-400 dark:text-navy-300">{{ __('البلد:') }}</span>
-                                <span class="font-bold text-slate-700 dark:text-white" x-text="country || @js(__('غير محدد'))"></span>
+                            <div class="orbit-summary-row">
+                                <span class="orbit-summary-label">{{ __('البلد:') }}</span>
+                                <span class="orbit-summary-value" x-text="country || @js(__('غير محدد'))"></span>
                             </div>
-                            <div class="flex justify-between" :class="campaignGift ? 'border-b border-slate-100 dark:border-navy-700 pb-2' : ''">
-                                <span class="text-slate-400 dark:text-navy-300">{{ __('المجال:') }}</span>
-                                <span class="font-bold text-slate-700 dark:text-white" x-text="field || @js(__('غير محدد'))"></span>
+                            <div class="orbit-summary-row">
+                                <span class="orbit-summary-label">{{ __('المجال:') }}</span>
+                                <span class="orbit-summary-value" x-text="field || @js(__('غير محدد'))"></span>
                             </div>
-                            <div class="flex justify-between" x-show="campaignGift" x-cloak>
-                                <span class="text-slate-400 dark:text-navy-300">{{ __('المعدل (هدية :xp XP):', ['xp' => $campaignXpGift]) }}</span>
-                                <span class="font-bold text-gold-600 dark:text-gold-400" x-text="gpa || @js(__('غير محدد'))"></span>
+                            <div class="orbit-summary-row" x-show="campaignGift" x-cloak>
+                                <span class="orbit-summary-label">{{ __('المعدل (هدية :xp XP):', ['xp' => $campaignXpGift]) }}</span>
+                                <span class="orbit-summary-value" x-text="gpa || @js(__('غير محدد'))"></span>
                             </div>
                         </div>
 
-                        <div class="mt-4 flex gap-4">
-                            <button type="button" @click="goBack()" class="flex-1 border-2 border-slate-100 dark:border-navy-700 py-3 rounded-2xl font-black text-slate-500 dark:text-navy-200 hover:bg-slate-50 dark:hover:bg-navy-800 transition">
-                                {{ __('السابق') }}
-                            </button>
-                            <button type="submit" class="flex-[2] grad-bg text-white py-3 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
-                                {{ __('إنهاء التسجيل') }}
+                        <div class="orbit-btn-row">
+                            <button type="button" @click="goBack()" class="orbit-btn-secondary">{{ __('السابق') }}</button>
+                            <button type="submit" class="orbit-submit" style="flex: 2;">
+                                <span>{{ __('إنهاء التسجيل') }}</span>
                             </button>
                         </div>
                     </div>
+                    </template>
                 </form>
 
-                <p class="text-center mt-6 text-slate-500 dark:text-navy-200 font-bold text-sm">
+                <!-- LOGIN LINK -->
+
+                <p class="orbit-register">
                     {{ __('لديك حساب بالفعل؟') }}
-                    <a href="{{ route('login') }}" class="text-gold-600 hover:underline">{{ __('تسجيل الدخول') }}</a>
+                    <a href="{{ route('login') }}">{{ __('تسجيل الدخول') }}</a>
                 </p>
+
             </div>
 
+        </section>
+
+
+        <!-- =====================================================
+             BRANDING
+             LEFT
+        ====================================================== -->
+
+        <section class="orbit-branding-side">
+
             @include('auth.partials._branding-panel')
-        </div>
-    </div>
+
+        </section>
+
+
+    </main>
+
+</div>
+
 
 </body>
 </html>

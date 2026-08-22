@@ -137,6 +137,47 @@
 
 
         /* =========================================================
+           BACK TO HOME
+        ========================================================= */
+
+        .orbit-back-home {
+
+            position: absolute;
+
+            top: 14px;
+            inset-inline-end: 5.4vw;
+
+            z-index: 20;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 6px;
+
+            color: #5b6472;
+
+            font-family: 'Cairo', sans-serif;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            text-decoration: none;
+        }
+
+        .orbit-back-home:hover {
+
+            color: #ff7200;
+        }
+
+        .dark .orbit-back-home {
+
+            color: #9ca8ba;
+        }
+
+
+        /* =========================================================
            MAIN CARD
         ========================================================= */
 
@@ -212,11 +253,13 @@
             display: flex;
 
             /*
-             * flex-start بدل center: يبلّش محتوى الفورم من نفس ارتفاع
-             * بداية قسم الصورة بالضبط، حتى يكونوا متقابلين من فوق.
+             * flex-start بدل center حتى ما يتوسط الفورم بارتفاع القسم
+             * كامل، بس مع padding-top بسيط حتى ينزل شوي عن قسم الصورة
+             * (مش ملتصق تماماً بنفس ارتفاعه، ومش متوسط زيادة).
              */
             align-items: flex-start;
             justify-content: center;
+            padding-top: 28px;
         }
 
 
@@ -1161,6 +1204,14 @@
 
 <div class="orbit-page">
 
+    <!-- =========================================================
+         BACK TO HOME
+    ========================================================== -->
+
+    <a href="{{ url('/') }}" class="orbit-back-home">
+        <span>{{ __('العودة للرئيسية') }}</span>
+        <svg width="16" height="16" class="{{ app()->getLocale() === 'en' ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+    </a>
 
     <!-- =========================================================
          MAIN CARD

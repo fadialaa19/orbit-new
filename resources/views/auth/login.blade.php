@@ -30,130 +30,112 @@
     @include('layouts.partials._brand-styles')
     <style>
         body { font-family: 'Cairo', sans-serif; }
+        [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-navy-950 flex items-center justify-center min-h-screen p-4 transition-colors">
+<body class="bg-slate-100 dark:bg-navy-950 min-h-screen p-4 sm:p-6 lg:p-10 transition-colors">
 
-    <div class="max-w-md w-full">
-        <div class="flex justify-between items-center mb-3 sm:mb-6">
-            <div class="flex items-center gap-2" x-data="{ theme: localStorage.getItem('theme') === 'dark' }">
-                @if(\App\Models\Setting::get('dark_mode_enabled', true))
-                <button type="button"
-                        @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
-                        class="w-9 h-9 rounded-full bg-white dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 transition">
-                    <svg x-show="!theme" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-                    <svg x-show="theme" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                </button>
-                @endif
-                @if(\App\Models\Setting::get('language_switch_enabled', true))
-                <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
+    <div class="max-w-6xl mx-auto">
+        @include('auth.partials._header-toggles')
+
+        <div class="bg-slate-50 dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white dark:border-navy-800 p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center transition-colors">
+
+            {{-- ترتيب العنصرين بالـ DOM مقصود: النموذج أولاً ثم لوحة العرض، لأن
+            CSS Grid بيعكس ترتيب الأعمدة تلقائياً مع dir="rtl" (أول عنصر
+            بالـ DOM بياخد أقصى اليمين مش الشمال) - هيك بالعربي (rtl) لوحة
+            العرض تطلع شمال والنموذج يمين (مطابق للتصميم)، وبالإنجليزي (ltr)
+            بينعكسوا بشكل متناسق. --}}
+            {{-- نموذج تسجيل الدخول --}}
+            <div class="w-full max-w-md mx-auto lg:mx-0 order-2 lg:order-1">
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white mb-2">{{ __('مرحباً بعودتك!') }}</h1>
+                <p class="text-slate-400 dark:text-navy-200 mb-6 sm:mb-8 font-medium">{{ __('سجِّل دخولك وأرسل رحلتك نحو فرصتك القادمة') }}</p>
+
+                <div class="space-y-3 mb-6 sm:mb-8">
+                    <a href="{{ route('auth.google.redirect') }}" class="w-full bg-white dark:bg-navy-800 border-2 border-slate-100 dark:border-navy-700 py-3.5 rounded-2xl flex items-center justify-center gap-3 font-bold text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-700 transition">
+                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5" alt="Google">
+                        {{ __('تسجيل الدخول بواسطة Google') }}
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-4 mb-6 sm:mb-8">
+                    <div class="h-px bg-slate-200 dark:bg-navy-700 flex-1"></div>
+                    <span class="text-slate-400 dark:text-navy-300 font-bold text-sm">{{ __('أو') }}</span>
+                    <div class="h-px bg-slate-200 dark:bg-navy-700 flex-1"></div>
+                </div>
+
+                <form action="{{ route('login') }}" method="POST" class="space-y-4 sm:space-y-5">
                     @csrf
-                    <button type="submit" class="w-9 h-9 rounded-full bg-white dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 font-black text-xs transition">
-                        {{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}
+                    <div>
+                        <label class="block text-slate-700 dark:text-navy-100 font-bold mb-2 text-sm">{{ __('البريد الإلكتروني') }}</label>
+                        <div class="relative">
+                            <input type="email" name="email" placeholder="your.email@example.com" class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-2xl py-3.5 px-5 ps-12 outline-none transition-all font-medium text-left" dir="ltr">
+                            <span class="absolute inset-y-0 start-4 flex items-center text-slate-300 dark:text-navy-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </span>
+                        </div>
+                        @error('email')
+                            <p class="mt-1 text-sm text-red-500 font-medium">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-700 dark:text-navy-100 font-bold mb-2 text-sm">{{ __('كلمة المرور') }}</label>
+                        <div class="relative" x-data="{ pwShow: false }">
+                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" placeholder="••••••••" class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-2xl py-3.5 px-5 ps-12 pe-12 outline-none transition-all font-medium text-left" dir="ltr">
+                            <span class="absolute inset-y-0 start-4 flex items-center text-slate-300 dark:text-navy-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            </span>
+                            <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 end-4 flex items-center text-slate-300 dark:text-navy-400 hover:text-gold-600 transition-colors">
+                                <svg x-show="!pwShow" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                                <svg x-show="pwShow" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 012.132-3.411m3.132-2.507A9.958 9.958 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.964 9.964 0 01-1.563 3.029M3 3l18 18"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        @error('password')
+                            <p class="mt-1 text-sm text-red-500 font-medium">{{ $message }}</p>
+                        @enderror
+                        <a href="{{ route('password.request') }}" class="inline-block mt-2 text-gold-600 text-sm font-bold hover:underline">{{ __('نسيت كلمة المرور؟') }}</a>
+                    </div>
+
+                    <button type="submit" class="w-full login-gradient text-white font-black py-4 rounded-2xl shadow-xl shadow-gold-200/50 dark:shadow-none hover:scale-[1.02] active:scale-[0.98] transition-all text-lg flex items-center justify-center gap-2">
+                        <span>{{ __('تسجيل الدخول') }}</span>
+                        <svg class="w-5 h-5 {{ app()->getLocale() === 'en' ? '' : 'rotate-180' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </button>
                 </form>
-                @endif
-            </div>
-            <a href="/" class="flex items-center gap-2 text-slate-600 dark:text-navy-100 hover:text-gold-600 font-bold transition">
-                <span>{{ __('العودة للرئيسية') }}</span>
-                <svg class="w-5 h-5 {{ app()->getLocale() === 'en' ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-            </a>
-        </div>
 
-        <div class="bg-white dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/50 dark:shadow-none p-6 sm:p-10 border border-slate-50 dark:border-navy-800 relative overflow-hidden transition-colors">
+                <p class="text-center mt-6 text-slate-500 dark:text-navy-200 font-bold text-sm">
+                    {{ __('ليس لديك حساب؟') }}
+                    <a href="{{ route('register') }}" class="text-gold-600 hover:underline">{{ __('إنشاء حساب جديد') }}</a>
+                </p>
 
-            <div class="flex justify-center mb-4 sm:mb-8">
-                <div class="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center">
-                    <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover" alt="Logo">
-                </div>
-            </div>
+                <div x-data="qrLogin()" class="mt-4 text-center">
+                    <button type="button" @click="open()" class="w-full border-2 border-slate-100 dark:border-navy-700 rounded-2xl py-3 text-slate-500 dark:text-navy-200 hover:text-gold-600 hover:border-gold-200 font-bold text-sm inline-flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 12h2M12 8h2v2h-2V8zM4 4h6v6H4V4zm0 10h6v6H4v-6zm10-10h6v6h-6V4z"></path></svg>
+                        {{ __('تسجيل الدخول عبر QR') }}
+                    </button>
 
-            <h1 class="text-2xl sm:text-3xl font-black text-center text-slate-800 dark:text-white mb-2">{{ __('مرحباً بعودتك!') }}</h1>
-            <p class="text-center text-slate-400 dark:text-navy-100/70 mb-6 sm:mb-10 font-medium">{{ __('قم بتسجيل الدخول للمتابعة') }}</p>
-
-            <div class="space-y-3 mb-6 sm:mb-8">
-<a href="{{ route('auth.google.redirect') }}" class="w-full border-2 border-slate-100 dark:border-navy-700 py-3 rounded-2xl flex items-center justify-center gap-3 font-bold text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-800 transition">
-                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5" alt="Google">
-                    {{ __('تسجيل الدخول بواسطة Google') }}
-                </a>
-
-            </div>
-
-            <div class="flex items-center gap-4 mb-6 sm:mb-8">
-                <div class="h-px bg-slate-100 dark:bg-navy-700 flex-1"></div>
-                <span class="text-slate-300 dark:text-navy-100/50 font-bold text-sm">{{ __('أو') }}</span>
-                <div class="h-px bg-slate-100 dark:bg-navy-700 flex-1"></div>
-            </div>
-
-<form action="{{ route('login') }}" method="POST" class="space-y-4 sm:space-y-6">
-                @csrf
-                <div>
-                    <label class="block text-slate-700 dark:text-navy-100 font-bold mb-2 mr-1">{{ __('البريد الإلكتروني') }}</label>
-                    <div class="relative">
-                        <input type="email" name="email" placeholder="your.email@example.com" class="w-full bg-slate-50 dark:bg-navy-800 dark:text-white border-2 border-transparent focus:border-gold-500 focus:bg-white dark:focus:bg-navy-800 rounded-2xl py-4 px-6 outline-none transition-all font-medium text-left" dir="ltr">
-                        <span class="absolute inset-y-0 right-4 flex items-center text-slate-300 dark:text-navy-100/50">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                        </span>
-                    </div>
-                    @error('email')
-                        <p class="mt-1 text-sm text-red-500 font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <div class="flex justify-between items-center mb-2 px-1">
-                        <label class="text-slate-700 dark:text-navy-100 font-bold">{{ __('كلمة المرور') }}</label>
-                    </div>
-                    <div class="relative" x-data="{ pwShow: false }">
-                        <input type="password" :type="pwShow ? 'text' : 'password'" name="password" placeholder="••••••••" class="w-full bg-slate-50 dark:bg-navy-800 dark:text-white border-2 border-transparent focus:border-gold-500 focus:bg-white dark:focus:bg-navy-800 rounded-2xl py-4 pl-6 pr-14 outline-none transition-all font-medium text-left" dir="ltr">
-                        <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 right-4 flex items-center text-slate-300 dark:text-navy-100/50 hover:text-gold-600 transition-colors">
-                            <svg x-show="!pwShow" x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                            </svg>
-                            <svg x-show="pwShow" x-cloak x-transition:enter="transition duration-500 [transition-timing-function:cubic-bezier(.68,-0.55,.27,1.55)]" x-transition:enter-start="opacity-0 scale-0 -rotate-180" x-transition:enter-end="opacity-100 scale-100 rotate-0" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a10.025 10.025 0 012.132-3.411m3.132-2.507A9.958 9.958 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.964 9.964 0 01-1.563 3.029M3 3l18 18"></path>
-                            </svg>
-                        </button>
-                    </div>
-                    @error('password')
-                        <p class="mt-1 text-sm text-red-500 font-medium">{{ $message }}</p>
-                    @enderror
-                    <a href="{{ route('password.request') }}" class="text-gold-600 text-sm font-bold hover:underline">{{ __('نسيت كلمة المرور؟') }}</a>
-
-                </div>
-
-                <button type="submit" class="w-full login-gradient text-white font-black py-4 rounded-2xl shadow-xl shadow-navy-100 dark:shadow-none hover:scale-[1.02] active:scale-[0.98] transition-all text-lg">
-                    {{ __('تسجيل الدخول') }}
-                </button>
-            </form>
-
-            <p class="text-center mt-6 sm:mt-10 text-slate-500 dark:text-navy-100/70 font-bold">
-                {{ __('ليس لديك حساب؟') }}
-                <a href="{{ route('register') }}" class="text-gold-600 hover:underline">{{ __('إنشاء حساب جديد') }}</a>
-            </p>
-
-            <div x-data="qrLogin()" class="mt-4 text-center">
-                <button type="button" @click="open()" class="text-slate-400 dark:text-navy-100/70 hover:text-gold-600 font-bold text-sm inline-flex items-center gap-2 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 12h2M12 8h2v2h-2V8zM4 4h6v6H4V4zm0 10h6v6H4v-6zm10-10h6v6h-6V4z"></path></svg>
-                    {{ __('تسجيل الدخول عبر QR') }}
-                </button>
-
-                <div x-show="showModal" x-cloak style="display:none" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="close()">
-                    <div class="bg-white dark:bg-navy-900 rounded-3xl p-8 max-w-sm w-full text-center">
-                        <h3 class="font-black text-lg text-slate-800 dark:text-white mb-1">{{ __('تسجيل الدخول عبر QR') }}</h3>
-                        <p class="text-slate-400 dark:text-navy-100/70 text-sm mb-5" x-text="statusText"></p>
-                        <div class="flex items-center justify-center bg-slate-50 dark:bg-navy-800 rounded-2xl p-4 mb-4" style="min-height:236px">
-                            <div x-ref="qrCanvas" x-show="token" class="flex items-center justify-center"></div>
-                            <svg x-show="!token" class="animate-spin h-8 w-8 text-gold-500" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                            </svg>
+                    <div x-show="showModal" x-cloak style="display:none" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="close()">
+                        <div class="bg-white dark:bg-navy-900 rounded-3xl p-8 max-w-sm w-full text-center">
+                            <h3 class="font-black text-lg text-slate-800 dark:text-white mb-1">{{ __('تسجيل الدخول عبر QR') }}</h3>
+                            <p class="text-slate-400 dark:text-navy-100/70 text-sm mb-5" x-text="statusText"></p>
+                            <div class="flex items-center justify-center bg-slate-50 dark:bg-navy-800 rounded-2xl p-4 mb-4" style="min-height:236px">
+                                <div x-ref="qrCanvas" x-show="token" class="flex items-center justify-center"></div>
+                                <svg x-show="!token" class="animate-spin h-8 w-8 text-gold-500" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                </svg>
+                            </div>
+                            <button type="button" @click="close()" class="text-slate-400 dark:text-navy-100/70 hover:text-slate-600 font-bold text-sm">{{ __('إغلاق') }}</button>
                         </div>
-                        <button type="button" @click="close()" class="text-slate-400 dark:text-navy-100/70 hover:text-slate-600 font-bold text-sm">{{ __('إغلاق') }}</button>
                     </div>
                 </div>
             </div>
+
+            @include('auth.partials._branding-panel')
         </div>
     </div>
 

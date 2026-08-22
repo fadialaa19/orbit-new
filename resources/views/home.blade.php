@@ -75,7 +75,7 @@
             <img
                 src="{{ asset('assets/images/orbit-home-hero.png') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                class="absolute inset-0 w-full h-full object-contain object-left"
+                class="absolute inset-0 w-full h-full object-cover object-left"
                 loading="eager"
                 decoding="async"
             >

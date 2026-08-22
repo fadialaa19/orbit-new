@@ -1,5 +1,5 @@
 {{-- لوحة العرض الجانبية المشتركة بين صفحتي تسجيل الدخول والتسجيل - مخفية على الجوال والتابلت (lg وما فوق فقط) --}}
-<div class="hidden lg:flex lg:order-2 flex-col justify-center px-4">
+<div class="hidden lg:flex lg:order-2 flex-col justify-center px-4 h-full overflow-y-auto py-2">
     <div class="flex items-center gap-3 mb-10">
         <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-11 h-11 rounded-2xl object-cover" alt="Orbit">
         <span class="text-2xl font-black text-slate-800 dark:text-white">Orbit</span>

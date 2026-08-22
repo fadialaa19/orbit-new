@@ -33,12 +33,14 @@
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-navy-950 min-h-screen p-4 sm:p-6 lg:p-10 transition-colors">
+<body class="bg-slate-100 dark:bg-navy-950 h-dvh overflow-hidden transition-colors">
 
-    <div class="max-w-6xl mx-auto">
-        @include('auth.partials._header-toggles')
+    <div class="max-w-6xl mx-auto h-full flex flex-col p-4 sm:p-6 lg:p-10">
+        <div class="shrink-0">
+            @include('auth.partials._header-toggles')
+        </div>
 
-        <div class="bg-slate-50 dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white dark:border-navy-800 p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center transition-colors">
+        <div class="flex-1 min-h-0 bg-slate-50 dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white dark:border-navy-800 p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 transition-colors">
 
             {{-- ترتيب العنصرين بالـ DOM مقصود: النموذج أولاً ثم لوحة العرض، لأن
             CSS Grid بيعكس ترتيب الأعمدة تلقائياً مع dir="rtl" (أول عنصر
@@ -46,7 +48,7 @@
             العرض تطلع شمال والنموذج يمين (مطابق للتصميم)، وبالإنجليزي (ltr)
             بينعكسوا بشكل متناسق. --}}
             {{-- نموذج تسجيل الدخول --}}
-            <div class="w-full max-w-md mx-auto lg:mx-0 order-2 lg:order-1">
+            <div class="w-full max-w-md mx-auto lg:mx-0 order-2 lg:order-1 h-full overflow-y-auto flex flex-col justify-center py-2">
                 <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white mb-2">{{ __('مرحباً بعودتك!') }}</h1>
                 <p class="text-slate-400 dark:text-navy-200 mb-6 sm:mb-8 font-medium">{{ __('سجِّل دخولك وأرسل رحلتك نحو فرصتك القادمة') }}</p>
 

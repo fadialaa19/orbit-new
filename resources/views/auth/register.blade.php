@@ -454,7 +454,7 @@
 
         .orbit-input.has-icon {
 
-            padding-inline-end: 43px;
+            padding-right: 43px;
         }
 
 
@@ -500,7 +500,7 @@
 
             position: absolute;
 
-            inset-inline-end: 13px;
+            right: 13px;
 
             top: 50%;
 

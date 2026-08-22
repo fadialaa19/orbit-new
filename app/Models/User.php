@@ -26,6 +26,16 @@ class User extends Authenticatable
     }
 
     /**
+     * إشعار Reset Password الافتراضي من Laravel بيبني الإيميل بالإنجليزي
+     * دايماً (نصوص مكتوبة مباشرة كمفتاح ترجمة بدون ملف ترجمة عربي مطابق)،
+     * بغض النظر عن لغة الموقع - هون بنستخدم إشعار مخصص بقالب Blade عربي.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordNotification($token));
+    }
+
+    /**
      * Resolve the stored avatar path to a usable URL, built fresh against the
      * current storage disk every time (rather than trusting a pre-baked URL),
      * same approach as Scholarship::resolveImageUrl().

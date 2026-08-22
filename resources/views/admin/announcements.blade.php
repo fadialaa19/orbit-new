@@ -127,8 +127,7 @@
         <div x-show="showModal" x-cloak class="fixed inset-0 z-[100]">
             <div @click="showModal = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
             <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
-                <div x-show="showModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                     x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto pointer-events-auto">
+                <div x-show="showModal" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto pointer-events-auto">
 
                     <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                         <h3 class="font-black text-lg text-slate-900" x-text="editMode ? 'تعديل الإعلان' : 'إضافة إعلان جديد'"></h3>

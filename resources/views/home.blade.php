@@ -69,7 +69,7 @@
     <div class="absolute -bottom-48 -right-40 h-[34rem] w-[34rem] rounded-full bg-orange-200/20 blur-3xl pointer-events-none"></div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-4 pb-8 lg:pb-4">
-        <div class="grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-center">
+        <div class="grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-center lg:h-[min(52svh,460px)]">
 
             <div data-aos="fade-up" data-aos-duration="900" class="text-right order-2 lg:order-1">
                 <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-4 lg:mb-3">
@@ -119,24 +119,21 @@
                 </div>
             </div>
 
-            <div data-aos="fade-right" data-aos-duration="1100" class="relative order-1 lg:order-2 min-h-[300px] sm:min-h-[420px] lg:min-h-0 flex items-center justify-center">
-                <div class="absolute w-[280px] h-[280px] sm:w-[420px] sm:h-[420px] lg:w-[400px] lg:h-[400px] rounded-full bg-orange-100/60 dark:bg-orange-500/10 blur-3xl"></div>
-                <div class="absolute w-[260px] h-[260px] sm:w-[390px] sm:h-[390px] lg:w-[370px] lg:h-[370px] rounded-full border border-orange-100/80 dark:border-orange-500/20"></div>
-
-                <!-- الصورة كاملة: لا object-cover ولا crop -->
-                <div class="relative z-10 w-full h-full flex items-center justify-center orbit-float">
+            <div data-aos="fade-right" data-aos-duration="1100" class="relative order-1 lg:order-2 self-stretch min-h-[280px] sm:min-h-[380px]">
+                {{-- الصورة تملأ ارتفاع قسم الهيرو بالكامل (زي المثال) --}}
+                <div class="relative w-full h-full rounded-[2rem] lg:rounded-[2.5rem] overflow-hidden shadow-[0_35px_90px_-30px_rgba(15,23,42,.35)]">
                     <img
                         src="{{ asset('assets/images/orbit-home-hero.png') }}"
                         alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                        class="w-full max-w-[720px] max-h-[46svh] lg:max-h-[32svh] xl:max-h-[38svh] h-auto object-contain block drop-shadow-[0_35px_60px_rgba(15,23,42,.20)]"
-                        style="-webkit-mask-image: radial-gradient(ellipse 78% 82% at center, black 62%, transparent 100%); mask-image: radial-gradient(ellipse 78% 82% at center, black 62%, transparent 100%);"
+                        class="w-full h-full object-cover block"
                         loading="eager"
                         decoding="async"
                     >
+                    <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-white/10 via-transparent to-transparent dark:from-navy-950/20"></div>
                 </div>
 
-                {{-- 4 شارات عائمة حول الصورة - القريبة من النص (يمين) والبعيدة (يسار) --}}
-                <div class="orbit-bubble absolute top-2 right-0 sm:right-2 lg:-right-2 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
+                {{-- 4 شارات عائمة فوق الصورة - القريبة من النص (يمين) والبعيدة (يسار) --}}
+                <div class="orbit-bubble absolute top-4 right-4 sm:right-5 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.62 48.62 0 0112 20.904a48.62 48.62 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.636 50.636 0 00-2.658-.813A59.906 59.906 0 0112 3.493a59.903 59.903 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443"/></svg>
                     </div>
@@ -146,7 +143,7 @@
                     </div>
                 </div>
 
-                <div class="orbit-bubble orbit-bubble-delay-2 hidden sm:flex absolute top-1/2 -translate-y-1/2 right-0 xl:-right-6 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 items-center gap-3">
+                <div class="orbit-bubble orbit-bubble-delay-2 hidden sm:flex absolute top-1/2 -translate-y-1/2 right-4 sm:right-5 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"/></svg>
                     </div>
@@ -156,7 +153,7 @@
                     </div>
                 </div>
 
-                <div class="orbit-bubble orbit-bubble-delay-1 absolute top-2 left-0 sm:left-2 lg:-left-2 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
+                <div class="orbit-bubble orbit-bubble-delay-1 absolute top-4 left-4 sm:left-5 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-navy-100 dark:bg-navy-700 text-navy-700 dark:text-navy-100 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.75 21h16.5M4.5 3.75h15M5.25 3.75v17.25M18.75 3.75v17.25M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
                     </div>
@@ -166,7 +163,7 @@
                     </div>
                 </div>
 
-                <div class="orbit-bubble orbit-bubble-delay-3 absolute bottom-8 left-0 sm:left-4 lg:left-0 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
+                <div class="orbit-bubble orbit-bubble-delay-3 absolute bottom-4 left-4 sm:left-5 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
                     </div>

@@ -266,8 +266,8 @@ protected $fillable = [
 
         // Bonus for optional docs (max 20%)
         $optDocsFilled = $uploadedCategories->intersect($optionalDocKeys)->unique()->count();
-        $filled += min($optDocsFilled * 0.5, 4); // Half points, max 4
-        $total += 8; // Max bonus
+        $filled += min($optDocsFilled, 4); // 1 point per optional doc, max 4
+        $total += 4; // Max bonus - must match the cap above, or 100% becomes unreachable
 
         return min(100, round(($filled / $total) * 100));
     }

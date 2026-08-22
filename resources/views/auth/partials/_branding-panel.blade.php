@@ -1,5 +1,8 @@
 {{-- لوحة العرض الجانبية المشتركة بين صفحتي تسجيل الدخول والتسجيل - مخفية على الجوال والتابلت (lg وما فوق فقط) --}}
-<div class="hidden lg:flex lg:order-2 flex-col items-center px-4 h-full w-full min-h-0">
+{{-- self-start بدل الاعتماد على توسيط الأب عمودياً - المحتوى يلتصق بأعلى
+     القسم حتى تضل مسافة فاضية تحت الصورة جوا الكارد، بدل ما تتوسط
+     المسافة وتختفي أو تتقص من تحت. --}}
+<div class="hidden lg:flex lg:order-2 flex-col items-center self-start px-4 w-full min-h-0">
     {{-- الشعار الأساسي يبقى أقصى اليسار دايماً (LTR) بغض النظر عن اتجاه الصفحة، والصورة والكتابة كل وحدة بمكانها --}}
     <div class="w-full flex items-center justify-start gap-2.5 mb-5 shrink-0" dir="ltr">
         <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-9 h-9 rounded-xl object-cover shrink-0" alt="Orbit">
@@ -15,8 +18,8 @@
         {{ __('اكتشف المنح والفرص الدراسية حول العالم مع Orbit') }}
     </p>
 
-    <div class="relative w-full max-w-xs mx-auto min-h-0">
-        <div class="rounded-[2rem] overflow-hidden shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white/60 dark:border-navy-700 aspect-[1122/1402]">
+    <div class="relative w-full max-w-[260px] mx-auto min-h-0">
+        <div class="rounded-[2rem] overflow-hidden shadow-2xl shadow-gold-100/40 dark:shadow-none border-2 border-white dark:border-navy-700 aspect-[1122/1402]">
             <img src="{{ asset('assets/images/auth-illustration.jpg') }}" alt="Orbit" class="w-full h-full object-cover">
         </div>
 

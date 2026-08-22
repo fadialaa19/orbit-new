@@ -248,7 +248,7 @@
 
             font-weight: 900;
 
-            text-align: right;
+            text-align: center;
         }
 
 
@@ -267,7 +267,7 @@
 
             font-weight: 600;
 
-            text-align: right;
+            text-align: center;
         }
 
 

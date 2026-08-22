@@ -63,72 +63,72 @@
 @endif
 
 {{-- ========================= HERO ========================= --}}
-<section dir="rtl" class="relative isolate overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900">
+<section dir="rtl" class="relative isolate overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900 lg:h-[calc(100svh-77px)] lg:flex lg:flex-col lg:justify-center">
     <div class="absolute inset-0 hero-grid opacity-50 pointer-events-none"></div>
     <div class="absolute -top-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-orange-300/20 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-48 -right-40 h-[34rem] w-[34rem] rounded-full bg-orange-200/20 blur-3xl pointer-events-none"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-10 lg:pt-14 pb-10">
-        <div class="grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-10 xl:gap-14 items-center">
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-4 pb-8 lg:pb-4">
+        <div class="grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-center">
 
             <div data-aos="fade-up" data-aos-duration="900" class="text-right order-2 lg:order-1">
-                <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-5">
+                <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-4 lg:mb-3">
                     <span>✦</span>
                     {{ __('منصة ذكية للمنح الدراسية') }}
                 </span>
 
-                <h1 class="text-4xl sm:text-5xl xl:text-6xl font-black leading-[1.18] tracking-tight text-slate-900 dark:text-navy-100">
+                <h1 class="text-4xl sm:text-5xl lg:text-[2.05rem] xl:text-[2.4rem] font-black leading-[1.15] tracking-tight text-slate-900 dark:text-navy-100">
                     {{ __('اكتشف مستقبلك') }}
                     <span class="block grad-text mt-2">{{ __('مع Orbit') }}</span>
                 </h1>
 
-                <p class="mt-5 text-base sm:text-lg xl:text-xl leading-9 text-slate-500 dark:text-navy-300 max-w-2xl">
+                <p class="mt-4 lg:mt-3 text-base sm:text-lg lg:text-base xl:text-lg lg:leading-7 leading-8 text-slate-500 dark:text-navy-300 max-w-2xl">
                     {{ __('اكتشف آلاف المنح الدراسية المتاحة حول العالم، قدّم طلباتك بسهولة مع خدماتنا المتخصصة ومساعد الذكاء الاصطناعي.') }}
                 </p>
 
-                <div class="flex flex-wrap gap-4 mt-8">
-                    <a href="{{ route('guest.scholarships') }}" class="btn-pulse inline-flex items-center justify-center gap-3 bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-2xl font-black shadow-xl transition-all duration-300 hover:-translate-y-1">
+                <div class="flex flex-wrap gap-3 lg:gap-2.5 mt-6 lg:mt-4">
+                    <a href="{{ route('guest.scholarships') }}" class="btn-pulse inline-flex items-center justify-center gap-3 bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 lg:px-6 lg:py-3 rounded-2xl font-black shadow-xl transition-all duration-300 hover:-translate-y-1">
                         {{ __('استكشف المنح') }}
                         <span class="text-xl">←</span>
                     </a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 hover:border-orange-200 hover:bg-orange-50/50 text-slate-800 dark:text-navy-100 px-8 py-4 rounded-2xl font-black shadow-sm transition-all duration-300">
+                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 hover:border-orange-200 hover:bg-orange-50/50 text-slate-800 dark:text-navy-100 px-8 py-4 lg:px-6 lg:py-3 rounded-2xl font-black shadow-sm transition-all duration-300">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-7a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                         {{ __('ابدأ الآن مجاناً') }}
                     </a>
                 </div>
 
-                <div class="flex flex-wrap gap-x-8 gap-y-4 mt-8">
-                    <div class="flex items-center gap-2.5 text-sm font-bold text-slate-600 dark:text-navy-300">
-                        <span class="w-9 h-9 rounded-xl bg-white dark:bg-navy-900 border border-slate-100 dark:border-navy-700 shadow-sm flex items-center justify-center text-emerald-500 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.75 11.25 15 15 9.75M21 12c0 4.556-3.04 8.32-7.19 9.516a1.5 1.5 0 01-1.62 0C7.04 20.32 4 16.556 4 12V6.75a1.5 1.5 0 01.9-1.373l6.75-2.917a1.5 1.5 0 011.2 0l6.75 2.917A1.5 1.5 0 0121 6.75V12z"/></svg>
+                <div class="flex flex-wrap gap-x-6 lg:gap-x-4 gap-y-2 mt-6 lg:mt-3">
+                    <div class="flex items-center gap-2 lg:gap-1.5 text-sm lg:text-xs font-bold text-slate-600 dark:text-navy-300">
+                        <span class="w-9 h-9 lg:w-7 lg:h-7 rounded-xl bg-white dark:bg-navy-900 border border-slate-100 dark:border-navy-700 shadow-sm flex items-center justify-center text-emerald-500 shrink-0">
+                            <svg class="w-4 h-4 lg:w-3.5 lg:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.75 11.25 15 15 9.75M21 12c0 4.556-3.04 8.32-7.19 9.516a1.5 1.5 0 01-1.62 0C7.04 20.32 4 16.556 4 12V6.75a1.5 1.5 0 01.9-1.373l6.75-2.917a1.5 1.5 0 011.2 0l6.75 2.917A1.5 1.5 0 0121 6.75V12z"/></svg>
                         </span>
                         {{ __('آمن وموثوق') }}
                     </div>
-                    <div class="flex items-center gap-2.5 text-sm font-bold text-slate-600 dark:text-navy-300">
-                        <span class="w-9 h-9 rounded-xl bg-white dark:bg-navy-900 border border-slate-100 dark:border-navy-700 shadow-sm flex items-center justify-center text-orange-500 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-9.75h19.5A1.5 1.5 0 0121.75 8.25v9a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5v-9a1.5 1.5 0 011.5-1.5z"/></svg>
+                    <div class="flex items-center gap-2 lg:gap-1.5 text-sm lg:text-xs font-bold text-slate-600 dark:text-navy-300">
+                        <span class="w-9 h-9 lg:w-7 lg:h-7 rounded-xl bg-white dark:bg-navy-900 border border-slate-100 dark:border-navy-700 shadow-sm flex items-center justify-center text-orange-500 shrink-0">
+                            <svg class="w-4 h-4 lg:w-3.5 lg:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-9-9.75h19.5A1.5 1.5 0 0121.75 8.25v9a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5v-9a1.5 1.5 0 011.5-1.5z"/></svg>
                         </span>
                         {{ __('لا حاجة لبطاقة ائتمان') }}
                     </div>
-                    <div class="flex items-center gap-2.5 text-sm font-bold text-slate-600 dark:text-navy-300">
-                        <span class="w-9 h-9 rounded-xl bg-white dark:bg-navy-900 border border-slate-100 dark:border-navy-700 shadow-sm flex items-center justify-center text-sky-500 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                    <div class="flex items-center gap-2 lg:gap-1.5 text-sm lg:text-xs font-bold text-slate-600 dark:text-navy-300">
+                        <span class="w-9 h-9 lg:w-7 lg:h-7 rounded-xl bg-white dark:bg-navy-900 border border-slate-100 dark:border-navy-700 shadow-sm flex items-center justify-center text-sky-500 shrink-0">
+                            <svg class="w-4 h-4 lg:w-3.5 lg:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
                         </span>
                         {{ __('مجاناً للبحث') }}
                     </div>
                 </div>
             </div>
 
-            <div data-aos="fade-right" data-aos-duration="1100" class="relative order-1 lg:order-2 min-h-[380px] sm:min-h-[480px] lg:min-h-[560px] flex items-center justify-center">
-                <div class="absolute w-[300px] h-[300px] sm:w-[460px] sm:h-[460px] lg:w-[560px] lg:h-[560px] rounded-full bg-orange-100/60 dark:bg-orange-500/10 blur-3xl"></div>
-                <div class="absolute w-[280px] h-[280px] sm:w-[430px] sm:h-[430px] lg:w-[520px] lg:h-[520px] rounded-full border border-orange-100/80 dark:border-orange-500/20"></div>
+            <div data-aos="fade-right" data-aos-duration="1100" class="relative order-1 lg:order-2 min-h-[300px] sm:min-h-[420px] lg:min-h-0 flex items-center justify-center">
+                <div class="absolute w-[280px] h-[280px] sm:w-[420px] sm:h-[420px] lg:w-[400px] lg:h-[400px] rounded-full bg-orange-100/60 dark:bg-orange-500/10 blur-3xl"></div>
+                <div class="absolute w-[260px] h-[260px] sm:w-[390px] sm:h-[390px] lg:w-[370px] lg:h-[370px] rounded-full border border-orange-100/80 dark:border-orange-500/20"></div>
 
                 <!-- الصورة كاملة: لا object-cover ولا crop -->
                 <div class="relative z-10 w-full h-full flex items-center justify-center orbit-float">
                     <img
                         src="{{ asset('assets/images/orbit-home-hero.png') }}"
                         alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                        class="w-full max-w-[720px] max-h-[54svh] lg:max-h-[62svh] h-auto object-contain block drop-shadow-[0_35px_60px_rgba(15,23,42,.20)]"
+                        class="w-full max-w-[720px] max-h-[46svh] lg:max-h-[32svh] xl:max-h-[38svh] h-auto object-contain block drop-shadow-[0_35px_60px_rgba(15,23,42,.20)]"
                         loading="eager"
                         decoding="async"
                     >
@@ -178,7 +178,7 @@
         </div>
 
         {{-- ===== شريط الثقة الاجتماعي أسفل الهيرو ===== --}}
-        <div data-aos="fade-up" class="mt-12 lg:mt-16 bg-white/90 dark:bg-navy-900/90 border border-slate-100 dark:border-navy-700 rounded-3xl shadow-[0_20px_60px_-30px_rgba(15,23,42,.25)] backdrop-blur-xl px-6 sm:px-8 py-6">
+        <div data-aos="fade-up" class="mt-6 lg:mt-4 bg-white/90 dark:bg-navy-900/90 border border-slate-100 dark:border-navy-700 rounded-3xl shadow-[0_20px_60px_-30px_rgba(15,23,42,.25)] backdrop-blur-xl px-6 sm:px-8 py-4 lg:py-3">
             <div class="flex flex-wrap items-center justify-between gap-6">
                 <div class="flex items-center -space-x-3 rtl:space-x-reverse">
                     @foreach(['أحمد','سارة','يوسف','لينا','عمر'] as $i => $seedName)
@@ -212,35 +212,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</section>
-
-{{-- ========================= STATS ========================= --}}
-<section dir="rtl" class="relative z-20 -mt-5 px-6">
-    <div class="max-w-6xl mx-auto bg-white dark:bg-navy-900 rounded-3xl border border-slate-100 dark:border-navy-700 shadow-[0_20px_60px_-30px_rgba(15,23,42,.25)] px-6 py-7">
-        @php
-            $statCards = [
-                ['value' => $stats['students'], 'label' => __('طالب مسجل'), 'icon' => 'M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-2.13a4 4 0 10-4-4 4 4 0 004 4zm6 0a4 4 0 10-4-4'],
-                ['value' => $stats['scholarships'], 'label' => __('منحة متاحة'), 'icon' => 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m-4 6h16v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8z'],
-                ['value' => $stats['successStories'], 'label' => __('قصة نجاح'), 'icon' => 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.539-1.118l1.519-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z'],
-                ['value' => $stats['countries'], 'label' => __('دولة حول العالم'), 'icon' => 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-            ];
-            $formatStat = function ($n) {
-                if ($n >= 1000) return '+' . rtrim(rtrim(number_format($n / 1000, 1), '0'), '.') . 'k';
-                return $n > 0 ? '+' . $n : $n;
-            };
-        @endphp
-        <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-slate-100 rtl:divide-x-reverse dark:divide-navy-700">
-            @foreach($statCards as $index => $stat)
-            <div data-aos="fade-up" data-aos-delay="{{ $index * 100 }}" class="text-center px-4 py-2 group">
-                <div class="w-11 h-11 mx-auto mb-2 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-all duration-300">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $stat['icon'] }}"></path></svg>
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-navy-100">{{ $formatStat($stat['value']) }}</div>
-                <div class="text-xs sm:text-sm text-slate-400 mt-1">{{ $stat['label'] }}</div>
-            </div>
-            @endforeach
         </div>
     </div>
 </section>

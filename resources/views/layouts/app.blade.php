@@ -54,7 +54,12 @@
         .bg-main { background: #DB8A47; }
         [x-cloak] { display: none !important; }
 
-        /* Orbit Premium Navbar */
+        /* Orbit Premium Navbar - بطبقة @layer components حتى تقدر يوتيليتيز
+           Tailwind (متل lg:hidden) تكسبها بشكل صحيح؛ من غيرها الكلاسات
+           المخصصة هون (غير مطبقة بطبقة) بتربح دايماً على أي utility متل
+           lg:hidden مهما كان ترتيبها، وهاد كان سبب ظهور زر الهامبرغر
+           وقائمة سطح المكتب سوا بنفس الوقت على شاشات اللابتوب. */
+        @layer components {
         .orbit-nav-link{position:relative;display:inline-flex;align-items:center;gap:.35rem;padding:.65rem .85rem;border-radius:.8rem;color:#475569;font-size:.88rem;font-weight:700;transition:color .2s ease,background-color .2s ease}
         .dark .orbit-nav-link{color:#cbd5e1}
         .orbit-nav-link:hover{color:#ea580c;background:rgba(249,115,22,.06)}
@@ -84,6 +89,7 @@
         .orbit-mobile-danger:hover{color:#dc2626}
         .orbit-mobile-cta{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:40px;padding:0 1rem;border-radius:11px;color:#fff;background:linear-gradient(135deg,#ff7a18,#ea580c);font-size:.8rem;font-weight:900;box-shadow:0 8px 20px -12px rgba(234,88,12,.8)}
         @media (max-width:1023px){.orbit-mobile-action,.orbit-mobile-cta{flex:1 1 auto}}
+        }
 
         /* أنيميشن AOS كان بيعلق أحياناً بحالته الأولية (شفاف ومزاح عن مكانه) بسبب
            تعارض CSS layers بين Tailwind v4 وستايل AOS غير المُطبَّق بطبقة -

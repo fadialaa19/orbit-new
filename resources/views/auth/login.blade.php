@@ -40,7 +40,7 @@
             @include('auth.partials._header-toggles')
         </div>
 
-        <div class="flex-1 min-h-0 bg-slate-50 dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white dark:border-navy-800 p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 transition-colors">
+        <div class="flex-1 min-h-0 bg-slate-50 dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white dark:border-navy-800 p-5 sm:p-7 lg:p-10 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 transition-colors overflow-hidden">
 
             {{-- ترتيب العنصرين بالـ DOM مقصود: النموذج أولاً ثم لوحة العرض، لأن
             CSS Grid بيعكس ترتيب الأعمدة تلقائياً مع dir="rtl" (أول عنصر
@@ -48,29 +48,29 @@
             العرض تطلع شمال والنموذج يمين (مطابق للتصميم)، وبالإنجليزي (ltr)
             بينعكسوا بشكل متناسق. --}}
             {{-- نموذج تسجيل الدخول --}}
-            <div class="w-full max-w-md mx-auto lg:mx-0 order-2 lg:order-1 h-full overflow-y-auto flex flex-col justify-center py-2">
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white mb-2">{{ __('مرحباً بعودتك!') }}</h1>
-                <p class="text-slate-400 dark:text-navy-200 mb-6 sm:mb-8 font-medium">{{ __('سجِّل دخولك وأرسل رحلتك نحو فرصتك القادمة') }}</p>
+            <div class="w-full max-w-md mx-auto lg:mx-0 order-2 lg:order-1 h-full flex flex-col justify-center min-h-0">
+                <h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white mb-1">{{ __('مرحباً بعودتك!') }}</h1>
+                <p class="text-slate-400 dark:text-navy-200 mb-4 font-medium text-sm">{{ __('سجِّل دخولك وأرسل رحلتك نحو فرصتك القادمة') }}</p>
 
-                <div class="space-y-3 mb-6 sm:mb-8">
-                    <a href="{{ route('auth.google.redirect') }}" class="w-full bg-white dark:bg-navy-800 border-2 border-slate-100 dark:border-navy-700 py-3.5 rounded-2xl flex items-center justify-center gap-3 font-bold text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-700 transition">
+                <div class="space-y-3 mb-4">
+                    <a href="{{ route('auth.google.redirect') }}" class="w-full bg-white dark:bg-navy-800 border-2 border-slate-100 dark:border-navy-700 py-2.5 rounded-2xl flex items-center justify-center gap-3 font-bold text-slate-600 dark:text-navy-100 hover:bg-slate-50 dark:hover:bg-navy-700 transition">
                         <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5" alt="Google">
                         {{ __('تسجيل الدخول بواسطة Google') }}
                     </a>
                 </div>
 
-                <div class="flex items-center gap-4 mb-6 sm:mb-8">
+                <div class="flex items-center gap-4 mb-4">
                     <div class="h-px bg-slate-200 dark:bg-navy-700 flex-1"></div>
                     <span class="text-slate-400 dark:text-navy-300 font-bold text-sm">{{ __('أو') }}</span>
                     <div class="h-px bg-slate-200 dark:bg-navy-700 flex-1"></div>
                 </div>
 
-                <form action="{{ route('login') }}" method="POST" class="space-y-4 sm:space-y-5">
+                <form action="{{ route('login') }}" method="POST" class="space-y-3">
                     @csrf
                     <div>
-                        <label class="block text-slate-700 dark:text-navy-100 font-bold mb-2 text-sm">{{ __('البريد الإلكتروني') }}</label>
+                        <label class="block text-slate-700 dark:text-navy-100 font-bold mb-1.5 text-sm">{{ __('البريد الإلكتروني') }}</label>
                         <div class="relative">
-                            <input type="email" name="email" placeholder="your.email@example.com" class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-2xl py-3.5 px-5 ps-12 outline-none transition-all font-medium text-left" dir="ltr">
+                            <input type="email" name="email" placeholder="your.email@example.com" class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-2xl py-2.5 px-5 ps-12 outline-none transition-all font-medium text-left" dir="ltr">
                             <span class="absolute inset-y-0 start-4 flex items-center text-slate-300 dark:text-navy-400">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                             </span>
@@ -81,9 +81,9 @@
                     </div>
 
                     <div>
-                        <label class="block text-slate-700 dark:text-navy-100 font-bold mb-2 text-sm">{{ __('كلمة المرور') }}</label>
+                        <label class="block text-slate-700 dark:text-navy-100 font-bold mb-1.5 text-sm">{{ __('كلمة المرور') }}</label>
                         <div class="relative" x-data="{ pwShow: false }">
-                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" placeholder="••••••••" class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-2xl py-3.5 px-5 ps-12 pe-12 outline-none transition-all font-medium text-left" dir="ltr">
+                            <input type="password" :type="pwShow ? 'text' : 'password'" name="password" placeholder="••••••••" class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-2xl py-2.5 px-5 ps-12 pe-12 outline-none transition-all font-medium text-left" dir="ltr">
                             <span class="absolute inset-y-0 start-4 flex items-center text-slate-300 dark:text-navy-400">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
                             </span>
@@ -100,22 +100,22 @@
                         @error('password')
                             <p class="mt-1 text-sm text-red-500 font-medium">{{ $message }}</p>
                         @enderror
-                        <a href="{{ route('password.request') }}" class="inline-block mt-2 text-gold-600 text-sm font-bold hover:underline">{{ __('نسيت كلمة المرور؟') }}</a>
+                        <a href="{{ route('password.request') }}" class="inline-block mt-1.5 text-gold-600 text-sm font-bold hover:underline">{{ __('نسيت كلمة المرور؟') }}</a>
                     </div>
 
-                    <button type="submit" class="w-full login-gradient text-white font-black py-4 rounded-2xl shadow-xl shadow-gold-200/50 dark:shadow-none hover:scale-[1.02] active:scale-[0.98] transition-all text-lg flex items-center justify-center gap-2">
+                    <button type="submit" class="w-full login-gradient text-white font-black py-3 rounded-2xl shadow-xl shadow-gold-200/50 dark:shadow-none hover:scale-[1.02] active:scale-[0.98] transition-all text-base flex items-center justify-center gap-2">
                         <span>{{ __('تسجيل الدخول') }}</span>
                         <svg class="w-5 h-5 {{ app()->getLocale() === 'en' ? '' : 'rotate-180' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </button>
                 </form>
 
-                <p class="text-center mt-6 text-slate-500 dark:text-navy-200 font-bold text-sm">
+                <p class="text-center mt-3 text-slate-500 dark:text-navy-200 font-bold text-sm">
                     {{ __('ليس لديك حساب؟') }}
                     <a href="{{ route('register') }}" class="text-gold-600 hover:underline">{{ __('إنشاء حساب جديد') }}</a>
                 </p>
 
-                <div x-data="qrLogin()" class="mt-4 text-center">
-                    <button type="button" @click="open()" class="w-full border-2 border-slate-100 dark:border-navy-700 rounded-2xl py-3 text-slate-500 dark:text-navy-200 hover:text-gold-600 hover:border-gold-200 font-bold text-sm inline-flex items-center justify-center gap-2 transition">
+                <div x-data="qrLogin()" class="mt-3 text-center">
+                    <button type="button" @click="open()" class="w-full border-2 border-slate-100 dark:border-navy-700 rounded-2xl py-2 text-slate-500 dark:text-navy-200 hover:text-gold-600 hover:border-gold-200 font-bold text-sm inline-flex items-center justify-center gap-2 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 12h2M12 8h2v2h-2V8zM4 4h6v6H4V4zm0 10h6v6H4v-6zm10-10h6v6h-6V4z"></path></svg>
                         {{ __('تسجيل الدخول عبر QR') }}
                     </button>

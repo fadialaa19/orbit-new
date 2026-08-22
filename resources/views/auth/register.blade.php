@@ -39,13 +39,13 @@
             @include('auth.partials._header-toggles')
         </div>
 
-        <div class="flex-1 min-h-0 bg-slate-50 dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white dark:border-navy-800 p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 transition-colors">
+        <div class="flex-1 min-h-0 bg-slate-50 dark:bg-navy-900 rounded-[2.5rem] shadow-2xl shadow-gold-100/40 dark:shadow-none border border-white dark:border-navy-800 p-5 sm:p-7 lg:p-10 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 transition-colors overflow-hidden">
 
             {{-- ترتيب العنصرين بالـ DOM مقصود: النموذج أولاً ثم لوحة العرض، لأن
             CSS Grid بيعكس ترتيب الأعمدة تلقائياً مع dir="rtl" - نفس المنطق
             المطبّق بصفحة تسجيل الدخول (شوف auth/login.blade.php). --}}
             {{-- نموذج التسجيل (معالج من 3 خطوات) --}}
-            <div class="w-full max-w-md mx-auto lg:mx-0 order-2 lg:order-1 h-full overflow-y-auto py-2"
+            <div class="w-full max-w-md mx-auto lg:mx-0 order-2 lg:order-1 h-full flex flex-col justify-center min-h-0"
                  x-data="{
                     step: 1,
                     name: '{{ old('name', '') }}',
@@ -123,10 +123,10 @@
                     }
                  }">
 
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white mb-2">{{ __('إنشاء حساب جديد') }}</h1>
-                <p class="text-slate-400 dark:text-navy-200 mb-4 sm:mb-6 font-bold text-sm">{{ __('خطوة') }} <span x-text="step"></span> {{ __('من 3') }}</p>
+                <h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white mb-1">{{ __('إنشاء حساب جديد') }}</h1>
+                <p class="text-slate-400 dark:text-navy-200 mb-3 font-bold text-sm">{{ __('خطوة') }} <span x-text="step"></span> {{ __('من 3') }}</p>
 
-                <div class="w-full bg-slate-200 dark:bg-navy-800 h-2 rounded-full mb-6 sm:mb-8 flex overflow-hidden">
+                <div class="w-full bg-slate-200 dark:bg-navy-800 h-2 rounded-full mb-4 flex overflow-hidden">
                     <div class="grad-bg h-full transition-all duration-500" :style="'width: ' + (step * 33.33) + '%'"></div>
                 </div>
 
@@ -140,13 +140,13 @@
 
                     <!-- STEP 1 -->
                     <div x-show="step === 1" x-cloak>
-                        <h2 class="font-black text-slate-800 dark:text-white mb-5 border-e-4 border-gold-600 pe-3">{{ __('المعلومات الأساسية') }}</h2>
+                        <h2 class="font-black text-slate-800 dark:text-white mb-3 border-e-4 border-gold-600 pe-3">{{ __('المعلومات الأساسية') }}</h2>
 
-                        <div class="space-y-4">
+                        <div class="space-y-2.5">
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('الاسم الكامل') }}</label>
                                 <input type="text" name="name" x-model="name" placeholder="{{ __('أحمد محمد') }}"
-                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-3 px-5 outline-none transition-all"
+                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 px-5 outline-none transition-all"
                                     :class="(errors.name || serverErrors.name) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
                                 <p x-show="errors.name" x-text="errors.name" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
                                 @error('name')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
@@ -155,7 +155,7 @@
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('البريد الإلكتروني') }}</label>
                                 <input type="email" name="email" x-model="email" placeholder="your.email@example.com"
-                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-3 px-5 outline-none transition-all text-left" dir="ltr"
+                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 px-5 outline-none transition-all text-left" dir="ltr"
                                     :class="(errors.email || serverErrors.email) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
                                 <p x-show="errors.email" x-text="errors.email" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
                                 @error('email')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
@@ -166,7 +166,7 @@
                                     <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('كلمة المرور') }}</label>
                                     <div class="relative" x-data="{ pwShow: false }">
                                         <input type="password" :type="pwShow ? 'text' : 'password'" name="password" x-model="password" placeholder="••••••••"
-                                            class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-3 ps-5 pe-11 outline-none transition-all text-left" dir="ltr"
+                                            class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 ps-5 pe-11 outline-none transition-all text-left" dir="ltr"
                                             :class="(errors.password || serverErrors.password) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
                                         <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 end-3 flex items-center text-slate-300 dark:text-navy-400 hover:text-gold-600 transition-colors">
                                             <svg x-show="!pwShow" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -185,7 +185,7 @@
                                     <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('تأكيد كلمة المرور') }}</label>
                                     <div class="relative" x-data="{ pwShow: false }">
                                         <input type="password" :type="pwShow ? 'text' : 'password'" name="password_confirmation" x-model="password_confirmation" placeholder="••••••••"
-                                            class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-3 ps-5 pe-11 outline-none transition-all text-left" dir="ltr"
+                                            class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 ps-5 pe-11 outline-none transition-all text-left" dir="ltr"
                                             :class="(errors.password_confirmation || serverErrors.password_confirmation) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
                                         <button type="button" @click="pwShow = !pwShow" tabindex="-1" class="absolute inset-y-0 end-3 flex items-center text-slate-300 dark:text-navy-400 hover:text-gold-600 transition-colors">
                                             <svg x-show="!pwShow" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -203,8 +203,8 @@
                             </div>
                         </div>
 
-                        <div class="mt-6 sm:mt-8">
-                            <button type="button" @click="goNext()" class="w-full grad-bg text-white py-4 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
+                        <div class="mt-4">
+                            <button type="button" @click="goNext()" class="w-full grad-bg text-white py-3 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
                                 {{ __('التالي') }}
                             </button>
                         </div>
@@ -212,13 +212,13 @@
 
                     <!-- STEP 2 -->
                     <div x-show="step === 2" x-cloak>
-                        <h2 class="font-black text-slate-800 dark:text-white mb-5 border-e-4 border-gold-600 pe-3">{{ __('التفاصيل الأكاديمية') }}</h2>
+                        <h2 class="font-black text-slate-800 dark:text-white mb-3 border-e-4 border-gold-600 pe-3">{{ __('التفاصيل الأكاديمية') }}</h2>
 
-                        <div class="space-y-5">
+                        <div class="space-y-2.5">
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('البلد') }}</label>
                                 <input type="text" name="country" x-model="country" placeholder="{{ __('السعودية') }}"
-                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-3 px-5 outline-none transition-all"
+                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 rounded-xl py-2.5 px-5 outline-none transition-all"
                                     :class="(errors.country || serverErrors.country) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
                                 <p x-show="errors.country" x-text="errors.country" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
                                 @error('country')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
@@ -227,7 +227,7 @@
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('مجال الدراسة') }}</label>
                                 <input type="text" name="field" x-model="field" placeholder="{{ __('علوم الحاسب') }}"
-                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-xl py-3 px-5 outline-none transition-all">
+                                    class="w-full bg-white dark:bg-navy-800 dark:text-white border-2 border-slate-100 dark:border-navy-700 focus:border-gold-500 rounded-xl py-2.5 px-5 outline-none transition-all">
                             </div>
 
                             <div x-show="campaignGift" x-cloak class="bg-gold-50 dark:bg-navy-800 border-2 border-gold-200 dark:border-gold-600/40 rounded-2xl p-5">
@@ -237,18 +237,18 @@
                                 </p>
                                 <label class="block text-sm font-bold text-slate-700 dark:text-navy-100 mb-2">{{ __('المعدل (من 100)') }}</label>
                                 <input type="number" name="high_school_gpa" x-model="gpa" min="0" max="100" step="0.01" placeholder="85.5"
-                                    class="w-full bg-white dark:bg-navy-900 border-2 rounded-xl py-3 px-5 outline-none transition-all dark:text-white"
+                                    class="w-full bg-white dark:bg-navy-900 border-2 rounded-xl py-2.5 px-5 outline-none transition-all dark:text-white"
                                     :class="(errors.gpa || serverErrors.high_school_gpa) ? 'border-rose-500' : 'border-slate-100 dark:border-navy-700 focus:border-gold-500'">
                                 <p x-show="errors.gpa" x-text="errors.gpa" class="mt-1 text-sm text-rose-500 font-medium" x-cloak></p>
                                 @error('high_school_gpa')<p class="mt-1 text-sm text-rose-500 font-medium">{{ $message }}</p>@enderror
                             </div>
                         </div>
 
-                        <div class="mt-6 sm:mt-8 flex gap-4">
-                            <button type="button" @click="goBack()" class="flex-1 border-2 border-slate-100 dark:border-navy-700 py-4 rounded-2xl font-black text-slate-500 dark:text-navy-200 hover:bg-slate-50 dark:hover:bg-navy-800 transition">
+                        <div class="mt-4 flex gap-4">
+                            <button type="button" @click="goBack()" class="flex-1 border-2 border-slate-100 dark:border-navy-700 py-3 rounded-2xl font-black text-slate-500 dark:text-navy-200 hover:bg-slate-50 dark:hover:bg-navy-800 transition">
                                 {{ __('السابق') }}
                             </button>
-                            <button type="button" @click="goNext()" class="flex-[2] grad-bg text-white py-4 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
+                            <button type="button" @click="goNext()" class="flex-[2] grad-bg text-white py-3 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
                                 {{ __('التالي') }}
                             </button>
                         </div>
@@ -287,11 +287,11 @@
                             </div>
                         </div>
 
-                        <div class="mt-6 sm:mt-8 flex gap-4">
-                            <button type="button" @click="goBack()" class="flex-1 border-2 border-slate-100 dark:border-navy-700 py-4 rounded-2xl font-black text-slate-500 dark:text-navy-200 hover:bg-slate-50 dark:hover:bg-navy-800 transition">
+                        <div class="mt-4 flex gap-4">
+                            <button type="button" @click="goBack()" class="flex-1 border-2 border-slate-100 dark:border-navy-700 py-3 rounded-2xl font-black text-slate-500 dark:text-navy-200 hover:bg-slate-50 dark:hover:bg-navy-800 transition">
                                 {{ __('السابق') }}
                             </button>
-                            <button type="submit" class="flex-[2] grad-bg text-white py-4 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
+                            <button type="submit" class="flex-[2] grad-bg text-white py-3 rounded-2xl font-black shadow-xl shadow-gold-100 dark:shadow-none hover:scale-[1.02] transition">
                                 {{ __('إنهاء التسجيل') }}
                             </button>
                         </div>

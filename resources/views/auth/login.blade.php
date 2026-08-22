@@ -1,11 +1,10 @@
-```html
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}"
       dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 
 <head>
 
-    <!-- Google tag -->
+    <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-H7HBHJX5PF"></script>
 
     <script>
@@ -33,7 +32,10 @@
 
     <title>{{ __('تسجيل الدخول') }} - Orbit</title>
 
+
+    <!-- Theme -->
     <script>
+
         @if(\App\Models\Setting::get('dark_mode_enabled', true))
 
         if (localStorage.getItem('theme') === 'dark') {
@@ -41,23 +43,32 @@
         }
 
         @endif
+
     </script>
+
 
     @vite(['resources/css/app.css'])
 
+
+    <!-- QR -->
     <script
         defer
         src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
     </script>
 
+
+    <!-- Alpine -->
     <script
         defer
         src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js">
     </script>
 
+
+    <!-- Cairo -->
     <link
         href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
+
 
     @include('layouts.partials._brand-styles')
 
@@ -68,17 +79,22 @@
            RESET
         ========================================================= */
 
-        * {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
+
 
         html,
         body {
             width: 100%;
             height: 100%;
+
             margin: 0;
             padding: 0;
         }
+
 
         body {
             font-family: 'Cairo', sans-serif;
@@ -88,6 +104,7 @@
             overflow: hidden;
         }
 
+
         [x-cloak] {
             display: none !important;
         }
@@ -95,94 +112,151 @@
 
         /* =========================================================
            PAGE
-           التصميم المرجعي 1400 × 1024
         ========================================================= */
 
-        .orbit-login-page {
+        .orbit-page {
+
+            position: relative;
 
             width: 100vw;
             height: 100dvh;
 
             min-height: 100dvh;
 
+            padding:
+                48px
+                5.4vw
+                28px;
+
             display: flex;
 
             align-items: center;
             justify-content: center;
 
-            padding: 5vh 5.4vw;
-
             overflow: hidden;
+        }
+
+
+        /* =========================================================
+           TOP LOGO
+           IMPORTANT:
+           الشعار دائمًا أقصى اليسار
+        ========================================================= */
+
+        .orbit-top-logo {
+
+            position: absolute;
+
+            top: 29px;
+            left: 5.4vw;
+
+            z-index: 20;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            direction: ltr;
+
+            text-decoration: none;
+        }
+
+
+        .orbit-top-logo img {
+
+            width: 43px;
+            height: 43px;
+
+            object-fit: contain;
+
+            display: block;
+        }
+
+
+        .orbit-top-logo span {
+
+            color: #172033;
+
+            font-family: Arial, sans-serif;
+
+            font-size: 27px;
+
+            line-height: 1;
+
+            font-weight: 700;
+
+            letter-spacing: -0.8px;
         }
 
 
         /* =========================================================
            MAIN CARD
-
-           في الصورة:
-           تقريبًا:
-           X = 76px
-           Y = 51px
-           W = 1254px
-           H = 955px
         ========================================================= */
 
-        .orbit-login-card {
+        .orbit-card {
 
             position: relative;
 
             width: 100%;
-            height: 100%;
 
             max-width: 1255px;
-            max-height: 955px;
 
-            min-width: 0;
-            min-height: 0;
+            height: min(
+                900px,
+                calc(100dvh - 76px)
+            );
 
-            background: #ffffff;
-
-            border: 1px solid #e5e7eb;
-
-            border-radius: 34px;
-
-            box-shadow:
-                0 5px 18px rgba(15, 23, 42, 0.035);
-
-            overflow: hidden;
+            min-height: 570px;
 
             display: grid;
 
             /*
-             * مهم جدًا:
-             * بسبب RTL:
+             * RTL:
              *
-             * العنصر الأول = اليمين
-             * العنصر الثاني = اليسار
+             * أول عمود = يمين
+             * ثاني عمود = يسار
              *
-             * لذلك الـ form يأتي أولًا في HTML
-             * والـ branding ثانيًا.
+             * لذلك:
+             * FORM     → RIGHT
+             * BRANDING → LEFT
              */
+
             grid-template-columns:
                 minmax(390px, 0.88fr)
-                minmax(520px, 1.12fr);
+                minmax(500px, 1.12fr);
 
-            column-gap: 25px;
+            column-gap: 32px;
 
             padding:
-                28px
-                52px
-                32px
+                27px
+                44px
+                27px
                 40px;
+
+            background: #ffffff;
+
+            border:
+                1px solid
+                #e4e7eb;
+
+            border-radius: 34px;
+
+            box-shadow:
+                0 8px 30px
+                rgba(15, 23, 42, 0.055);
+
+            overflow: hidden;
         }
 
 
         /* =========================================================
-           LOGIN SIDE
-           RIGHT SIDE
+           FORM SIDE
+           RIGHT
         ========================================================= */
 
-        .orbit-login-form-side {
+        .orbit-form-side {
 
             width: 100%;
             height: 100%;
@@ -197,11 +271,11 @@
         }
 
 
-        .orbit-login-form {
+        .orbit-form {
 
             width: 100%;
 
-            max-width: 420px;
+            max-width: 405px;
 
             margin: 0 auto;
 
@@ -217,15 +291,15 @@
            TITLE
         ========================================================= */
 
-        .orbit-login-title {
+        .orbit-title {
 
             margin: 0;
 
             color: #172033;
 
-            font-size: 29px;
+            font-size: 25px;
 
-            line-height: 1.45;
+            line-height: 1.4;
 
             font-weight: 900;
 
@@ -233,19 +307,18 @@
         }
 
 
-        .orbit-login-subtitle {
+        .orbit-subtitle {
 
             margin:
-
-                3px
+                2px
                 0
-                26px;
+                17px;
 
-            color: #929aaa;
+            color: #929aa8;
 
-            font-size: 14px;
+            font-size: 12px;
 
-            line-height: 1.7;
+            line-height: 1.65;
 
             font-weight: 600;
 
@@ -254,25 +327,29 @@
 
 
         /* =========================================================
-           GOOGLE
+           GOOGLE BUTTON
         ========================================================= */
 
         .orbit-google {
 
             width: 100%;
 
-            height: 64px;
+            height: 51px;
+
+            padding: 0 15px;
 
             display: flex;
 
             align-items: center;
             justify-content: center;
 
-            gap: 12px;
+            gap: 10px;
 
-            border: 1px solid #e0e3e8;
+            border:
+                1px solid
+                #e0e3e8;
 
-            border-radius: 15px;
+            border-radius: 14px;
 
             background: #ffffff;
 
@@ -280,16 +357,17 @@
 
             font-family: 'Cairo', sans-serif;
 
-            font-size: 14px;
+            font-size: 12px;
 
             font-weight: 800;
 
             text-decoration: none;
 
             box-shadow:
-                0 3px 6px rgba(15, 23, 42, 0.045);
+                0 2px 6px
+                rgba(15, 23, 42, 0.035);
 
-            transition: all .2s ease;
+            transition: .2s ease;
         }
 
 
@@ -297,74 +375,70 @@
 
             background: #fcfcfc;
 
-            border-color: #d5d9df;
+            border-color: #d3d8df;
 
             transform: translateY(-1px);
-
-            box-shadow:
-                0 6px 14px rgba(15, 23, 42, 0.07);
         }
 
 
         .orbit-google img {
 
-            width: 23px;
-            height: 23px;
+            width: 20px;
+            height: 20px;
 
             flex-shrink: 0;
         }
 
 
         /* =========================================================
-           OR
+           DIVIDER
         ========================================================= */
 
-        .orbit-or {
+        .orbit-divider {
 
             width: 100%;
+
+            margin:
+                14px
+                0;
 
             display: flex;
 
             align-items: center;
 
-            gap: 16px;
-
-            margin:
-                24px
-                0
-                23px;
+            gap: 12px;
         }
 
 
-        .orbit-or-line {
+        .orbit-divider-line {
 
             flex: 1;
 
             height: 1px;
 
-            background: #e1e4e8;
+            background: #e2e5e9;
         }
 
 
-        .orbit-or-text {
+        .orbit-divider-text {
 
-            color: #6e7785;
+            color: #717b89;
 
-            font-size: 13px;
+            font-size: 11px;
 
             font-weight: 700;
         }
 
 
         /* =========================================================
-           FIELDS
+           FIELD
         ========================================================= */
 
         .orbit-field {
 
             width: 100%;
 
-            margin-bottom: 16px;
+            margin-bottom: 10px;
         }
 
 
@@ -372,11 +446,13 @@
 
             display: block;
 
-            margin-bottom: 7px;
+            margin-bottom: 5px;
 
-            color: #1e293b;
+            color: #263246;
 
-            font-size: 13px;
+            font-size: 12px;
+
+            line-height: 1.4;
 
             font-weight: 800;
 
@@ -396,21 +472,19 @@
 
             width: 100%;
 
-            height: 59px;
+            height: 48px;
 
             display: block;
 
             padding:
-
                 0
-                48px;
+                43px;
 
             border:
-
                 1px solid
                 #dfe3e8;
 
-            border-radius: 14px;
+            border-radius: 12px;
 
             outline: none;
 
@@ -420,7 +494,7 @@
 
             font-family: 'Cairo', sans-serif;
 
-            font-size: 13px;
+            font-size: 12px;
 
             font-weight: 600;
 
@@ -442,22 +516,26 @@
 
         .orbit-input::placeholder {
 
-            color: #9da5b1;
+            color: #a1a9b5;
 
             font-weight: 500;
         }
 
 
+        /* =========================================================
+           INPUT ICON
+        ========================================================= */
+
         .orbit-input-icon {
 
             position: absolute;
 
-            left: 17px;
+            left: 14px;
 
             top: 50%;
 
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
 
             transform:
                 translateY(-50%);
@@ -468,16 +546,20 @@
         }
 
 
-        .orbit-password-toggle {
+        /* =========================================================
+           PASSWORD BUTTON
+        ========================================================= */
+
+        .orbit-password-button {
 
             position: absolute;
 
-            right: 16px;
+            right: 13px;
 
             top: 50%;
 
-            width: 21px;
-            height: 21px;
+            width: 19px;
+            height: 19px;
 
             padding: 0;
 
@@ -485,7 +567,7 @@
 
             background: transparent;
 
-            color: #9ca5b2;
+            color: #9da6b3;
 
             transform:
                 translateY(-50%);
@@ -499,16 +581,16 @@
         }
 
 
-        .orbit-password-toggle:hover {
+        .orbit-password-button:hover {
 
             color: #ff7200;
         }
 
 
-        .orbit-password-toggle svg {
+        .orbit-password-button svg {
 
-            width: 19px;
-            height: 19px;
+            width: 17px;
+            height: 17px;
         }
 
 
@@ -520,11 +602,11 @@
 
             display: inline-block;
 
-            margin-top: 5px;
+            margin-top: 3px;
 
             color: #f47716;
 
-            font-size: 12px;
+            font-size: 10.5px;
 
             font-weight: 800;
 
@@ -539,20 +621,20 @@
 
 
         /* =========================================================
-           LOGIN BUTTON
+           SUBMIT
         ========================================================= */
 
         .orbit-submit {
 
             width: 100%;
 
-            height: 65px;
+            height: 53px;
 
-            margin-top: 2px;
+            margin-top: 1px;
 
             border: 0;
 
-            border-radius: 14px;
+            border-radius: 12px;
 
             background:
                 linear-gradient(
@@ -561,11 +643,11 @@
                     #ff6700 100%
                 );
 
-            color: white;
+            color: #ffffff;
 
             font-family: 'Cairo', sans-serif;
 
-            font-size: 16px;
+            font-size: 14px;
 
             font-weight: 900;
 
@@ -574,12 +656,12 @@
             align-items: center;
             justify-content: center;
 
-            gap: 11px;
+            gap: 8px;
 
             cursor: pointer;
 
             box-shadow:
-                0 8px 18px
+                0 7px 16px
                 rgba(255, 105, 0, .18);
 
             transition:
@@ -593,21 +675,15 @@
             transform: translateY(-1px);
 
             box-shadow:
-                0 11px 24px
+                0 10px 20px
                 rgba(255, 105, 0, .25);
-        }
-
-
-        .orbit-submit:active {
-
-            transform: translateY(1px);
         }
 
 
         .orbit-submit svg {
 
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
         }
 
 
@@ -618,16 +694,15 @@
         .orbit-register {
 
             margin:
-
-                18px
+                9px
                 0
                 0;
 
             text-align: center;
 
-            color: #737d8d;
+            color: #737d8c;
 
-            font-size: 13px;
+            font-size: 10.5px;
 
             font-weight: 700;
         }
@@ -653,11 +728,11 @@
            QR
         ========================================================= */
 
-        .orbit-qr-wrapper {
+        .orbit-qr {
 
             width: 100%;
 
-            margin-top: 21px;
+            margin-top: 9px;
         }
 
 
@@ -665,14 +740,15 @@
 
             width: 100%;
 
-            height: 64px;
+            height: 49px;
+
+            padding: 0;
 
             border:
-
                 1px solid
                 #dfe3e8;
 
-            border-radius: 14px;
+            border-radius: 12px;
 
             background: #ffffff;
 
@@ -680,7 +756,7 @@
 
             font-family: 'Cairo', sans-serif;
 
-            font-size: 13px;
+            font-size: 10.5px;
 
             font-weight: 800;
 
@@ -689,19 +765,19 @@
             align-items: center;
             justify-content: center;
 
-            gap: 9px;
+            gap: 7px;
 
             cursor: pointer;
 
-            transition: all .2s ease;
+            transition: .2s ease;
         }
 
 
         .orbit-qr-button:hover {
 
-            border-color: #ffbf8b;
-
             color: #f47716;
+
+            border-color: #ffc29a;
 
             background: #fffaf6;
         }
@@ -709,14 +785,14 @@
 
         .orbit-qr-button svg {
 
-            width: 19px;
-            height: 19px;
+            width: 17px;
+            height: 17px;
         }
 
 
         /* =========================================================
            BRANDING SIDE
-           LEFT SIDE
+           LEFT
         ========================================================= */
 
         .orbit-branding-side {
@@ -730,7 +806,24 @@
             display: flex;
 
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
+
+            /*
+             * مهم:
+             * branding يلتصق باليسار
+             */
+            padding-left: 0;
+        }
+
+
+        /*
+         * إذا كان الـ branding partial يحتوي على عناصر
+         * بعرض ثابت، نمنعها من دفعها لليمين.
+         */
+
+        .orbit-branding-side > * {
+
+            max-width: 100%;
         }
 
 
@@ -744,7 +837,7 @@
         }
 
 
-        .dark .orbit-login-card {
+        .dark .orbit-card {
 
             background: #101827;
 
@@ -754,13 +847,13 @@
         }
 
 
-        .dark .orbit-login-title {
+        .dark .orbit-title {
 
             color: #ffffff;
         }
 
 
-        .dark .orbit-login-subtitle {
+        .dark .orbit-subtitle {
 
             color: #a5b0c0;
         }
@@ -784,106 +877,184 @@
         }
 
 
-        .dark .orbit-or-line {
+        .dark .orbit-divider-line {
 
             background: #29364a;
         }
 
 
-        .dark .orbit-or-text,
+        .dark .orbit-divider-text,
         .dark .orbit-register {
 
             color: #9ca8ba;
         }
 
 
-        /* =========================================================
-           RESPONSIVE
-        ========================================================= */
+        .dark .orbit-top-logo span {
 
-        /*
-         * 1400 × 1024
-         * التصميم الأساسي للصورة المرجعية
-         */
+            color: #ffffff;
+        }
+
+
+        /* =========================================================
+           DESKTOP 1400px+
+        ========================================================= */
 
         @media (min-width: 1200px) {
 
-            .orbit-login-page {
+            .orbit-page {
 
                 padding:
-                    5vh
-                    5.4vw;
-            }
-
-            .orbit-login-card {
-
-                max-width: 1255px;
-                max-height: 955px;
-            }
-        }
-
-
-        /*
-         * شاشات اللابتوب
-         */
-
-        @media (min-width: 1024px)
-        and (max-width: 1199px) {
-
-            .orbit-login-page {
-
-                padding:
+                    48px
+                    5.4vw
                     28px;
             }
 
-            .orbit-login-card {
+
+            .orbit-card {
+
+                width: 1255px;
+
+                height:
+                    min(
+                        900px,
+                        calc(100dvh - 76px)
+                    );
 
                 padding:
-                    25px
-                    35px;
-
-                column-gap: 15px;
-
-                grid-template-columns:
-                    minmax(350px, .9fr)
-                    minmax(440px, 1.1fr);
+                    27px
+                    44px
+                    27px
+                    40px;
             }
 
-            .orbit-login-form {
 
-                max-width: 390px;
-            }
+            .orbit-form {
 
-            .orbit-login-title {
-
-                font-size: 25px;
-            }
-
-            .orbit-google {
-
-                height: 56px;
-            }
-
-            .orbit-input {
-
-                height: 53px;
-            }
-
-            .orbit-submit {
-
-                height: 57px;
-            }
-
-            .orbit-qr-button {
-
-                height: 54px;
+                max-width: 405px;
             }
         }
 
 
-        /*
-         * Tablet
-         */
+        /* =========================================================
+           LAPTOP
+        ========================================================= */
+
+        @media
+        (min-width: 1024px)
+        and
+        (max-width: 1199px) {
+
+            .orbit-page {
+
+                padding:
+                    55px
+                    20px
+                    20px;
+            }
+
+
+            .orbit-top-logo {
+
+                top: 18px;
+                left: 20px;
+            }
+
+
+            .orbit-top-logo img {
+
+                width: 37px;
+                height: 37px;
+            }
+
+
+            .orbit-top-logo span {
+
+                font-size: 23px;
+            }
+
+
+            .orbit-card {
+
+                height:
+                    calc(100dvh - 75px);
+
+                min-height: 560px;
+
+                padding:
+                    24px
+                    30px;
+
+                column-gap: 18px;
+
+                grid-template-columns:
+                    minmax(330px, .88fr)
+                    minmax(420px, 1.12fr);
+            }
+
+
+            .orbit-form {
+
+                max-width: 365px;
+            }
+
+
+            .orbit-title {
+
+                font-size: 22px;
+            }
+
+
+            .orbit-subtitle {
+
+                font-size: 10.5px;
+
+                margin-bottom: 13px;
+            }
+
+
+            .orbit-google {
+
+                height: 47px;
+
+                font-size: 11px;
+            }
+
+
+            .orbit-divider {
+
+                margin: 11px 0;
+            }
+
+
+            .orbit-input {
+
+                height: 45px;
+            }
+
+
+            .orbit-field {
+
+                margin-bottom: 8px;
+            }
+
+
+            .orbit-submit {
+
+                height: 49px;
+            }
+
+
+            .orbit-qr-button {
+
+                height: 45px;
+            }
+        }
+
+
+        /* =========================================================
+           TABLET
+        ========================================================= */
 
         @media (max-width: 1023px) {
 
@@ -893,20 +1064,47 @@
             }
 
 
-            .orbit-login-page {
+            .orbit-page {
+
+                width: 100%;
 
                 height: auto;
+
                 min-height: 100dvh;
 
-                padding: 16px;
+                padding: 65px 15px 15px;
 
                 overflow: visible;
             }
 
 
-            .orbit-login-card {
+            .orbit-top-logo {
+
+                top: 17px;
+                left: 18px;
+            }
+
+
+            .orbit-top-logo img {
+
+                width: 36px;
+                height: 36px;
+            }
+
+
+            .orbit-top-logo span {
+
+                font-size: 23px;
+            }
+
+
+            .orbit-card {
+
+                width: 100%;
 
                 height: auto;
+
+                min-height: 0;
 
                 max-height: none;
 
@@ -914,21 +1112,15 @@
 
                 flex-direction: column;
 
-                gap: 35px;
+                gap: 30px;
 
-                padding: 30px 25px;
+                padding: 30px 24px;
 
                 overflow: visible;
             }
 
 
-            /*
-             * RTL:
-             * الفورم أولًا = الأعلى
-             * الصورة ثانيًا = الأسفل
-             */
-
-            .orbit-login-form-side {
+            .orbit-form-side {
 
                 order: 1;
 
@@ -942,97 +1134,124 @@
 
                 height: auto;
 
-                min-height: 400px;
+                min-height: 350px;
+
+                justify-content: center;
             }
 
 
-            .orbit-login-form {
+            .orbit-form {
 
                 max-width: 520px;
             }
         }
 
 
-        /*
-         * Mobile
-         */
+        /* =========================================================
+           MOBILE
+        ========================================================= */
 
         @media (max-width: 640px) {
 
-            .orbit-login-page {
+            .orbit-page {
 
-                padding: 10px;
+                padding:
+                    60px
+                    10px
+                    10px;
             }
 
 
-            .orbit-login-card {
+            .orbit-card {
 
-                padding: 25px 18px;
+                padding:
+                    24px
+                    17px;
 
-                border-radius: 24px;
+                border-radius: 23px;
 
                 gap: 25px;
             }
 
 
-            .orbit-login-title {
+            .orbit-top-logo {
 
-                font-size: 22px;
+                top: 14px;
+                left: 13px;
+
+                gap: 7px;
             }
 
 
-            .orbit-login-subtitle {
+            .orbit-top-logo img {
 
-                margin-bottom: 20px;
+                width: 33px;
+                height: 33px;
+            }
 
-                font-size: 12px;
+
+            .orbit-top-logo span {
+
+                font-size: 21px;
+            }
+
+
+            .orbit-title {
+
+                font-size: 21px;
+            }
+
+
+            .orbit-subtitle {
+
+                font-size: 11px;
+
+                margin-bottom: 16px;
             }
 
 
             .orbit-google {
 
-                height: 52px;
+                height: 50px;
 
-                font-size: 12px;
+                font-size: 11px;
             }
 
 
             .orbit-input {
 
-                height: 52px;
+                height: 49px;
             }
 
 
             .orbit-submit {
 
-                height: 54px;
+                height: 52px;
 
-                font-size: 14px;
+                font-size: 13px;
             }
 
 
             .orbit-qr-button {
 
-                height: 51px;
-
-                font-size: 12px;
+                height: 49px;
             }
 
 
             .orbit-branding-side {
 
-                min-height: 280px;
+                min-height: 270px;
             }
         }
 
 
-        /*
-         * Small mobile
-         */
+        /* =========================================================
+           VERY SMALL MOBILE
+        ========================================================= */
 
         @media (max-width: 380px) {
 
-            .orbit-login-card {
+            .orbit-card {
 
                 padding:
                     20px
@@ -1040,15 +1259,16 @@
             }
 
 
-            .orbit-login-title {
+            .orbit-title {
 
-                font-size: 20px;
+                font-size: 19px;
             }
 
 
-            .orbit-login-subtitle {
+            .orbit-input {
 
-                font-size: 11px;
+                padding-left: 40px;
+                padding-right: 40px;
             }
         }
 
@@ -1059,43 +1279,63 @@
 
 <body>
 
-<div class="orbit-login-page">
 
-    <div class="orbit-login-card">
+<div class="orbit-page">
+
+
+    <!-- =========================================================
+         ORBIT LOGO
+         أقصى اليسار مثل الصورة المرجعية
+    ========================================================== -->
+
+    <a
+        href="{{ url('/') }}"
+        class="orbit-top-logo"
+        aria-label="Orbit"
+    >
+
+        <img
+            src="{{ asset('assets/images/logo-icon.png') }}"
+            alt="Orbit"
+        >
+
+        <span>
+            Orbit
+        </span>
+
+    </a>
+
+
+    <!-- =========================================================
+         MAIN CARD
+    ========================================================== -->
+
+    <main class="orbit-card">
 
 
         <!-- =====================================================
-             IMPORTANT:
-             FORM FIRST
-             BRANDING SECOND
-
-             لأن الصفحة RTL
-             وهذا يجعل:
-             FORM  → RIGHT
-             BRANDING → LEFT
+             LOGIN
+             RTL → RIGHT
         ====================================================== -->
 
+        <section class="orbit-form-side">
 
-        <!-- =====================================================
-             LOGIN — RIGHT
-        ====================================================== -->
-
-        <div class="orbit-login-form-side">
-
-            <div class="orbit-login-form">
+            <div class="orbit-form">
 
 
-                <h1 class="orbit-login-title">
+                <!-- TITLE -->
+
+                <h1 class="orbit-title">
                     {{ __('مرحباً بعودتك!') }}
                 </h1>
 
 
-                <p class="orbit-login-subtitle">
+                <p class="orbit-subtitle">
                     {{ __('سجِّل دخولك وأرسل رحلتك نحو فرصتك القادمة') }}
                 </p>
 
 
-                <!-- Google -->
+                <!-- GOOGLE -->
 
                 <a
                     href="{{ route('auth.google.redirect') }}"
@@ -1114,17 +1354,17 @@
                 </a>
 
 
-                <!-- OR -->
+                <!-- DIVIDER -->
 
-                <div class="orbit-or">
+                <div class="orbit-divider">
 
-                    <div class="orbit-or-line"></div>
+                    <div class="orbit-divider-line"></div>
 
-                    <span class="orbit-or-text">
+                    <span class="orbit-divider-text">
                         {{ __('أو') }}
                     </span>
 
-                    <div class="orbit-or-line"></div>
+                    <div class="orbit-divider-line"></div>
 
                 </div>
 
@@ -1139,7 +1379,7 @@
                     @csrf
 
 
-                    <!-- Email -->
+                    <!-- EMAIL -->
 
                     <div class="orbit-field">
 
@@ -1194,7 +1434,7 @@
                     </div>
 
 
-                    <!-- Password -->
+                    <!-- PASSWORD -->
 
                     <div class="orbit-field">
 
@@ -1218,7 +1458,7 @@
                             >
 
 
-                            <!-- Lock -->
+                            <!-- LOCK -->
 
                             <span class="orbit-input-icon">
 
@@ -1240,13 +1480,13 @@
                             </span>
 
 
-                            <!-- Eye -->
+                            <!-- EYE -->
 
                             <button
                                 type="button"
                                 @click="pwShow = !pwShow"
                                 tabindex="-1"
-                                class="orbit-password-toggle"
+                                class="orbit-password-button"
                             >
 
                                 <svg
@@ -1314,7 +1554,7 @@
                     </div>
 
 
-                    <!-- Submit -->
+                    <!-- LOGIN -->
 
                     <button
                         type="submit"
@@ -1347,7 +1587,7 @@
                 </form>
 
 
-                <!-- Register -->
+                <!-- REGISTER -->
 
                 <p class="orbit-register">
 
@@ -1364,7 +1604,7 @@
 
                 <div
                     x-data="qrLogin()"
-                    class="orbit-qr-wrapper"
+                    class="orbit-qr"
                 >
 
                     <button
@@ -1393,7 +1633,7 @@
                     </button>
 
 
-                    <!-- QR Modal -->
+                    <!-- QR MODAL -->
 
                     <div
                         x-show="showModal"
@@ -1403,7 +1643,9 @@
                         @click.self="close()"
                     >
 
-                        <div class="bg-white dark:bg-navy-900 rounded-3xl p-8 max-w-sm w-full text-center">
+                        <div
+                            class="bg-white dark:bg-navy-900 rounded-3xl p-8 max-w-sm w-full text-center"
+                        >
 
                             <h3 class="font-black text-lg text-slate-800 dark:text-white mb-1">
                                 {{ __('تسجيل الدخول عبر QR') }}
@@ -1471,24 +1713,29 @@
 
             </div>
 
-        </div>
+        </section>
 
 
         <!-- =====================================================
-             BRANDING — LEFT
+             BRANDING
+             LEFT
         ====================================================== -->
 
-        <div class="orbit-branding-side">
+        <section class="orbit-branding-side">
 
             @include('auth.partials._branding-panel')
 
-        </div>
+        </section>
 
 
-    </div>
+    </main>
 
 </div>
 
+
+<!-- =============================================================
+     QR LOGIN
+============================================================= -->
 
 <script>
 
@@ -1584,6 +1831,7 @@
                             method: 'POST',
 
                             headers: {
+
                                 'X-CSRF-TOKEN':
                                     document
                                         .querySelector(
@@ -1608,8 +1856,10 @@
                         window.location.href =
                             data.redirect;
 
+                    }
 
-                    } else if (data.status === 'expired') {
+
+                    else if (data.status === 'expired') {
 
                         clearInterval(this.pollTimer);
 
@@ -1620,7 +1870,10 @@
 
                 } catch (e) {
 
-                    // Keep polling on temporary network errors.
+                    /*
+                     * Network error.
+                     * Continue polling.
+                     */
 
                 }
 
@@ -1650,4 +1903,3 @@
 
 </body>
 </html>
-```

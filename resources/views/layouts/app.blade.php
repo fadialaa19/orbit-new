@@ -53,6 +53,38 @@
         html, body { font-family: 'Cairo', sans-serif; overflow-x: hidden; max-width: 100%; }
         .bg-main { background: #DB8A47; }
         [x-cloak] { display: none !important; }
+
+        /* Orbit Premium Navbar */
+        .orbit-nav-link{position:relative;display:inline-flex;align-items:center;gap:.35rem;padding:.65rem .85rem;border-radius:.8rem;color:#475569;font-size:.88rem;font-weight:700;transition:color .2s ease,background-color .2s ease}
+        .dark .orbit-nav-link{color:#cbd5e1}
+        .orbit-nav-link:hover{color:#ea580c;background:rgba(249,115,22,.06)}
+        .orbit-nav-active{color:#ea580c!important;background:rgba(249,115,22,.08)}
+        .orbit-nav-active::after{content:"";position:absolute;bottom:.2rem;left:50%;width:18px;height:3px;border-radius:999px;background:#f97316;transform:translateX(-50%)}
+        .orbit-nav-icon{width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;transition:all .2s ease}
+        .dark .orbit-nav-icon{color:#cbd5e1;background:#172033;border-color:#27344d}
+        .orbit-nav-icon:hover{color:#ea580c;border-color:rgba(249,115,22,.35);transform:translateY(-1px)}
+        .orbit-lang-btn{min-width:38px;height:38px;padding:0 .55rem;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;font-size:.7rem;font-weight:900;transition:all .2s ease}
+        .dark .orbit-lang-btn{color:#e2e8f0;background:#172033;border-color:#27344d}
+        .orbit-lang-btn:hover{color:#ea580c;border-color:rgba(249,115,22,.35)}
+        .orbit-login-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:40px;padding:0 .95rem;border-radius:12px;color:#334155;background:#fff;border:1px solid #e2e8f0;font-size:.82rem;font-weight:800;transition:all .2s ease}
+        .dark .orbit-login-btn{color:#e2e8f0;background:#172033;border-color:#27344d}
+        .orbit-login-btn:hover{color:#ea580c;border-color:rgba(249,115,22,.35);transform:translateY(-1px)}
+        .orbit-logout-btn{padding:.55rem .5rem;color:#64748b;font-size:.78rem;font-weight:800;transition:color .2s ease}
+        .orbit-logout-btn:hover{color:#dc2626}
+        .orbit-cta-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:42px;padding:0 1.05rem;border-radius:13px;color:#fff;background:linear-gradient(135deg,#ff7a18 0%,#f97316 55%,#ea580c 100%);box-shadow:0 10px 24px -12px rgba(234,88,12,.75);font-size:.82rem;font-weight:900;transition:all .2s ease}
+        .orbit-cta-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px -12px rgba(234,88,12,.85)}
+        .orbit-mobile-btn{width:44px;height:44px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;color:#334155;background:#f8fafc;border:1px solid #e2e8f0}
+        .dark .orbit-mobile-btn{color:#e2e8f0;background:#172033;border-color:#27344d}
+        .orbit-mobile-link{display:flex;align-items:center;min-height:46px;padding:0 .9rem;border-radius:12px;color:#475569;font-size:.9rem;font-weight:800;transition:all .2s ease}
+        .dark .orbit-mobile-link{color:#cbd5e1}
+        .orbit-mobile-link:hover{color:#ea580c;background:rgba(249,115,22,.07)}
+        .orbit-mobile-active{color:#ea580c!important;background:rgba(249,115,22,.09)}
+        .orbit-mobile-action{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 .9rem;border-radius:11px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;font-size:.8rem;font-weight:800}
+        .dark .orbit-mobile-action{color:#e2e8f0;background:#172033;border-color:#27344d}
+        .orbit-mobile-danger:hover{color:#dc2626}
+        .orbit-mobile-cta{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:40px;padding:0 1rem;border-radius:11px;color:#fff;background:linear-gradient(135deg,#ff7a18,#ea580c);font-size:.8rem;font-weight:900;box-shadow:0 8px 20px -12px rgba(234,88,12,.8)}
+        @media (max-width:1023px){.orbit-mobile-action,.orbit-mobile-cta{flex:1 1 auto}}
+
         /* أنيميشن AOS كان بيعلق أحياناً بحالته الأولية (شفاف ومزاح عن مكانه) بسبب
            تعارض CSS layers بين Tailwind v4 وستايل AOS غير المُطبَّق بطبقة -
            هاد التوكيد الصريح بيضمن رجوع العنصر لحالته الطبيعية دايماً بعد التفعيل. */
@@ -64,101 +96,167 @@
 </head>
 <body class="bg-gray-50 dark:bg-navy-950 text-right transition-colors">
 
-    <nav x-data="{ mobileNavOpen: false, scrolled: false, theme: localStorage.getItem('theme') === 'dark' }" x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 20)"
-         :class="scrolled ? 'bg-white dark:bg-navy-900 shadow-md' : 'bg-white/80 dark:bg-navy-900/80 backdrop-blur-md shadow-sm'"
-         class="py-4 px-8 sticky top-0 z-50 transition-all duration-300">
-        <div class="flex justify-between items-center">
-        <div class="flex items-center gap-6">
-        <a href="/" class="flex items-center gap-2">
-            <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Orbit Logo" class="h-12 w-12 rounded-2xl object-cover transition-transform duration-300 hover:scale-105">
-            <span class="font-bold text-xl text-slate-800 dark:text-navy-100 hidden md:block">Orbit</span>
-        </a>
+    <!-- Orbit Premium Navbar -->
+    <nav x-data="{ mobileNavOpen: false, servicesOpen: false, scrolled: window.scrollY > 20, theme: localStorage.getItem('theme') === 'dark' }"
+         x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 20)"
+         @keydown.escape.window="mobileNavOpen = false; servicesOpen = false"
+         :class="scrolled ? 'bg-white/95 dark:bg-navy-900/95 shadow-[0_10px_40px_-18px_rgba(15,23,42,.35)] border-slate-200/80 dark:border-navy-700' : 'bg-white/80 dark:bg-navy-900/80 border-white/70 dark:border-navy-800'"
+         class="sticky top-0 z-50 border-b backdrop-blur-xl transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div :class="scrolled ? 'h-16' : 'h-[76px]'"
+                 class="flex items-center justify-between gap-4 transition-all duration-300">
 
-        <div class="hidden md:flex gap-6 text-gray-600 dark:text-navy-200 font-medium">
-            <a href="/" class="hover:text-gold-600 transition">{{ __('الرئيسية') }}</a>
-            <a href="{{ route('guest.scholarships') }}" class="hover:text-gold-600 transition">{{ __('المنح الدراسية') }}</a>
-            <a href="{{ route('guest.about') }}" class="hover:text-gold-600 transition">{{ __('عن المنصة') }}</a>
-            <a href="{{ route('guest.services') }}" class="hover:text-gold-600 transition">{{ __('الخدمات') }}</a>
-            <a href="{{ route('guest.services.documents') }}" class="hover:text-gold-600 transition">{{ __('الأوراق الرسمية') }}</a>
-            <a href="{{ route('guest.contact') }}" class="hover:text-gold-600 transition">{{ __('تواصل معنا') }}</a>
-
-        </div>
-    </div>
-        <div class="hidden md:flex items-center gap-4">
-            @if(\App\Models\Setting::get('dark_mode_enabled', true))
-            <button type="button"
-                    @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
-                    class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 transition shrink-0">
-                <svg x-show="!theme" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-                <svg x-show="theme" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-            </button>
-            @endif
-            @if(\App\Models\Setting::get('language_switch_enabled', true))
-            <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
-                @csrf
-                <button type="submit" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 font-black text-xs transition shrink-0">
-                    {{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}
-                </button>
-            </form>
-            @endif
-@auth
-                <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="flex items-center gap-2 font-bold text-gray-700 dark:text-navy-100 hover:text-gold-600 transition">
-                    {{ __('لوحة التحكم') }} <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543 .94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543 .826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <a href="/" class="group flex items-center gap-3 shrink-0" aria-label="Orbit - الرئيسية">
+                    <div class="relative">
+                        <div class="absolute inset-0 rounded-2xl bg-orange-500/20 blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Orbit Logo"
+                             :class="scrolled ? 'h-10 w-10' : 'h-11 w-11'"
+                             class="relative rounded-2xl object-cover shadow-sm transition-all duration-300 group-hover:scale-105">
+                    </div>
+                    <div class="hidden sm:block leading-none">
+                        <span class="block text-xl font-black tracking-tight text-slate-900 dark:text-white">Orbit</span>
+                        <span class="block mt-1 text-[9px] font-bold text-orange-500">منصتك للمنح الدراسية</span>
+                    </div>
                 </a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="font-bold text-gray-700 dark:text-navy-100 hover:text-gold-600 transition">{{ __('تسجيل الخروج') }}</button>
-                </form>
-            @else
-                <a href="{{ route('login') }}" class="text-gray-700 dark:text-navy-100 font-bold hover:text-gold-600 transition">{{ __('تسجيل الدخول') }}</a>
-                <a href="{{ route('register') }}" class="bg-main text-white px-6 py-2 rounded-full hover:bg-gold-700">{{ __('إنشاء حساب') }}</a>
-            @endauth
-        </div>
 
-        <button @click="mobileNavOpen = !mobileNavOpen" class="md:hidden p-2 text-slate-600 dark:text-navy-200" aria-label="{{ __('فتح القائمة') }}">
-            <svg x-show="!mobileNavOpen" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-            <svg x-show="mobileNavOpen" x-cloak class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-        </div>
+                <div class="hidden lg:flex items-center gap-1">
+                    <a href="/" class="orbit-nav-link {{ request()->is('/') ? 'orbit-nav-active' : '' }}">{{ __('الرئيسية') }}</a>
+                    <a href="{{ route('guest.scholarships') }}" class="orbit-nav-link {{ request()->routeIs('guest.scholarships*') ? 'orbit-nav-active' : '' }}">{{ __('المنح الدراسية') }}</a>
 
-        <div x-show="mobileNavOpen" x-cloak x-transition class="md:hidden mt-4 pb-2 space-y-3 text-gray-600 dark:text-navy-200 font-medium border-t border-slate-100 dark:border-navy-800 pt-4">
-            <a href="/" class="block hover:text-gold-600 transition">{{ __('الرئيسية') }}</a>
-            <a href="{{ route('guest.scholarships') }}" class="block hover:text-gold-600 transition">{{ __('المنح الدراسية') }}</a>
-            <a href="{{ route('guest.about') }}" class="block hover:text-gold-600 transition">{{ __('عن المنصة') }}</a>
-            <a href="{{ route('guest.services') }}" class="block hover:text-gold-600 transition">{{ __('الخدمات') }}</a>
-            <a href="{{ route('guest.services.documents') }}" class="block hover:text-gold-600 transition">{{ __('الأوراق الرسمية') }}</a>
-            <a href="{{ route('guest.contact') }}" class="block hover:text-gold-600 transition">{{ __('تواصل معنا') }}</a>
-            <div class="border-t border-slate-100 dark:border-navy-800 pt-3 flex flex-col gap-3">
-                @if(\App\Models\Setting::get('dark_mode_enabled', true) || \App\Models\Setting::get('language_switch_enabled', true))
-                <div class="flex items-center gap-3">
-                    @if(\App\Models\Setting::get('dark_mode_enabled', true))
-                    <button type="button"
-                            @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
-                            class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 transition shrink-0">
-                        <svg x-show="!theme" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-                        <svg x-show="theme" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                    </button>
-                    @endif
-                    @if(\App\Models\Setting::get('language_switch_enabled', true))
-                    <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
-                        @csrf
-                        <button type="submit" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 flex items-center justify-center text-slate-500 dark:text-navy-100 font-black text-xs transition shrink-0">
-                            {{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}
+                    <div class="relative" @click.outside="servicesOpen = false">
+                        <button type="button" @click="servicesOpen = !servicesOpen"
+                                class="orbit-nav-link inline-flex items-center gap-1.5 {{ request()->routeIs('guest.services*') ? 'orbit-nav-active' : '' }}"
+                                :aria-expanded="servicesOpen">
+                            {{ __('الخدمات') }}
+                            <svg class="w-4 h-4 transition-transform duration-200" :class="servicesOpen ? 'rotate-180' : ''"
+                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/>
+                            </svg>
                         </button>
-                    </form>
-                    @endif
+
+                        <div x-show="servicesOpen" x-cloak
+                             class="absolute right-0 top-full mt-3 w-64 rounded-2xl border border-slate-200/80 dark:border-navy-700 bg-white/95 dark:bg-navy-900/95 p-2 shadow-2xl backdrop-blur-xl">
+                            <a href="{{ route('guest.services') }}"
+                               class="group flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-orange-50 dark:hover:bg-navy-800 transition">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400">✦</span>
+                                <span>
+                                    <span class="block text-sm font-bold text-slate-800 dark:text-white">{{ __('خدمات Orbit') }}</span>
+                                    <span class="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ __('اكتشف جميع خدماتنا') }}</span>
+                                </span>
+                            </a>
+                            <a href="{{ route('guest.services.documents') }}"
+                               class="group flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-orange-50 dark:hover:bg-navy-800 transition">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-navy-800 dark:text-slate-300">▤</span>
+                                <span>
+                                    <span class="block text-sm font-bold text-slate-800 dark:text-white">{{ __('الأوراق الرسمية') }}</span>
+                                    <span class="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ __('معلومات ووثائق مهمة') }}</span>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <a href="{{ route('guest.about') }}" class="orbit-nav-link {{ request()->routeIs('guest.about') ? 'orbit-nav-active' : '' }}">{{ __('عن المنصة') }}</a>
+                    <a href="{{ route('guest.contact') }}" class="orbit-nav-link {{ request()->routeIs('guest.contact') ? 'orbit-nav-active' : '' }}">{{ __('تواصل معنا') }}</a>
                 </div>
-                @endif
-@auth
-                <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="font-bold hover:text-gold-600 transition">{{ __('لوحة التحكم') }}</a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="font-bold hover:text-gold-600 transition">{{ __('تسجيل الخروج') }}</button>
-                </form>
-            @else
-                <a href="{{ route('login') }}" class="text-gray-700 dark:text-navy-100 font-bold hover:text-gold-600 transition">{{ __('تسجيل الدخول') }}</a>
-                <a href="{{ route('register') }}" class="inline-block bg-main text-white px-6 py-2 rounded-full hover:bg-gold-700 w-fit">{{ __('إنشاء حساب') }}</a>
-            @endauth
+
+                <div class="hidden lg:flex items-center gap-2.5">
+                    @if(\App\Models\Setting::get('dark_mode_enabled', true))
+                        <button type="button"
+                                @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
+                                class="orbit-nav-icon" aria-label="{{ __('تبديل الوضع الليلي') }}">
+                            <svg x-show="!theme" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9 9 0 0 0 8.354-5.646Z"/>
+                            </svg>
+                            <svg x-show="theme" x-cloak class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364-.707-.707M6.343 6.343l-.707-.707m12.728 0-.707.707M6.343 17.657l-.707.707M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/>
+                            </svg>
+                        </button>
+                    @endif
+
+                    @if(\App\Models\Setting::get('language_switch_enabled', true))
+                        <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
+                            @csrf
+                            <button type="submit" class="orbit-lang-btn">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</button>
+                        </form>
+                    @endif
+
+                    @auth
+                        <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="orbit-login-btn">
+                            {{ __('لوحة التحكم') }}
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="orbit-logout-btn">{{ __('تسجيل الخروج') }}</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="orbit-login-btn">{{ __('تسجيل الدخول') }}</a>
+                        <a href="{{ route('register') }}" class="orbit-cta-btn">
+                            {{ __('ابدأ الآن') }}
+                            <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+                            </svg>
+                        </a>
+                    @endauth
+                </div>
+
+                <button @click="mobileNavOpen = !mobileNavOpen" class="lg:hidden orbit-mobile-btn"
+                        aria-label="{{ __('فتح القائمة') }}" :aria-expanded="mobileNavOpen">
+                    <svg x-show="!mobileNavOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg x-show="mobileNavOpen" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 6l12 12M18 6 6 18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div x-show="mobileNavOpen" x-cloak class="lg:hidden pb-5">
+                <div class="rounded-2xl border border-slate-200/80 dark:border-navy-700 bg-white/95 dark:bg-navy-900/95 p-2 shadow-xl backdrop-blur-xl">
+                    <a href="/" @click="mobileNavOpen = false" class="orbit-mobile-link {{ request()->is('/') ? 'orbit-mobile-active' : '' }}">{{ __('الرئيسية') }}</a>
+                    <a href="{{ route('guest.scholarships') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('المنح الدراسية') }}</a>
+                    <a href="{{ route('guest.services') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الخدمات') }}</a>
+                    <a href="{{ route('guest.services.documents') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الأوراق الرسمية') }}</a>
+                    <a href="{{ route('guest.about') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('عن المنصة') }}</a>
+                    <a href="{{ route('guest.contact') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('تواصل معنا') }}</a>
+
+                    <div class="my-2 border-t border-slate-100 dark:border-navy-700"></div>
+
+                    <div class="flex flex-wrap items-center gap-2 px-2 py-2">
+                        @if(\App\Models\Setting::get('dark_mode_enabled', true))
+                            <button type="button"
+                                    @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"
+                                    class="orbit-nav-icon" aria-label="{{ __('تبديل الوضع الليلي') }}">
+                                <svg x-show="!theme" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9 9 0 0 0 8.354-5.646Z"/>
+                                </svg>
+                                <svg x-show="theme" x-cloak class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364-.707-.707M6.343 6.343l-.707-.707m12.728 0-.707.707M6.343 17.657l-.707.707M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/>
+                                </svg>
+                            </button>
+                        @endif
+                        @if(\App\Models\Setting::get('language_switch_enabled', true))
+                            <form method="POST" action="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}">
+                                @csrf
+                                <button type="submit" class="orbit-lang-btn">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</button>
+                            </form>
+                        @endif
+                        @auth
+                            <a href="{{ auth()->user()->role === 'student' ? route('dashboard.student') : url('/admin/dashboard') }}" class="orbit-mobile-action">{{ __('لوحة التحكم') }}</a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="orbit-mobile-action orbit-mobile-danger">{{ __('تسجيل الخروج') }}</button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}" class="orbit-mobile-action">{{ __('تسجيل الدخول') }}</a>
+                            <a href="{{ route('register') }}" class="orbit-mobile-cta">
+                                {{ __('ابدأ الآن') }}
+                                <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+                                </svg>
+                            </a>
+                        @endauth
+                    </div>
+                </div>
             </div>
         </div>
     </nav>

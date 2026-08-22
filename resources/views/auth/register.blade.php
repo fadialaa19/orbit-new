@@ -252,7 +252,7 @@
 
             align-items: flex-start;
             justify-content: center;
-            padding-top: 28px;
+            padding-top: 14px;
 
             overflow-y: auto;
         }
@@ -319,7 +319,7 @@
 
         .orbit-step-label {
 
-            margin: 2px 0 10px;
+            margin: 2px 0 6px;
 
             color: #929aa8;
 
@@ -336,7 +336,7 @@
 
             height: 6px;
 
-            margin-bottom: 20px;
+            margin-bottom: 10px;
 
             border-radius: 999px;
 
@@ -368,7 +368,7 @@
 
         .orbit-step-heading {
 
-            margin: 0 0 14px;
+            margin: 0 0 8px;
 
             padding-inline-end: 10px;
 
@@ -395,7 +395,7 @@
 
             width: 100%;
 
-            margin-bottom: 10px;
+            margin-bottom: 7px;
         }
 
 
@@ -429,7 +429,7 @@
 
             width: 100%;
 
-            height: 48px;
+            height: 44px;
 
             display: block;
 
@@ -611,7 +611,7 @@
 
             gap: 12px;
 
-            margin-top: 16px;
+            margin-top: 10px;
         }
 
         .orbit-btn-row .orbit-submit {
@@ -754,10 +754,10 @@
 
         .orbit-success-icon {
 
-            width: 64px;
-            height: 64px;
+            width: 50px;
+            height: 50px;
 
-            margin: 0 auto 14px;
+            margin: 0 auto 8px;
 
             display: flex;
 
@@ -780,15 +780,15 @@
 
         .orbit-success-icon svg {
 
-            width: 34px;
-            height: 34px;
+            width: 26px;
+            height: 26px;
         }
 
         .orbit-summary {
 
-            margin: 18px 0;
+            margin: 10px 0;
 
-            padding: 18px;
+            padding: 12px 14px;
 
             border: 1px solid #eceef1;
 
@@ -811,7 +811,7 @@
             align-items: center;
             justify-content: space-between;
 
-            padding: 8px 0;
+            padding: 5px 0;
 
             border-bottom: 1px solid #eceef1;
 

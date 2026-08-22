@@ -70,12 +70,12 @@
 
     {{-- حاوية مشتركة: الصورة تمتد على طول عرض الصفحة بالكامل (desktop)، والنص/الشارات فوقها --}}
     <div class="relative">
-        {{-- الصورة بعرض الشاشة الكامل، وبطول قسم الهيرو العادي (مش بطول نسبة الصورة الحقيقية) --}}
-        <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen h-[min(78svh,720px)]">
+        {{-- الصورة بعرض الشاشة الكامل، وبطول الشاشة كلها تقريباً - الجزء العلوي (السما) هو اللي بيتقص لو لزم، مش الجزء السفلي (الطالب) --}}
+        <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen h-[calc(100svh-77px)]">
             <img
                 src="{{ asset('assets/images/orbit-home-hero.png') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                class="absolute inset-0 w-full h-full object-cover"
+                class="absolute inset-0 w-full h-full object-cover object-bottom"
                 loading="eager"
                 decoding="async"
             >
@@ -134,7 +134,7 @@
                 </div>
             </div>
 
-            <div data-aos="fade-right" data-aos-duration="1100" class="relative z-10 order-1 lg:order-2 self-stretch min-h-[280px] sm:min-h-[380px] lg:h-[min(78svh,720px)]">
+            <div data-aos="fade-right" data-aos-duration="1100" class="relative z-10 order-1 lg:order-2 self-stretch min-h-[280px] sm:min-h-[380px] lg:h-[calc(100svh-77px)]">
                 {{-- على الجوال/التابلت: صورة عادية داخل بطاقة مدورة. على اللابتوب: الصورة صارت خلفية كاملة للقسم (فوق)، وهاد العمود بيضل فاضي بس لترتيب الشارات فوقه --}}
                 <div class="lg:hidden relative w-full h-full rounded-[2rem] overflow-hidden shadow-[0_35px_90px_-30px_rgba(15,23,42,.35)]">
                     <img

@@ -211,7 +211,11 @@
 
             display: flex;
 
-            align-items: center;
+            /*
+             * flex-start بدل center: يبلّش محتوى الفورم من نفس ارتفاع
+             * بداية قسم الصورة بالضبط، حتى يكونوا متقابلين من فوق.
+             */
+            align-items: flex-start;
             justify-content: center;
         }
 

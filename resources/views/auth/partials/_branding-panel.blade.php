@@ -18,38 +18,38 @@
         {{ __('اكتشف المنح والفرص الدراسية حول العالم مع Orbit') }}
     </p>
 
-    <div class="relative w-full max-w-[285px] mx-auto min-h-0">
+    <div class="relative w-full max-w-[320px] mx-auto min-h-0">
         <div class="rounded-[2rem] overflow-hidden shadow-2xl shadow-gold-100/40 dark:shadow-none border-2 border-slate-200 dark:border-navy-600 aspect-[1122/1402]">
             <img src="{{ asset('assets/images/auth-illustration.jpg') }}" alt="Orbit" class="w-full h-full object-cover">
         </div>
 
-        {{-- شرائح عائمة برة الصورة تماماً، موصولة إلها بخط متقطع، بمنطق
-             (start/end) عشان تنعكس صح بالاتجاهين --}}
+        {{-- شرائح عائمة برة الصورة تماماً، موصولة إلها بخط متقطع مايل (مش
+             أفقي مباشر) بمنطق (start/end) عشان تنعكس صح بالاتجاهين --}}
 
         {{-- منح دراسية: أعلى-يسار --}}
-        <div class="absolute top-[14%] -end-10 xl:-end-10 w-10 h-px border-t-2 border-dashed border-gold-500/70"></div>
-        <div class="absolute top-[9%] -end-32 xl:-end-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
+        <div class="absolute top-[13%] -end-11 xl:-end-11 w-11 h-px border-t-2 border-dashed border-gold-500/70 origin-right -rotate-[22deg]"></div>
+        <div class="absolute top-[8%] -end-32 xl:-end-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
             <span class="w-6 h-6 rounded-lg bg-gold-100 dark:bg-navy-700 text-gold-600 flex items-center justify-center text-sm shrink-0">🎓</span>
             <span class="text-[10px] font-black text-slate-700 dark:text-navy-100 whitespace-nowrap">{{ __('منح دراسية') }}</span>
         </div>
 
         {{-- جامعات: أسفل-يسار --}}
-        <div class="absolute top-[58%] -end-10 xl:-end-10 w-10 h-px border-t-2 border-dashed border-gold-500/70"></div>
-        <div class="absolute top-[54%] -end-32 xl:-end-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
+        <div class="absolute top-[59%] -end-11 xl:-end-11 w-11 h-px border-t-2 border-dashed border-gold-500/70 origin-right rotate-[22deg]"></div>
+        <div class="absolute top-[55%] -end-32 xl:-end-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
             <span class="w-6 h-6 rounded-lg bg-navy-100 dark:bg-navy-700 text-navy-700 dark:text-gold-400 flex items-center justify-center text-sm shrink-0">🏛️</span>
             <span class="text-[10px] font-black text-slate-700 dark:text-navy-100 whitespace-nowrap">{{ __('جامعات') }}</span>
         </div>
 
         {{-- فرص عالمية: أعلى-يمين --}}
-        <div class="absolute top-[33%] -start-10 xl:-start-10 w-10 h-px border-t-2 border-dashed border-gold-500/70"></div>
-        <div class="absolute top-[28%] -start-32 xl:-start-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
+        <div class="absolute top-[32%] -start-11 xl:-start-11 w-11 h-px border-t-2 border-dashed border-gold-500/70 origin-left rotate-[22deg]"></div>
+        <div class="absolute top-[27%] -start-32 xl:-start-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
             <span class="w-6 h-6 rounded-lg bg-gold-100 dark:bg-navy-700 text-gold-600 flex items-center justify-center text-sm shrink-0">🌍</span>
             <span class="text-[10px] font-black text-slate-700 dark:text-navy-100 whitespace-nowrap">{{ __('فرص عالمية') }}</span>
         </div>
 
         {{-- مستقبلك: أسفل-يمين --}}
-        <div class="absolute top-[63%] -start-10 xl:-start-10 w-10 h-px border-t-2 border-dashed border-gold-500/70"></div>
-        <div class="absolute top-[59%] -start-32 xl:-start-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
+        <div class="absolute top-[64%] -start-11 xl:-start-11 w-11 h-px border-t-2 border-dashed border-gold-500/70 origin-left -rotate-[22deg]"></div>
+        <div class="absolute top-[60%] -start-32 xl:-start-36 bg-white dark:bg-navy-800 rounded-xl shadow-lg px-3 py-2 flex items-center gap-1.5 border border-slate-100 dark:border-navy-700">
             <span class="w-6 h-6 rounded-lg bg-navy-100 dark:bg-navy-700 text-navy-700 dark:text-gold-400 flex items-center justify-center text-sm shrink-0">🧑‍🎓</span>
             <span class="text-[10px] font-black text-slate-700 dark:text-navy-100 whitespace-nowrap">{{ __('مستقبلك') }}</span>
         </div>

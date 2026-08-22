@@ -41,6 +41,7 @@ Route::get('/', function () {
         'successStories' => \App\Models\Testimonial::where('status', 'approved')->count(),
         'countries' => \App\Models\Scholarship::whereNotNull('country')->distinct('country')->count('country'),
         'universities' => \App\Models\Scholarship::whereNotNull('university')->distinct('university')->count('university'),
+        'avgRating' => \App\Models\Testimonial::where('status', 'approved')->avg('rating'),
     ];
 
     $setting = \App\Models\Setting::firstOrCreate(['id' => 1]);

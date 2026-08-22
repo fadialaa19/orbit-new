@@ -70,12 +70,12 @@
 
     {{-- حاوية مشتركة: الصورة تمتد على طول عرض الصفحة بالكامل (desktop)، والنص/الشارات فوقها --}}
     <div class="relative">
-        {{-- الصورة بعرض الشاشة الكامل، وبطول الشاشة كلها تقريباً - الجزء العلوي (السما) هو اللي بيتقص لو لزم، مش الجزء السفلي (الطالب) --}}
+        {{-- الصورة بمساحة الشاشة الكاملة، بس object-contain عشان تظهر كاملة بدون أي قص - بتصغر لتناسب المساحة وتتمركز جهة اليسار --}}
         <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen h-[calc(100svh-77px)]">
             <img
                 src="{{ asset('assets/images/orbit-home-hero.png') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                class="absolute inset-0 w-full h-full object-cover object-bottom"
+                class="absolute inset-0 w-full h-full object-contain object-left-bottom"
                 loading="eager"
                 decoding="async"
             >

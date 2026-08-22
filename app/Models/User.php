@@ -255,19 +255,16 @@ protected $fillable = [
             if (!empty($this->$field)) $filled++;
         }
 
-        // Required documents (student_documents table)
+        // Required documents (student_documents table). Optional documents
+        // (language cert, course cert, recommendation, intent letter) are
+        // intentionally excluded from this calculation - a student shouldn't
+        // be blocked from 100% just because they don't have optional papers.
         $requiredDocKeys = ['passport', 'national_id', 'high_school_cert', 'birth_cert', 'cv'];
-        $optionalDocKeys = ['language_cert', 'courses_cert', 'recommendation', 'intent_letter'];
         $uploadedCategories = $this->documents()->pluck('category');
 
         $requiredDocsFilled = $uploadedCategories->intersect($requiredDocKeys)->unique()->count();
         $filled += $requiredDocsFilled;
         $total += count($requiredDocKeys);
-
-        // Bonus for optional docs (max 20%)
-        $optDocsFilled = $uploadedCategories->intersect($optionalDocKeys)->unique()->count();
-        $filled += min($optDocsFilled, 4); // 1 point per optional doc, max 4
-        $total += 4; // Max bonus - must match the cap above, or 100% becomes unreachable
 
         return min(100, round(($filled / $total) * 100));
     }

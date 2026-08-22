@@ -70,17 +70,16 @@
 
     {{-- حاوية مشتركة: الصورة تمتد على طول عرض الصفحة بالكامل (desktop)، والنص/الشارات فوقها --}}
     <div class="relative">
-        {{-- الصورة بمساحة الشاشة الكاملة، بس object-contain عشان تظهر كاملة بدون أي قص - بتصغر لتناسب المساحة وتتمركز جهة اليسار --}}
+        {{-- الصورة مصمَّمة بالمقاس الصح (~1.92:1) لتغطي قسم الهيرو بالكامل بدون قص فعلي - object-cover لأنها بالأصل مقاسة على قد الصندوق --}}
         <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen h-[calc(100svh-77px)]">
             <img
                 src="{{ asset('assets/images/orbit-home-hero.png') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                class="absolute inset-0 w-full h-full object-contain object-[18%_100%]"
-                style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 28%, black 62%, transparent 92%); mask-image: linear-gradient(to right, transparent 0%, black 28%, black 62%, transparent 92%);"
+                class="absolute inset-0 w-full h-full object-cover object-left"
                 loading="eager"
                 decoding="async"
             >
-            <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,247,237,.55)_0%,transparent_28%,transparent_62%,#fff7ed_92%,#fff7ed_100%)] dark:bg-[linear-gradient(to_right,rgba(8,13,23,.6)_0%,transparent_28%,transparent_62%,#080d17_92%,#080d17_100%)]"></div>
+            <div class="absolute inset-0 bg-[linear-gradient(to_right,transparent_70%,#fff7ed_98%)] dark:bg-[linear-gradient(to_right,transparent_70%,#080d17_98%)]"></div>
         </div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-0 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">

@@ -75,7 +75,7 @@
             <img
                 src="{{ asset('assets/images/orbit-home-hero.png') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                class="absolute inset-0 w-full h-full object-cover object-left"
+                class="absolute inset-0 w-full h-full object-contain object-left"
                 loading="eager"
                 decoding="async"
             >
@@ -144,47 +144,6 @@
                         decoding="async"
                     >
                     <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-white/10 via-transparent to-transparent dark:from-navy-950/20"></div>
-                </div>
-
-                {{-- 4 شارات عائمة فوق الصورة - القريبة من النص (يمين) والبعيدة (يسار) --}}
-                <div class="orbit-bubble absolute top-4 right-4 sm:right-5 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.62 48.62 0 0112 20.904a48.62 48.62 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.636 50.636 0 00-2.658-.813A59.906 59.906 0 0112 3.493a59.903 59.903 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443"/></svg>
-                    </div>
-                    <div class="text-right">
-                        <div class="font-black text-slate-900 dark:text-navy-100">{{ $stats['scholarships'] > 1000 ? '+' . number_format($stats['scholarships']) : $stats['scholarships'] }}</div>
-                        <div class="text-xs text-slate-400">{{ __('منحة متاحة') }}</div>
-                    </div>
-                </div>
-
-                <div class="orbit-bubble orbit-bubble-delay-2 hidden sm:flex absolute top-1/2 -translate-y-1/2 right-4 sm:right-5 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"/></svg>
-                    </div>
-                    <div class="text-right">
-                        <div class="font-black text-slate-900 dark:text-navy-100">{{ $stats['countries'] }}+</div>
-                        <div class="text-xs text-slate-400">{{ __('دولة حول العالم') }}</div>
-                    </div>
-                </div>
-
-                <div class="orbit-bubble orbit-bubble-delay-1 absolute top-4 left-4 sm:left-5 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-navy-100 dark:bg-navy-700 text-navy-700 dark:text-navy-100 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.75 21h16.5M4.5 3.75h15M5.25 3.75v17.25M18.75 3.75v17.25M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
-                    </div>
-                    <div class="text-right">
-                        <div class="font-black text-slate-900 dark:text-navy-100">{{ $stats['universities'] > 100 ? '+' . number_format($stats['universities']) : $stats['universities'] }}</div>
-                        <div class="text-xs text-slate-400">{{ __('جامعة حول العالم') }}</div>
-                    </div>
-                </div>
-
-                <div class="orbit-bubble orbit-bubble-delay-3 absolute bottom-4 left-4 sm:left-5 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
-                    </div>
-                    <div class="text-right">
-                        <div class="font-black text-slate-900 dark:text-navy-100">{{ $stats['students'] > 1000 ? '+' . number_format($stats['students']) : $stats['students'] }}</div>
-                        <div class="text-xs text-slate-400">{{ __('طالب استفادوا') }}</div>
-                    </div>
                 </div>
             </div>
         </div>

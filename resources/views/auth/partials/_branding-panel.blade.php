@@ -8,7 +8,13 @@
          اتجاه الصفحة --}}
     <div class="w-full flex items-center justify-start gap-3 mb-5 shrink-0" dir="ltr">
         <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" class="w-12 h-12 rounded-xl object-cover shrink-0" alt="Orbit">
-        <span class="text-2xl font-black uppercase tracking-wider text-slate-800 dark:text-white" style="font-family: 'Orbitron', sans-serif;">Orbit</span>
+        {{-- كلمة ORBIT محوّلة لمسارات SVG ثابتة من خط Good Times (وليست خط حي محمّل بالمتصفح) -
+             ترخيص الخط Desktop-only ولا يسمح بتضمينه كـ webfont، فتم استخراج أشكال الحروف فقط --}}
+        <svg viewBox="0 0 3944 727" class="h-7 w-auto text-slate-800 dark:text-white shrink-0" role="img" aria-label="Orbit">
+            <g transform="translate(-42, 727) scale(1,-1)">
+                <path d="M572 0C779 0 928 160 928 371C928 582 782 727 572 727H395C192 727 42 585 42 371C42 160 192 0 395 0ZM395 127C264 127 169 228 169 365C169 503 265 600 395 600H572C706 600 801 502 801 365C801 228 706 127 572 127Z M1946 0 1727 221C1821 257 1877 342 1877 462C1877 624 1779 727 1613 727H1091V0H1217V600H1613C1700 600 1752 554 1752 460C1752 366 1704 314 1613 314H1310V202H1582L1766 0Z M2618 0C2760 0 2852 87 2852 220C2852 305 2804 363 2738 384C2792 401 2839 447 2839 539C2839 663 2745 727 2603 727H2071V0ZM2613 316C2684 316 2723 282 2723 222C2723 151 2657 126 2566 126H2198V600H2555C2649 600 2710 588 2710 511C2710 448 2676 423 2604 423H2290V316Z M3157 0V727H3030V0Z M3710 0V600H3986V727H3307V600H3583V0Z" fill="currentColor"/>
+            </g>
+        </svg>
     </div>
 
     {{-- باقي المحتوى (العنوان + الوصف + الصورة) في منتصف القسم، بمسافات

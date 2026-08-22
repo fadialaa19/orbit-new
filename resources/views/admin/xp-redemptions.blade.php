@@ -151,8 +151,7 @@
     <div x-show="statusModalOpen" x-cloak class="fixed inset-0 z-[100]">
         <div @click="statusModalOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
-            <div x-show="statusModalOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
+            <div x-show="statusModalOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                     <div>
                         <h3 class="font-black text-lg text-slate-900">تحديث حالة الطلب</h3>
@@ -191,8 +190,7 @@
     <div x-show="serviceModalOpen" x-cloak class="fixed inset-0 z-[100]">
         <div @click="serviceModalOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
-            <div x-show="serviceModalOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
+            <div x-show="serviceModalOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="font-black text-lg text-slate-900">تعديل الخدمة</h3>
                     <button @click="serviceModalOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
@@ -242,8 +240,7 @@
     <div x-show="addServiceModalOpen" x-cloak class="fixed inset-0 z-[100]">
         <div @click="addServiceModalOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
-            <div x-show="addServiceModalOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
+            <div x-show="addServiceModalOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="font-black text-lg text-slate-900">إضافة خدمة جديدة</h3>
                     <button @click="addServiceModalOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">

@@ -175,8 +175,7 @@
             <div x-show="confirmOpen" x-cloak class="fixed inset-0 z-[100]">
                 <div @click="confirmOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
                 <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
-                    <div x-show="confirmOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                         x-transition:enter-end="opacity-100 scale-100" class="bg-white dark:bg-navy-800 rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
+                    <div x-show="confirmOpen" class="bg-white dark:bg-navy-800 rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
                         <div class="p-6 border-b border-slate-100 dark:border-navy-700 flex items-center justify-between">
                             <div class="flex items-center gap-3">
                                 <span class="text-2xl" x-text="selected.icon"></span>

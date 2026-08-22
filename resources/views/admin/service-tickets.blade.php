@@ -114,8 +114,7 @@
     <div x-show="createOpen" x-cloak class="fixed inset-0 z-[100]">
         <div @click="createOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none overflow-y-auto">
-            <div x-show="createOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg pointer-events-auto my-8">
+            <div x-show="createOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto pointer-events-auto my-8">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="font-black text-lg text-slate-900">تذكرة خدمة جديدة</h3>
                     <button @click="createOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
@@ -163,8 +162,7 @@
     <div x-show="assignOpen" x-cloak class="fixed inset-0 z-[100]">
         <div @click="assignOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
-            <div x-show="assignOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm pointer-events-auto">
+            <div x-show="assignOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="font-black text-lg text-slate-900" x-text="'تعيين تذكرة طالب #' + assignTarget.studentId"></h3>
                     <button @click="assignOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">

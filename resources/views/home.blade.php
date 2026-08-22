@@ -22,6 +22,14 @@
         background-size: 22px 22px;
     }
     .glass-card { background: rgba(255,255,255,.82); backdrop-filter: blur(14px); }
+    @keyframes orbit-bubble {
+        0%, 100% { transform: translate3d(0,0,0) rotate(0deg); }
+        50% { transform: translate3d(0,-14px,0) rotate(2deg); }
+    }
+    .orbit-bubble { animation: orbit-bubble 6s ease-in-out infinite; }
+    .orbit-bubble-delay-1 { animation-delay: -1.8s; }
+    .orbit-bubble-delay-2 { animation-delay: -3.4s; }
+    .orbit-bubble-delay-3 { animation-delay: -4.8s; }
 </style>
 
 @if($setting->campaign_banner_headline || $setting->campaign_banner_expired_title)
@@ -55,60 +63,63 @@
 @endif
 
 {{-- ========================= HERO ========================= --}}
-<section dir="rtl" class="relative overflow-hidden bg-gradient-to-b from-orange-50/60 via-white to-white">
+<section dir="rtl" class="relative isolate min-h-[calc(100svh-76px)] overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900">
     <div class="absolute inset-0 hero-grid opacity-50 pointer-events-none"></div>
-    <div class="relative max-w-7xl mx-auto px-6 lg:px-8 pt-10 lg:pt-16 pb-16 lg:pb-20">
-        <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            <div data-aos="fade-up" data-aos-duration="900" class="text-right order-1">
-                <span class="inline-flex items-center gap-2 bg-white border border-orange-100 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-6">
+    <div class="absolute -top-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-orange-300/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-48 -right-40 h-[34rem] w-[34rem] rounded-full bg-orange-200/20 blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto min-h-[calc(100svh-76px)] px-5 sm:px-6 lg:px-8 py-8 lg:py-10">
+        <div class="grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-10 xl:gap-14 items-center min-h-[calc(100svh-156px)]">
+
+            <div data-aos="fade-up" data-aos-duration="900" class="text-right order-2 lg:order-1">
+                <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-5">
                     <span>✦</span>
                     {{ __('منصة ذكية للمنح الدراسية') }}
                 </span>
 
-                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.18] tracking-tight text-slate-900 dark:text-navy-100">
+                <h1 class="text-4xl sm:text-5xl xl:text-6xl font-black leading-[1.18] tracking-tight text-slate-900 dark:text-navy-100">
                     {{ __('اكتشف مستقبلك') }}
                     <span class="block grad-text mt-2">{{ __('مع Orbit') }}</span>
                 </h1>
 
-                <p class="mt-6 text-base sm:text-lg lg:text-xl leading-9 text-slate-500 dark:text-navy-300 max-w-2xl">
+                <p class="mt-5 text-base sm:text-lg xl:text-xl leading-9 text-slate-500 dark:text-navy-300 max-w-2xl">
                     {{ __('اكتشف آلاف المنح الدراسية المتاحة حول العالم، قارن الفرص المناسبة لك، وابدأ رحلتك الأكاديمية بسهولة مع خدماتنا الذكية.') }}
                 </p>
 
-                <div class="flex flex-wrap gap-4 mt-9">
+                <div class="flex flex-wrap gap-4 mt-8">
                     <a href="{{ route('guest.scholarships') }}" class="btn-pulse inline-flex items-center justify-center gap-3 bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-2xl font-black shadow-xl transition-all duration-300 hover:-translate-y-1">
                         {{ __('استكشف المنح') }}
                         <span class="text-xl">←</span>
                     </a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 bg-white border border-slate-200 hover:border-orange-200 hover:bg-orange-50/50 text-slate-800 dark:text-navy-100 px-8 py-4 rounded-2xl font-black shadow-sm transition-all duration-300">
+                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 hover:border-orange-200 hover:bg-orange-50/50 text-slate-800 dark:text-navy-100 px-8 py-4 rounded-2xl font-black shadow-sm transition-all duration-300">
                         {{ __('ابدأ الآن مجاناً') }}
                     </a>
                 </div>
 
-                <div class="flex flex-wrap gap-x-7 gap-y-3 mt-7 text-sm font-bold text-slate-500 dark:text-navy-300">
+                <div class="flex flex-wrap gap-x-7 gap-y-3 mt-6 text-sm font-bold text-slate-500 dark:text-navy-300">
                     <span class="inline-flex items-center gap-2"><span class="text-emerald-500">✓</span>{{ __('مجاني للبحث') }}</span>
                     <span class="inline-flex items-center gap-2"><span class="text-emerald-500">✓</span>{{ __('آمن وموثوق') }}</span>
                     <span class="inline-flex items-center gap-2"><span class="text-emerald-500">✓</span>{{ __('مساعد ذكي') }}</span>
                 </div>
             </div>
 
-            <div data-aos="fade-right" data-aos-duration="1100" class="relative order-2 min-h-[430px] lg:min-h-[560px] flex items-center justify-center">
-                <div class="absolute w-[330px] h-[330px] sm:w-[430px] sm:h-[430px] rounded-full bg-orange-100/70 blur-3xl"></div>
-                <div class="absolute w-[270px] h-[270px] sm:w-[360px] sm:h-[360px] rounded-full border border-orange-100"></div>
+            <div data-aos="fade-right" data-aos-duration="1100" class="relative order-1 lg:order-2 min-h-[430px] sm:min-h-[540px] lg:min-h-[620px] flex items-center justify-center">
+                <div class="absolute w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] lg:w-[610px] lg:h-[610px] rounded-full bg-orange-100/60 dark:bg-orange-500/10 blur-3xl"></div>
+                <div class="absolute w-[300px] h-[300px] sm:w-[470px] sm:h-[470px] lg:w-[570px] lg:h-[570px] rounded-full border border-orange-100/80 dark:border-orange-500/20"></div>
 
-                <div class="relative z-10 w-full max-w-[680px] orbit-float">
-                    <div class="relative rounded-[2.5rem] overflow-hidden bg-white/70 dark:bg-navy-900/70 p-2 sm:p-3 shadow-[0_35px_100px_-25px_rgba(15,23,42,.30)] border border-white/80 dark:border-navy-700 backdrop-blur-sm">
-                        <img
-                            src="{{ asset('assets/images/orbit-home-hero.png') }}"
-                            alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                            class="w-full h-auto block rounded-[2rem] object-cover"
-                            loading="eager"
-                            decoding="async"
-                        >
-                        <div class="absolute inset-0 rounded-[2rem] pointer-events-none bg-gradient-to-t from-orange-950/10 via-transparent to-white/10"></div>
-                    </div>
+                <!-- الصورة كاملة: لا object-cover ولا crop -->
+                <div class="relative z-10 w-full h-full flex items-center justify-center orbit-float">
+                    <img
+                        src="{{ asset('assets/images/orbit-home-hero.png') }}"
+                        alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
+                        class="w-full max-w-[820px] max-h-[68svh] lg:max-h-[76svh] h-auto object-contain block drop-shadow-[0_35px_60px_rgba(15,23,42,.20)]"
+                        loading="eager"
+                        decoding="async"
+                    >
                 </div>
 
-                <div class="glass-card absolute top-8 right-0 sm:right-4 z-20 rounded-2xl border border-orange-100 shadow-xl px-4 py-3 flex items-center gap-3">
+                <!-- فقاعات عائمة حول الصورة، لا تغطي المشهد الأساسي -->
+                <div class="orbit-bubble absolute top-4 right-0 sm:right-2 lg:right-0 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center">🎓</div>
                     <div class="text-right">
                         <div class="font-black text-slate-900 dark:text-navy-100">{{ $stats['scholarships'] > 1000 ? '+' . number_format($stats['scholarships']) : $stats['scholarships'] }}</div>
@@ -116,20 +127,20 @@
                     </div>
                 </div>
 
-                <div class="glass-card absolute bottom-12 left-0 sm:left-4 z-20 rounded-2xl border border-slate-100 shadow-xl px-4 py-3 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">🌍</div>
+                <div class="orbit-bubble orbit-bubble-delay-1 absolute bottom-14 left-0 sm:left-2 lg:left-0 z-20 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl px-4 py-3 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">✓</div>
                     <div class="text-right">
-                        <div class="font-black text-slate-900 dark:text-navy-100">{{ $stats['countries'] }}+</div>
-                        <div class="text-xs text-slate-400">{{ __('دولة حول العالم') }}</div>
+                        <div class="font-black text-slate-900 dark:text-navy-100">{{ $stats['universities'] > 100 ? '+' . number_format($stats['universities']) : $stats['universities'] }}</div>
+                        <div class="text-xs text-slate-400">{{ __('جامعة حول العالم') }}</div>
                     </div>
                 </div>
 
-                <div class="glass-card absolute bottom-0 right-2 sm:right-10 z-20 rounded-2xl border border-slate-100 shadow-xl px-4 py-3 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">🤖</div>
-                    <div class="text-right">
-                        <div class="font-black text-slate-900 dark:text-navy-100">24/7</div>
-                        <div class="text-xs text-slate-400">{{ __('مساعد ذكي') }}</div>
-                    </div>
+                <div class="orbit-bubble orbit-bubble-delay-2 hidden sm:flex absolute top-1/2 -translate-y-1/2 left-0 xl:-left-6 z-20 w-14 h-14 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-xl items-center justify-center text-xl">
+                    🌍
+                </div>
+
+                <div class="orbit-bubble orbit-bubble-delay-3 hidden sm:flex absolute top-20 left-1/2 z-20 w-12 h-12 rounded-2xl border border-white/80 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl shadow-lg items-center justify-center">
+                    ✨
                 </div>
             </div>
         </div>

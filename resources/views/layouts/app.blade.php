@@ -265,65 +265,85 @@
         @yield('content')
     </main>
 
-    <footer class="bg-navy-950 text-white py-12 px-8 mt-20">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-7xl mx-auto">
-            <div>
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
-                        <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Orbit" class="h-9 w-9 rounded-xl object-cover">
-                    </div>
-                    <div>
-                        <h2 class="font-black text-lg text-white leading-tight">Orbit</h2>
-                        <p class="text-[10px] text-gold-400 font-bold uppercase tracking-wider">{{ __('منصتك للمنح الدراسية') }}</p>
-                    </div>
-                </div>
-                <p class="text-gray-400">{{ __('منصة رائدة لمساعدة الطلاب للحصول على منح دراسية حول العالم بكل حرية وبدون قيود.') }}</p>
-            </div>
-            <div>
-                <h4 class="font-bold mb-4">{{ __('روابط سريعة') }}</h4>
-                <ul class="text-gray-400 space-y-2">
-                    <li><a href="{{ route('guest.scholarships') }}" class="hover:text-white transition">{{ __('المنح الدراسية') }}</a></li>
-                    <li><a href="{{ route('guest.services') }}" class="hover:text-white transition">{{ __('الخدمات') }}</a></li>
-                    <li><a href="{{ route('guest.about') }}" class="hover:text-white transition">{{ __('عن المنصة') }}</a></li>
+    <footer dir="rtl" class="relative overflow-hidden bg-slate-950 text-white mt-20">
+    <div class="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-orange-500/10 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-orange-400/10 blur-3xl pointer-events-none"></div>
 
-                </ul>
-            </div>
+    <div class="relative max-w-7xl mx-auto px-6 lg:px-8 pt-16 pb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] gap-10 lg:gap-14">
+
             <div>
-                <h4 class="font-bold mb-4">{{ __('الدعم') }}</h4>
-                <ul class="text-gray-400 space-y-2">
-                    <li><a href="{{ route('guest.contact') }}" class="hover:text-white transition">{{ __('اتصل بنا') }}</a></li>
-                </ul>
-            </div>
-            <div>
-                @php
-                    $contactEmail = \App\Models\Setting::get('contact_email', 'orbit.ships@gmail.com');
-                    $contactPhone = \App\Models\Setting::get('contact_phone', '+970 59 270 4945');
-                    $socialLinks = [
-                        'whatsapp_url' => ['label' => 'واتساب', 'path' => 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z M12 2C6.477 2 2 6.477 2 12c0 1.821.487 3.53 1.338 5L2 22l5.2-1.304A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z'],
-                        'facebook_url' => ['label' => 'فيسبوك', 'path' => 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.628-5.373-12-12-12s-12 5.372-12 12c0 5.628 3.874 10.35 9.101 11.647z'],
-                        'instagram_url' => ['label' => 'انستقرام', 'path' => 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.668-.072-4.948-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z'],
-                        'telegram_url' => ['label' => 'تيليجرام', 'path' => 'M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-1.99.94l-5.5-4.07-2.66 2.57c-.3.3-.55.55-1.1.55l.4-5.56 10.1-9.15c.44-.39-.1-.6-.68-.22L7.72 13.62l-5.44-1.7c-1.18-.37-1.2-1.18.26-1.75L22.46 2.1c.99-.36 1.85.24 1.45 1.7z'],
-                    ];
-                @endphp
-                <h4 class="font-bold mb-4">{{ __('تواصل معنا') }}</h4>
-                <p class="text-gray-400" dir="ltr">{{ $contactEmail }}</p>
-                <p class="text-gray-400" dir="ltr">{{ $contactPhone }}</p>
-                <div class="flex items-center gap-3 mt-4">
-                    @foreach($socialLinks as $key => $social)
+                <a href="/" class="inline-flex items-center gap-3 mb-6 group">
+                    <span class="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center group-hover:bg-orange-500/20 transition">
+                        <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Orbit" class="h-9 w-9 rounded-xl object-cover">
+                    </span>
+                    <span class="text-right">
+                        <span class="block font-black text-xl leading-none">Orbit</span>
+                        <span class="block mt-1 text-[10px] text-orange-400 font-bold">{{ __('منصتك للمنح الدراسية') }}</span>
+                    </span>
+                </a>
+                <p class="text-slate-400 leading-8 text-sm max-w-sm">
+                    {{ __('منصة عربية ذكية تساعد الطلاب على اكتشاف المنح الدراسية حول العالم، مقارنة الفرص، وبدء رحلتهم الأكاديمية بثقة.') }}
+                </p>
+
+                <div class="flex items-center gap-2 mt-6">
+                    @php
+                        $footerSocialLinks = [
+                            'whatsapp_url' => ['label' => 'واتساب', 'path' => 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z M12 2C6.477 2 2 6.477 2 12c0 1.821.487 3.53 1.338 5L2 22l5.2-1.304A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z'],
+                            'facebook_url' => ['label' => 'فيسبوك', 'path' => 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 011.141.195v3.325a8.623 8.623 0 00-.653-.036 26.805 26.805 0 00-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 00-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.628-5.373-12-12-12s-12 5.372-12 12c0 5.628 3.874 10.35 9.101 11.647z'],
+                            'instagram_url' => ['label' => 'انستقرام', 'path' => 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.668-.072-4.948-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z'],
+                            'telegram_url' => ['label' => 'تيليجرام', 'path' => 'M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-1.99.94l-5.5-4.07-2.66 2.57c-.3.3-.55.55-1.1.55l.4-5.56 10.1-9.15c.44-.39-.1-.6-.68-.22L7.72 13.62l-5.44-1.7c-1.18-.37-1.2-1.18.26-1.75L22.46 2.1c.99-.36 1.85.24 1.45 1.7z'],
+                        ];
+                    @endphp
+                    @foreach($footerSocialLinks as $key => $social)
                         @if(\App\Models\Setting::get($key))
                             <a href="{{ \App\Models\Setting::get($key) }}" target="_blank" rel="noopener noreferrer" title="{{ $social['label'] }}"
-                               class="w-9 h-9 bg-white/10 hover:bg-gold-500 rounded-full flex items-center justify-center transition-all">
+                               class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 hover:bg-orange-500 hover:border-orange-500 flex items-center justify-center transition-all duration-200">
                                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="{{ $social['path'] }}"/></svg>
                             </a>
                         @endif
                     @endforeach
                 </div>
             </div>
+
+            <div>
+                <h4 class="font-black text-white mb-5">{{ __('استكشف Orbit') }}</h4>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li><a href="/" class="hover:text-orange-400 transition">{{ __('الرئيسية') }}</a></li>
+                    <li><a href="{{ route('guest.scholarships') }}" class="hover:text-orange-400 transition">{{ __('المنح الدراسية') }}</a></li>
+                    <li><a href="{{ route('guest.services') }}" class="hover:text-orange-400 transition">{{ __('الخدمات') }}</a></li>
+                    <li><a href="{{ route('guest.services.documents') }}" class="hover:text-orange-400 transition">{{ __('الأوراق الرسمية') }}</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-black text-white mb-5">{{ __('عن Orbit') }}</h4>
+                <ul class="space-y-3 text-sm text-slate-400">
+                    <li><a href="{{ route('guest.about') }}" class="hover:text-orange-400 transition">{{ __('عن المنصة') }}</a></li>
+                    <li><a href="{{ route('guest.contact') }}" class="hover:text-orange-400 transition">{{ __('تواصل معنا') }}</a></li>
+                    <li><a href="{{ route('login') }}" class="hover:text-orange-400 transition">{{ __('تسجيل الدخول') }}</a></li>
+                    <li><a href="{{ route('register') }}" class="hover:text-orange-400 transition">{{ __('إنشاء حساب') }}</a></li>
+                </ul>
+            </div>
+
+            <div>
+                @php
+                    $contactEmail = \App\Models\Setting::get('contact_email', 'orbit.ships@gmail.com');
+                    $contactPhone = \App\Models\Setting::get('contact_phone', '+970 59 270 4945');
+                @endphp
+                <h4 class="font-black text-white mb-5">{{ __('تواصل معنا') }}</h4>
+                <p class="text-slate-400 text-sm leading-7 mb-3">{{ __('نحن هنا لمساعدتك في بدء رحلتك الدراسية.') }}</p>
+                <a href="mailto:{{ $contactEmail }}" class="block text-sm text-slate-300 hover:text-orange-400 transition" dir="ltr">{{ $contactEmail }}</a>
+                <a href="tel:{{ preg_replace('/\s+/', '', $contactPhone) }}" class="block mt-2 text-sm text-slate-300 hover:text-orange-400 transition" dir="ltr">{{ $contactPhone }}</a>
+            </div>
         </div>
-        <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-500 text-xs space-y-1">
-            <p>© 2026 Orbit. {{ __('جميع الحقوق محفوظة.') }}</p>
+
+        <div class="border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p>© {{ date('Y') }} Orbit. {{ __('جميع الحقوق محفوظة.') }}</p>
+            <p>{{ __('صُنع لخدمة الطلاب والطموحين حول العالم.') }}</p>
         </div>
-    </footer>
+    </div>
+</footer>
 
 
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>

@@ -40,6 +40,7 @@ Route::get('/', function () {
         'scholarships' => \App\Models\Scholarship::where('status', 'active')->count(),
         'successStories' => \App\Models\Testimonial::where('status', 'approved')->count(),
         'countries' => \App\Models\Scholarship::whereNotNull('country')->distinct('country')->count('country'),
+        'universities' => \App\Models\Scholarship::whereNotNull('university')->distinct('university')->count('university'),
     ];
 
     $setting = \App\Models\Setting::firstOrCreate(['id' => 1]);

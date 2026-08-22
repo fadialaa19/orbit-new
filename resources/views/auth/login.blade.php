@@ -144,8 +144,8 @@
 
             position: absolute;
 
-            top: 14px;
-            inset-inline-end: 5.4vw;
+            top: 22px;
+            inset-inline-start: 28px;
 
             z-index: 20;
 
@@ -1205,20 +1205,21 @@
 <div class="orbit-page">
 
     <!-- =========================================================
-         BACK TO HOME
-    ========================================================== -->
-
-    <a href="{{ url('/') }}" class="orbit-back-home">
-        <span>{{ __('العودة للرئيسية') }}</span>
-        <svg width="16" height="16" class="{{ app()->getLocale() === 'en' ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-    </a>
-
-    <!-- =========================================================
          MAIN CARD
     ========================================================== -->
 
     <main class="orbit-card">
 
+        <!-- =====================================================
+             BACK TO HOME
+             داخل الكارد، أعلى قسم الفورم - بنفس ارتفاع شعار Orbit
+             بقسم الصورة تقريباً، مش عايم فوق الكارد كله
+        ====================================================== -->
+
+        <a href="{{ url('/') }}" class="orbit-back-home">
+            <span>{{ __('العودة للرئيسية') }}</span>
+            <svg width="16" height="16" class="{{ app()->getLocale() === 'en' ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        </a>
 
         <!-- =====================================================
              LOGIN

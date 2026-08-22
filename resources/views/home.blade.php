@@ -75,12 +75,12 @@
             <img
                 src="{{ asset('assets/images/orbit-home-hero.png') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                class="absolute inset-0 w-full h-full object-contain object-[38%_100%]"
-                style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 14%, black 55%, transparent 92%); mask-image: linear-gradient(to right, transparent 0%, black 14%, black 55%, transparent 92%);"
+                class="absolute inset-0 w-full h-full object-contain object-[18%_100%]"
+                style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 24%, black 48%, transparent 88%); mask-image: linear-gradient(to right, transparent 0%, black 24%, black 48%, transparent 88%);"
                 loading="eager"
                 decoding="async"
             >
-            <div class="absolute inset-0 bg-gradient-to-r from-transparent from-30% via-orange-50/85 dark:via-navy-950/90 to-orange-50 dark:to-navy-950 to-82%"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-orange-50/25 dark:from-navy-950/30 from-0% via-transparent via-30% to-orange-50 dark:to-navy-950 to-80%"></div>
         </div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-0 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">

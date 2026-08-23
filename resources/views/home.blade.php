@@ -85,7 +85,7 @@
     <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-0 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">
         <div class="relative grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-start lg:pt-14 xl:pt-16 w-full">
 
-            <div data-aos="fade-up" data-aos-duration="900" class="relative z-10 text-right order-2 lg:order-1">
+            <div data-aos="fade-up" data-aos-duration="900" class="relative z-10 text-right order-1">
                 <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-4 lg:mb-3">
                     <span>✦</span>
                     {{ __('منصة ذكية للمنح الدراسية') }}
@@ -133,11 +133,11 @@
                 </div>
             </div>
 
-            <div data-aos="fade-right" data-aos-duration="1100" class="relative z-10 order-1 lg:order-2 self-stretch min-h-[280px] sm:min-h-[380px] lg:h-[calc(100svh-77px)]">
-                {{-- على الجوال/التابلت: صورة عادية داخل بطاقة مدورة. على اللابتوب: الصورة صارت خلفية كاملة للقسم (فوق)، وهاد العمود بيضل فاضي بس لترتيب الشارات فوقه --}}
-                <div class="lg:hidden relative w-full h-full rounded-[2rem] overflow-hidden shadow-[0_35px_90px_-30px_rgba(15,23,42,.35)]">
+            <div data-aos="fade-right" data-aos-duration="1100" class="relative z-10 order-2 self-stretch lg:h-[calc(100svh-77px)]">
+                {{-- على الجوال/التابلت: صورة عمودية مخصصة (1122×1402 ≈ 4:5) داخل بطاقة مدورة، وارتفاع الكرت تابع لنسبة الصورة نفسها عشان تظهر كاملة بدون أي قص. على اللابتوب: الصورة العريضة صارت خلفية كاملة للقسم (فوق)، وهاد العمود بيضل فاضي بس لترتيب الشارات فوقه --}}
+                <div class="lg:hidden relative w-full aspect-[1122/1402] rounded-[2rem] overflow-hidden shadow-[0_35px_90px_-30px_rgba(15,23,42,.35)]">
                     <img
-                        src="{{ asset('assets/images/orbit-home-hero.png') }}"
+                        src="{{ asset('assets/images/orbit-home-hero-mobile.png') }}"
                         alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
                         class="w-full h-full object-cover block"
                         loading="eager"

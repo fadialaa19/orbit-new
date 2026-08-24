@@ -102,16 +102,18 @@
 </head>
 <body class="bg-gray-50 dark:bg-navy-950 text-right transition-colors">
 
-    {{-- Orbit Premium Navbar - نظام زجاجي عائم فوق طبقة الهيرو، بيختفي لتحت
-         عند النزول بالسكرول وبيرجع يظهر عند الطلوع لفوق (أو بأعلى الصفحة
-         دايماً). الخلفية الزجاجية جزء من الـ class الثابت مش مربوطة بـ Alpine
-         :class، عشان ما يصير فلاش شكل مختلف بالثانية الأولى قبل ما Alpine
-         يوصل ويشتغل (كان هاد سبب "الشكل الغير مناسب بأول ثواني"). --}}
+    {{-- Orbit Premium Navbar - عائم فوق طبقة الهيرو وشفاف بالكامل بأعلى
+         الصفحة (حتى تبين صورة الهيرو كاملة بدون أي حجب)، وبيصير نظام زجاجي
+         (خلفية معتّمة + ضبابية) بس لما تبدأ تسكرول لتحت. الحالة الافتراضية
+         (شفاف بدون خلفية) نفسها الحالة الثابتة بالـ class العادي، فما في فرق
+         شكل بين قبل وبعد ما يوصل Alpine - وهيك ما في أي فلاش. بيختفي لتحت عند
+         النزول بالسكرول وبيرجع يظهر عند الطلوع لفوق. --}}
     <nav x-data="{
             mobileNavOpen: false,
             servicesOpen: false,
             theme: localStorage.getItem('theme') === 'dark',
             navVisible: true,
+            scrolled: false,
             lastScrollY: 0,
          }"
          x-init="
@@ -119,12 +121,16 @@
             window.addEventListener('scroll', () => {
                 const y = window.scrollY;
                 navVisible = y < 80 || y < lastScrollY;
+                scrolled = y > 20;
                 lastScrollY = y;
             });
          "
          @keydown.escape.window="mobileNavOpen = false; servicesOpen = false"
-         :class="navVisible ? 'translate-y-0' : '-translate-y-full'"
-         class="fixed top-0 inset-x-0 z-50 border-b border-white/40 dark:border-navy-800/60 bg-white/70 dark:bg-navy-900/70 backdrop-blur-xl shadow-[0_10px_40px_-18px_rgba(15,23,42,.25)] transition-transform duration-300">
+         :class="[
+            navVisible ? 'translate-y-0' : '-translate-y-full',
+            scrolled ? 'bg-white/70 dark:bg-navy-900/70 backdrop-blur-xl border-b border-white/40 dark:border-navy-800/60 shadow-[0_10px_40px_-18px_rgba(15,23,42,.25)]' : 'bg-transparent border-b border-transparent'
+         ]"
+         class="fixed top-0 inset-x-0 z-50 transition-all duration-300"
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="h-[76px] flex items-center justify-between gap-4">
 

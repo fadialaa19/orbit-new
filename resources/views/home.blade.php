@@ -152,46 +152,48 @@
                 </div>
             </div>
         </div>
-    </div>
-    </div>
 
-    {{-- ===== شريط الثقة الاجتماعي أسفل الهيرو - بالوضع الطبيعي دايماً، خارج صندوق الصورة ===== --}}
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pb-8 lg:pb-10 lg:pt-6">
-        <div data-aos="fade-up" class="bg-white/90 dark:bg-navy-900/90 border border-slate-100 dark:border-navy-700 rounded-3xl shadow-[0_20px_60px_-30px_rgba(15,23,42,.25)] backdrop-blur-xl px-6 sm:px-8 py-4 lg:py-3">
-            <div class="flex flex-wrap items-center justify-between gap-6">
-                <div class="flex items-center -space-x-3 rtl:space-x-reverse">
-                    @foreach(['أحمد','سارة','يوسف','لينا','عمر'] as $i => $seedName)
-                        <img src="https://ui-avatars.com/api/?name={{ urlencode($seedName) }}&background={{ ['f97316','0ea5e9','10b981','a855f7','f43f5e'][$i] }}&color=fff&size=80&bold=true"
-                             alt="" class="w-10 h-10 rounded-full ring-2 ring-white dark:ring-navy-900 object-cover">
-                    @endforeach
-                </div>
-
-                <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-center">
-                    <div>
-                        <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['students'] > 1000 ? '+' . number_format($stats['students']) : $stats['students'] }}</div>
-                        <div class="text-xs text-slate-400 mt-0.5">{{ __('طالب حصلوا على منح') }}</div>
+        {{-- ===== شريط الثقة الاجتماعي - جزء من قسم الهيرو نفسه: زجاجي شفاف
+             وعائم فوق نهاية صورة الهيرو على اللابتوب (بيبين مباشرة بأول
+             شاشة بدون سكرول)، وبالوضع الطبيعي تحت المحتوى على الجوال ===== --}}
+        <div class="relative z-20 w-full lg:absolute lg:inset-x-0 lg:bottom-6 px-5 sm:px-6 lg:px-8 mt-8 lg:mt-0">
+            <div data-aos="fade-up" class="max-w-7xl mx-auto bg-white/35 dark:bg-navy-900/40 border border-white/60 dark:border-navy-700/60 rounded-3xl shadow-[0_20px_60px_-20px_rgba(15,23,42,.35)] backdrop-blur-2xl px-6 sm:px-8 py-4 lg:py-3">
+                <div class="flex flex-wrap items-center justify-between gap-6">
+                    <div class="flex items-center -space-x-3 rtl:space-x-reverse">
+                        @foreach(['ahmad','sara','yousef','lina','omar'] as $seedName)
+                            <img src="https://api.dicebear.com/9.x/personas/png?seed={{ $seedName }}&size=80&backgroundColor=fdedd4,ffe4c4,ffd9b3"
+                                 alt="" class="w-10 h-10 rounded-full ring-2 ring-white dark:ring-navy-900 object-cover bg-orange-50">
+                        @endforeach
                     </div>
-                    <div class="w-px h-8 bg-slate-100 dark:bg-navy-700 hidden sm:block"></div>
-                    <div>
-                        <div class="font-black text-lg text-slate-900 dark:text-navy-100 flex items-center justify-center gap-1.5">
-                            {{ $stats['avgRating'] ? number_format($stats['avgRating'], 1) : '4.9' }}/5
-                            <span class="text-amber-400 text-sm">★★★★★</span>
+
+                    <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-center">
+                        <div>
+                            <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['students'] > 1000 ? '+' . number_format($stats['students']) : $stats['students'] }}</div>
+                            <div class="text-xs text-slate-500 dark:text-navy-300 mt-0.5">{{ __('طالب حصلوا على منح') }}</div>
                         </div>
-                        <div class="text-xs text-slate-400 mt-0.5">{{ __('تقييم المستخدمين') }}</div>
-                    </div>
-                    <div class="w-px h-8 bg-slate-100 dark:bg-navy-700 hidden sm:block"></div>
-                    <div>
-                        <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['countries'] }}+</div>
-                        <div class="text-xs text-slate-400 mt-0.5">{{ __('دولة حول العالم') }}</div>
-                    </div>
-                    <div class="w-px h-8 bg-slate-100 dark:bg-navy-700 hidden sm:block"></div>
-                    <div>
-                        <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['scholarships'] > 1000 ? '+' . number_format($stats['scholarships']) : $stats['scholarships'] }}</div>
-                        <div class="text-xs text-slate-400 mt-0.5">{{ __('منحة دراسية متاحة') }}</div>
+                        <div class="w-px h-8 bg-slate-300/60 dark:bg-navy-600 hidden sm:block"></div>
+                        <div>
+                            <div class="font-black text-lg text-slate-900 dark:text-navy-100 flex items-center justify-center gap-1.5">
+                                {{ $stats['avgRating'] ? number_format($stats['avgRating'], 1) : '4.9' }}/5
+                                <span class="text-amber-500 text-sm">★★★★★</span>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-navy-300 mt-0.5">{{ __('تقييم المستخدمين') }}</div>
+                        </div>
+                        <div class="w-px h-8 bg-slate-300/60 dark:bg-navy-600 hidden sm:block"></div>
+                        <div>
+                            <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['countries'] }}+</div>
+                            <div class="text-xs text-slate-500 dark:text-navy-300 mt-0.5">{{ __('دولة حول العالم') }}</div>
+                        </div>
+                        <div class="w-px h-8 bg-slate-300/60 dark:bg-navy-600 hidden sm:block"></div>
+                        <div>
+                            <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['scholarships'] > 1000 ? '+' . number_format($stats['scholarships']) : $stats['scholarships'] }}</div>
+                            <div class="text-xs text-slate-500 dark:text-navy-300 mt-0.5">{{ __('منحة دراسية متاحة') }}</div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
     </div>
 </section>
 

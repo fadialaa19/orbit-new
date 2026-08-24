@@ -123,8 +123,8 @@
          @keydown.escape.window="mobileNavOpen = false; servicesOpen = false"
          :class="navVisible ? 'translate-y-0' : '-translate-y-full'"
          class="fixed top-0 inset-x-0 z-50 border-b border-white/40 dark:border-navy-800/60 bg-white/70 dark:bg-navy-900/70 backdrop-blur-xl shadow-[0_10px_40px_-18px_rgba(15,23,42,.25)] transition-transform duration-300">
-        <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14">
-            <div class="h-[76px] flex items-center justify-between gap-8">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+            <div class="h-[76px] flex items-center justify-between gap-6">
 
                 <a href="/" class="group flex items-center gap-3 shrink-0" aria-label="Orbit - الرئيسية">
                     <div class="relative">
@@ -138,7 +138,7 @@
                     </div>
                 </a>
 
-                <div class="hidden lg:flex items-center gap-2.5">
+                <div class="hidden lg:flex items-center gap-1.5">
                     <a href="/" class="orbit-nav-link {{ request()->is('/') ? 'orbit-nav-active' : '' }}">{{ __('الرئيسية') }}</a>
                     <a href="{{ route('guest.scholarships') }}" class="orbit-nav-link {{ request()->routeIs('guest.scholarships*') ? 'orbit-nav-active' : '' }}">{{ __('المنح الدراسية') }}</a>
 
@@ -178,7 +178,7 @@
                     <a href="{{ route('guest.contact') }}" class="orbit-nav-link {{ request()->routeIs('guest.contact') ? 'orbit-nav-active' : '' }}">{{ __('تواصل معنا') }}</a>
                 </div>
 
-                <div class="hidden lg:flex items-center gap-3.5">
+                <div class="hidden lg:flex items-center gap-3">
                     @if(\App\Models\Setting::get('dark_mode_enabled', true))
                         <button type="button"
                                 @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"

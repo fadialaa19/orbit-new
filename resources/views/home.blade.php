@@ -1,10 +1,5 @@
 @extends('layouts.app')
 
-{{-- بنلغي padding-top الافتراضي تبع <main> هون بس، عشان صورة الهيرو تبلش
-     من أعلى الصفحة تماماً وتطلع تحت الناف بار الزجاجي الشفاف - التعويض عن
-     ارتفاع الناف بار صار جوا قسم الهيرو نفسه (lg:pt-24 تحت). --}}
-@section('main-class', '')
-
 @section('content')
 {{--
     Orbit Homepage - Arabic RTL Redesign
@@ -75,8 +70,8 @@
 
     {{-- حاوية مشتركة: الصورة تمتد على طول عرض الصفحة بالكامل (desktop)، والنص/الشارات فوقها --}}
     <div class="relative">
-        {{-- ارتفاع الصندوق تابع لنسبة الصورة نفسها (1920×1003) مش لارتفاع الشاشة، عشان الصورة تظهر كاملة بدون أي قص فوق أو تحت على أي شاشة - القسم بيصير أطول أو أقصر شوي من ارتفاع الشاشة بالضبط حسب نسبة شاشة الزائر --}}
-        <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen aspect-[1920/1003]">
+        {{-- ارتفاع الصندوق = ارتفاع الشاشة ناقص ارتفاع الناف بار (76px)، عشان الهيرو كامل (الصورة + شريط الإحصائيات العائم فوقها) يبين بالكامل بأول شاشة بدون أي سكرول --}}
+        <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen h-[calc(100svh-76px)]">
             <img
                 src="{{ asset('assets/images/orbit-home-hero.png') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
@@ -87,8 +82,8 @@
             <div class="absolute inset-0 bg-[linear-gradient(to_right,transparent_70%,#fff7ed_98%)] dark:bg-[linear-gradient(to_right,transparent_70%,#080d17_98%)]"></div>
         </div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-24 lg:pt-24 xl:pt-28 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">
-        <div class="relative grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-start w-full">
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-0 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">
+        <div class="relative grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-start lg:pt-14 xl:pt-16 w-full">
 
             <div data-aos="fade-up" data-aos-duration="900" class="relative z-10 text-right order-1">
                 <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-4 lg:mb-3">
@@ -160,9 +155,18 @@
             <div data-aos="fade-up" class="max-w-7xl mx-auto bg-white/35 dark:bg-navy-900/40 border border-white/60 dark:border-navy-700/60 rounded-3xl shadow-[0_20px_60px_-20px_rgba(15,23,42,.35)] backdrop-blur-2xl px-6 sm:px-8 py-4 lg:py-3">
                 <div class="flex flex-wrap items-center justify-between gap-6">
                     <div class="flex items-center -space-x-3 rtl:space-x-reverse">
-                        @foreach(['ahmad','sara','yousef','lina','omar'] as $seedName)
-                            <img src="https://api.dicebear.com/9.x/personas/png?seed={{ $seedName }}&size=80&backgroundColor=fdedd4,ffe4c4,ffd9b3"
-                                 alt="" class="w-10 h-10 rounded-full ring-2 ring-white dark:ring-navy-900 object-cover bg-orange-50">
+                        @php
+                            $heroAvatarSeeds = ['ahmad','sara','yousef','lina','omar'];
+                        @endphp
+                        @foreach($heroAvatarSeeds as $i => $seedName)
+                            @php
+                                $avatarFile = 'assets/images/avatars/student-' . ($i + 1) . '.jpg';
+                                $avatarSrc = file_exists(public_path($avatarFile))
+                                    ? asset($avatarFile)
+                                    : "https://api.dicebear.com/9.x/personas/png?seed={$seedName}&size=80&backgroundColor=fdedd4,ffe4c4,ffd9b3";
+                            @endphp
+                            <img src="{{ $avatarSrc }}" alt=""
+                                 class="w-10 h-10 rounded-full ring-2 ring-white dark:ring-navy-900 object-cover bg-orange-50">
                         @endforeach
                     </div>
 

@@ -102,18 +102,14 @@
 </head>
 <body class="bg-gray-50 dark:bg-navy-950 text-right transition-colors">
 
-    {{-- Orbit Premium Navbar - عائم فوق طبقة الهيرو وشفاف بالكامل بأعلى
-         الصفحة (حتى تبين صورة الهيرو كاملة بدون أي حجب)، وبيصير نظام زجاجي
-         (خلفية معتّمة + ضبابية) بس لما تبدأ تسكرول لتحت. الحالة الافتراضية
-         (شفاف بدون خلفية) نفسها الحالة الثابتة بالـ class العادي، فما في فرق
-         شكل بين قبل وبعد ما يوصل Alpine - وهيك ما في أي فلاش. بيختفي لتحت عند
-         النزول بالسكرول وبيرجع يظهر عند الطلوع لفوق. --}}
+    {{-- Orbit Premium Navbar - عائم فوق طبقة الهيرو، دايماً بخلفية زجاجية
+         (معتّمة + ضبابية)، بيختفي لتحت عند النزول بالسكرول وبيرجع يظهر عند
+         الطلوع لفوق. --}}
     <nav x-data="{
             mobileNavOpen: false,
             servicesOpen: false,
             theme: localStorage.getItem('theme') === 'dark',
             navVisible: true,
-            scrolled: false,
             lastScrollY: 0,
          }"
          x-init="
@@ -121,18 +117,14 @@
             window.addEventListener('scroll', () => {
                 const y = window.scrollY;
                 navVisible = y < 80 || y < lastScrollY;
-                scrolled = y > 20;
                 lastScrollY = y;
             });
          "
          @keydown.escape.window="mobileNavOpen = false; servicesOpen = false"
-         :class="[
-            navVisible ? 'translate-y-0' : '-translate-y-full',
-            scrolled ? 'bg-white/70 dark:bg-navy-900/70 backdrop-blur-xl border-b border-white/40 dark:border-navy-800/60 shadow-[0_10px_40px_-18px_rgba(15,23,42,.25)]' : 'bg-transparent border-b border-transparent'
-         ]"
-         class="fixed top-0 inset-x-0 z-50 transition-all duration-300"
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="h-[76px] flex items-center justify-between gap-4">
+         :class="navVisible ? 'translate-y-0' : '-translate-y-full'"
+         class="fixed top-0 inset-x-0 z-50 border-b border-white/40 dark:border-navy-800/60 bg-white/70 dark:bg-navy-900/70 backdrop-blur-xl shadow-[0_10px_40px_-18px_rgba(15,23,42,.25)] transition-transform duration-300">
+        <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14">
+            <div class="h-[76px] flex items-center justify-between gap-8">
 
                 <a href="/" class="group flex items-center gap-3 shrink-0" aria-label="Orbit - الرئيسية">
                     <div class="relative">
@@ -146,7 +138,7 @@
                     </div>
                 </a>
 
-                <div class="hidden lg:flex items-center gap-1">
+                <div class="hidden lg:flex items-center gap-2.5">
                     <a href="/" class="orbit-nav-link {{ request()->is('/') ? 'orbit-nav-active' : '' }}">{{ __('الرئيسية') }}</a>
                     <a href="{{ route('guest.scholarships') }}" class="orbit-nav-link {{ request()->routeIs('guest.scholarships*') ? 'orbit-nav-active' : '' }}">{{ __('المنح الدراسية') }}</a>
 
@@ -186,7 +178,7 @@
                     <a href="{{ route('guest.contact') }}" class="orbit-nav-link {{ request()->routeIs('guest.contact') ? 'orbit-nav-active' : '' }}">{{ __('تواصل معنا') }}</a>
                 </div>
 
-                <div class="hidden lg:flex items-center gap-2.5">
+                <div class="hidden lg:flex items-center gap-3.5">
                     @if(\App\Models\Setting::get('dark_mode_enabled', true))
                         <button type="button"
                                 @click="theme = !theme; document.documentElement.classList.toggle('dark', theme); localStorage.setItem('theme', theme ? 'dark' : 'light')"

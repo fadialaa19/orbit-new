@@ -25,7 +25,7 @@
 
     @if($myActiveTicket)
     <div class="p-4 bg-navy-900 text-white rounded-2xl text-xs font-bold flex items-center justify-between gap-3">
-        <span>🎫 عندك تذكرة شغالة عليها حالياً: طالب #{{ $myActiveTicket->student_site_id }} ({{ $myActiveTicket->status === 'submitted' ? 'بانتظار الاعتماد' : 'قيد العمل' }})</span>
+        <span>🎫 عندك تذكرة شغالة عليها حالياً: {{ $myActiveTicket->reference }} - طالب #{{ $myActiveTicket->student_site_id }} ({{ $myActiveTicket->status === 'submitted' ? 'بانتظار الاعتماد' : 'قيد العمل' }})</span>
     </div>
     @endif
 
@@ -49,6 +49,7 @@
                 @forelse($columns[$statusKey] as $ticket)
                     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition p-4"
                          x-data="{ submitOpen: false }">
+                        <p class="text-[10px] text-gold-600 font-black mb-0.5">🎫 {{ $ticket->reference }}</p>
                         <p class="font-black text-slate-800 text-sm mb-1">طالب #{{ $ticket->student_site_id }}</p>
                         @if($ticket->service_price)
                             <p class="text-[11px] text-gold-600 font-black mb-1">💰 {{ $ticket->service_price }} شيكل</p>

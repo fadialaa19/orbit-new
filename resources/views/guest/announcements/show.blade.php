@@ -61,7 +61,7 @@
                         @if($isLoggedInStudent)
                             <a href="{{ $announcement->link_url }}" target="_blank" rel="noopener noreferrer"
                                class="inline-flex items-center gap-2 bg-gold-600 text-white px-8 py-4 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 active:scale-95">
-                                {{ __('التفاصيل الكاملة') }}
+                                {{ $announcement->link_label ?: __('التفاصيل الكاملة') }}
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             </a>
                         @else

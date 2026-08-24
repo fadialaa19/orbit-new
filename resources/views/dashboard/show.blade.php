@@ -64,7 +64,7 @@
                             @if($scholarship->application_url)
                                 <a href="{{ $scholarship->application_url }}" target="_blank" rel="noopener noreferrer"
                                    class="w-full block bg-gold-600 text-white py-3.5 rounded-2xl font-black text-sm text-center shadow-lg shadow-gold-100 hover:bg-gold-700 hover:scale-[1.01] transition-all duration-200 flex items-center justify-center gap-2">
-                                    <span>{{ __('قدم الآن مجاناً') }}</span>
+                                    <span>{{ __('رابط المنحة مباشرة') }}</span>
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                                     </svg>

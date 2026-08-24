@@ -35,6 +35,7 @@ class AdminAnnouncementController extends Controller
             'body' => 'required|string|max:1000',
             'content' => 'nullable|string',
             'link_url' => 'nullable|url|max:2000',
+            'link_label' => 'nullable|string|max:60',
             'type' => 'required|in:info,warning,urgent',
             'sort_order' => 'nullable|integer|min:0',
         ], $this->imageValidationMessages());
@@ -64,6 +65,7 @@ class AdminAnnouncementController extends Controller
             'body' => 'required|string|max:1000',
             'content' => 'nullable|string',
             'link_url' => 'nullable|url|max:2000',
+            'link_label' => 'nullable|string|max:60',
             'type' => 'required|in:info,warning,urgent',
             'sort_order' => 'nullable|integer|min:0',
             'remove_image' => 'nullable|boolean',

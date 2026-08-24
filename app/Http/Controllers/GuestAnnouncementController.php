@@ -24,8 +24,8 @@ class GuestAnnouncementController extends Controller
 
         $related = Announcement::active()
             ->where('id', '!=', $announcement->id)
-            ->ordered()
-            ->limit(3)
+            ->inRandomOrder()
+            ->limit(10)
             ->get();
 
         return view('guest.announcements.show', compact('announcement', 'related', 'isLoggedInStudent'));

@@ -55,6 +55,7 @@
             <table class="w-full text-right">
                 <thead class="bg-slate-50/50">
                     <tr class="border-b border-slate-100">
+                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">رقم التذكرة</th>
                         <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">الطالب</th>
                         <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">السعر</th>
                         <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">الحالة</th>
@@ -75,6 +76,7 @@
                         [$sLabel, $sColor] = $statusMap[$ticket->status] ?? ['غير معروف', 'slate'];
                     @endphp
                     <tr class="hover:bg-slate-50/50 transition">
+                        <td class="p-5 font-black text-xs text-gold-600">{{ $ticket->reference }}</td>
                         <td class="p-5 font-black text-sm text-slate-800">#{{ $ticket->student_site_id }}</td>
                         <td class="p-5 text-xs font-bold text-slate-600">{{ $ticket->service_price ? $ticket->service_price . ' شيكل' : '-' }}</td>
                         <td class="p-5">

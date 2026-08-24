@@ -106,6 +106,10 @@ class AdminServiceTicketController extends Controller
 
         $ticket->update(['status' => 'completed']);
 
+        if ($ticket->service_price && $ticket->claimant) {
+            $ticket->claimant->increment('balance', $ticket->service_price);
+        }
+
         return back()->with('success', 'تم اعتماد التذكرة كمكتملة');
     }
 

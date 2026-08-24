@@ -90,12 +90,12 @@
 
                                         <div class="flex items-center gap-3 pt-1">
                                             <a href="{{ route('guest.announcements.show', $announcement) }}" class="inline-flex items-center gap-1.5 text-xs font-black text-gold-600 hover:gap-2.5 transition-all">
-                                                {{ __('فتح الصفحة الكاملة') }}
+                                                {{ __('عرض الإعلان') }}
                                                 <svg class="w-3.5 h-3.5 {{ app()->getLocale() === 'en' ? '' : 'rotate-180' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                                             </a>
                                             @if($announcement->link_url)
                                                 <a href="{{ $announcement->link_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-black text-slate-500 hover:text-slate-700 transition-colors">
-                                                    {{ __('رابط خارجي') }} ↗
+                                                    {{ $announcement->link_label ?: __('رابط خارجي') }} ↗
                                                 </a>
                                             @endif
                                         </div>

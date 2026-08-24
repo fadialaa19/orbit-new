@@ -102,22 +102,37 @@
 </head>
 <body class="bg-gray-50 dark:bg-navy-950 text-right transition-colors">
 
-    <!-- Orbit Premium Navbar -->
-    <nav x-data="{ mobileNavOpen: false, servicesOpen: false, scrolled: window.scrollY > 20, theme: localStorage.getItem('theme') === 'dark' }"
-         x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 20)"
+    {{-- Orbit Premium Navbar - نظام زجاجي عائم فوق طبقة الهيرو، بيختفي لتحت
+         عند النزول بالسكرول وبيرجع يظهر عند الطلوع لفوق (أو بأعلى الصفحة
+         دايماً). الخلفية الزجاجية جزء من الـ class الثابت مش مربوطة بـ Alpine
+         :class، عشان ما يصير فلاش شكل مختلف بالثانية الأولى قبل ما Alpine
+         يوصل ويشتغل (كان هاد سبب "الشكل الغير مناسب بأول ثواني"). --}}
+    <nav x-data="{
+            mobileNavOpen: false,
+            servicesOpen: false,
+            theme: localStorage.getItem('theme') === 'dark',
+            navVisible: true,
+            lastScrollY: 0,
+         }"
+         x-init="
+            lastScrollY = window.scrollY;
+            window.addEventListener('scroll', () => {
+                const y = window.scrollY;
+                navVisible = y < 80 || y < lastScrollY;
+                lastScrollY = y;
+            });
+         "
          @keydown.escape.window="mobileNavOpen = false; servicesOpen = false"
-         :class="scrolled ? 'bg-white/95 dark:bg-navy-900/95 shadow-[0_10px_40px_-18px_rgba(15,23,42,.35)] border-slate-200/80 dark:border-navy-700' : 'bg-white/80 dark:bg-navy-900/80 border-white/70 dark:border-navy-800'"
-         class="sticky top-0 z-50 border-b backdrop-blur-xl transition-all duration-300">
+         :class="navVisible ? 'translate-y-0' : '-translate-y-full'"
+         class="fixed top-0 inset-x-0 z-50 border-b border-white/40 dark:border-navy-800/60 bg-white/70 dark:bg-navy-900/70 backdrop-blur-xl shadow-[0_10px_40px_-18px_rgba(15,23,42,.25)] transition-transform duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div :class="scrolled ? 'h-16' : 'h-[76px]'"
-                 class="flex items-center justify-between gap-4 transition-all duration-300">
+            <div class="h-[76px] flex items-center justify-between gap-4">
 
                 <a href="/" class="group flex items-center gap-3 shrink-0" aria-label="Orbit - الرئيسية">
                     <div class="relative">
                         <div class="absolute inset-0 rounded-2xl bg-orange-500/20 blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
                         <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Orbit Logo"
-                             :class="scrolled ? 'h-10 w-10' : 'h-11 w-11'"
-                             class="relative rounded-2xl object-cover shadow-sm transition-all duration-300 group-hover:scale-105">
+                             class="relative h-11 w-11 rounded-2xl object-cover shadow-sm transition-transform duration-300 group-hover:scale-105">
                     </div>
                     <div class="hidden sm:block leading-none">
                         <span class="block text-xl font-black tracking-tight text-slate-900 dark:text-white">Orbit</span>
@@ -267,7 +282,11 @@
         </div>
     </nav>
 
-    <main>
+    {{-- الناف بار صار fixed وطلع برا التدفق الطبيعي، فلازم تعويض ارتفاعه هون
+         حتى ما يغطي أول محتوى بكل صفحات الزوار - ماعدا الصفحة الرئيسية يلي
+         بتلغي هاد الـ padding عمداً عشان صورة الهيرو تبلش من فوق تماماً تحت
+         الناف بار الشفاف. --}}
+    <main class="@yield('main-class', 'pt-[76px]')">
         @yield('content')
     </main>
 

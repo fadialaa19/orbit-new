@@ -1,5 +1,10 @@
 @extends('layouts.app')
 
+{{-- بنلغي padding-top الافتراضي تبع <main> هون بس، عشان صورة الهيرو تبلش
+     من أعلى الصفحة تماماً وتطلع تحت الناف بار الزجاجي الشفاف - التعويض عن
+     ارتفاع الناف بار صار جوا قسم الهيرو نفسه (lg:pt-24 تحت). --}}
+@section('main-class', '')
+
 @section('content')
 {{--
     Orbit Homepage - Arabic RTL Redesign
@@ -82,8 +87,8 @@
             <div class="absolute inset-0 bg-[linear-gradient(to_right,transparent_70%,#fff7ed_98%)] dark:bg-[linear-gradient(to_right,transparent_70%,#080d17_98%)]"></div>
         </div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-0 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">
-        <div class="relative grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-start lg:pt-14 xl:pt-16 w-full">
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-24 lg:pt-24 xl:pt-28 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">
+        <div class="relative grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-start w-full">
 
             <div data-aos="fade-up" data-aos-duration="900" class="relative z-10 text-right order-1">
                 <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-4 lg:mb-3">

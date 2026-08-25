@@ -87,19 +87,19 @@
                  تحت الأيقونة جوا الكرت ضيقة، لهيك النص صغير ومتلاصق (leading-none
                  بدون مسافة) وملتصق بأسفل الأيقونة مباشرة عشان ما يطلع برا الكرت.
                  لو تغيّرت الصورة لازم تتحدّث هاي المواقع من جديد. --}}
-            <div class="absolute pointer-events-none text-center leading-none" style="left:8.3%; top:28.5%; transform:translate(-50%,0);">
+            <div class="absolute pointer-events-none text-center leading-none" style="left:8.3%; top:25.5%; transform:translate(-50%,0);">
                 <div class="text-sm xl:text-base font-black text-slate-800 leading-none">{{ $stats['scholarships'] > 1000 ? '+' . number_format($stats['scholarships']) : $stats['scholarships'] }}</div>
                 <div class="text-[8px] xl:text-[9px] font-bold text-slate-500 leading-none mt-0.5 whitespace-nowrap">{{ __('منحة متاحة') }}</div>
             </div>
-            <div class="absolute pointer-events-none text-center leading-none" style="left:8.1%; top:55.8%; transform:translate(-50%,0);">
+            <div class="absolute pointer-events-none text-center leading-none" style="left:8.1%; top:52.8%; transform:translate(-50%,0);">
                 <div class="text-sm xl:text-base font-black text-slate-800 leading-none">{{ $stats['students'] > 1000 ? '+' . number_format($stats['students']) : $stats['students'] }}</div>
                 <div class="text-[8px] xl:text-[9px] font-bold text-slate-500 leading-none mt-0.5 whitespace-nowrap">{{ __('طالب استفادوا') }}</div>
             </div>
-            <div class="absolute pointer-events-none text-center leading-none" style="left:39.5%; top:30%; transform:translate(-50%,0);">
+            <div class="absolute pointer-events-none text-center leading-none" style="left:39.5%; top:27%; transform:translate(-50%,0);">
                 <div class="text-sm xl:text-base font-black text-slate-800 leading-none">{{ $stats['universities'] > 1000 ? '+' . number_format($stats['universities']) : $stats['universities'] }}</div>
                 <div class="text-[8px] xl:text-[9px] font-bold text-slate-500 leading-none mt-0.5 whitespace-nowrap">{{ __('جامعة') }}</div>
             </div>
-            <div class="absolute pointer-events-none text-center leading-none" style="left:40.2%; top:55.5%; transform:translate(-50%,0);">
+            <div class="absolute pointer-events-none text-center leading-none" style="left:40.2%; top:52.5%; transform:translate(-50%,0);">
                 <div class="text-sm xl:text-base font-black text-slate-800 leading-none">{{ $stats['countries'] }}+</div>
                 <div class="text-[8px] xl:text-[9px] font-bold text-slate-500 leading-none mt-0.5 whitespace-nowrap">{{ __('دولة') }}</div>
             </div>

@@ -152,7 +152,7 @@
              وعائم فوق نهاية صورة الهيرو على اللابتوب (بيبين مباشرة بأول
              شاشة بدون سكرول)، وبالوضع الطبيعي تحت المحتوى على الجوال ===== --}}
         <div class="relative z-20 w-full lg:absolute lg:inset-x-0 lg:bottom-6 px-5 sm:px-6 lg:px-8 mt-8 lg:mt-0">
-            <div data-aos="fade-up" class="max-w-7xl mx-auto bg-white/70 dark:bg-navy-900/75 border border-white/70 dark:border-navy-700/70 rounded-3xl shadow-[0_20px_60px_-20px_rgba(15,23,42,.35)] backdrop-blur-xl px-6 sm:px-8 py-4 lg:py-3">
+            <div class="max-w-7xl mx-auto bg-white/70 dark:bg-navy-900/75 border border-white/70 dark:border-navy-700/70 rounded-3xl shadow-[0_20px_60px_-20px_rgba(15,23,42,.35)] backdrop-blur-xl px-6 sm:px-8 py-4 lg:py-3">
                 <div class="flex flex-wrap items-center justify-between gap-6">
                     <div class="flex items-center -space-x-3 rtl:space-x-reverse">
                         @php

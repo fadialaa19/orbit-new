@@ -68,6 +68,8 @@ class GoogleAuthController extends Controller
         $request->session()->regenerate();
         $request->session()->save();
 
+        Log::info('User logged in via Google: ' . $user->email);
+
         // احتياط: لقينا حساب فعلي بعمود role فاضي (NULL) رغم إنه NOT NULL
         // DEFAULT 'student' بالمخطط - كان عم يكسر قرار التوجيه هون ويودّي
         // لـ ping-pong بين لوحة الطالب والأدمن. النسخة الاحتياطية بقاعدة

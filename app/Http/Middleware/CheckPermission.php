@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CheckPermission
 {
@@ -13,6 +14,16 @@ class CheckPermission
 
         // 1. التأكد أن المستخدم مسجل دخول ومثبت كآدمن
         if (!$user) {
+            // تشخيص مؤقت - نفس السبب المذكور بـ GoogleAuthController. لو هاد
+            // السجل ظهر بنفس ثانية سجل "login complete" ببرقم جلسة مختلف،
+            // معناها الكوكي نفسها مش وصلت/انعرفت صح بالطلب الجاي.
+            Log::info('[google-auth-debug] CheckPermission saw no authenticated user', [
+                'session_id' => $request->session()->getId(),
+                'session_cookie_name' => config('session.cookie'),
+                'has_session_cookie' => $request->hasCookie(config('session.cookie')),
+                'path' => $request->path(),
+            ]);
+
             return redirect()->route('login');
         }
 

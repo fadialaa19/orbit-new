@@ -71,6 +71,16 @@ class GoogleAuthController extends Controller
         // للبيئة الحالية اللي بتشتغل على php artisan serve بدل سيرفر إنتاج حقيقي.
         $request->session()->save();
 
+        // تشخيص مؤقت لمشكلة "بيحتاج تسجيل دخول ثاني عبر Google" - رح نشيلها بعد
+        // ما نلاقي السبب. بنسجل رقم الجلسة وبيانات المستخدم هون، وبنقارنها
+        // بنفس السجل يلي بيطلع من CheckPermission لما الطلب التالي يوصل.
+        Log::info('[google-auth-debug] login complete, about to redirect', [
+            'session_id' => $request->session()->getId(),
+            'user_id' => $user->id,
+            'role' => $user->role,
+            'target' => in_array($user->role, ['super_admin', 'scholarship_admin', 'support_admin'], true) ? '/admin/dashboard' : '/dashboard/student',
+        ]);
+
         if (in_array($user->role, ['super_admin', 'scholarship_admin', 'support_admin'], true)) {
             return redirect('/admin/dashboard');
         }

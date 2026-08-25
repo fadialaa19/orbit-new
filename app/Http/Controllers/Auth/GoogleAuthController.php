@@ -53,10 +53,15 @@ class GoogleAuthController extends Controller
                 ),
                 'country' => null,
                 'field' => null,
-                // Activate immediately per your chosen policy
-                'email_verified_at' => now(),
                 // Keep defaults for role/status if migration provides defaults
             ]);
+
+            // email_verified_at مش موجود بـ $fillable بموديل User (مقصود، منعاً
+            // من إنه أي فورم عادي يخليك توثّق حالك بنفسك)، فتمريره جوا
+            // ::create() فوق كان ينترمى بصمت وتضل القيمة NULL - وهيك كان
+            // السبب الحقيقي إنه حساب جوجل الجديد ما بينفعّل من أول مرة.
+            // forceFill بيتخطى الحماية دي عن قصد هون بالذات.
+            $user->forceFill(['email_verified_at' => now()])->save();
         } else {
             // Ensure verified on subsequent logins via Google
             if (empty($user->email_verified_at)) {

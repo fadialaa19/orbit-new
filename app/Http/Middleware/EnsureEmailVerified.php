@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureEmailVerified
@@ -23,13 +22,6 @@ class EnsureEmailVerified
         }
 
         if ($user && empty($user->email_verified_at)) {
-            Log::info('[email-verify-debug] blocked unverified user', [
-                'user_id' => $user->id,
-                'email' => $user->email,
-                'email_verified_at' => $user->email_verified_at,
-                'path' => $request->path(),
-            ]);
-
             // مهم: لازم نسجّله خروج صراحة هون قبل ما نوجّهه لـ /login. صفحة
             // /login محمية بـ middleware('guest')، فلو ما سجّلناه خروج
             // وبعده لسا مسجّل دخول لما يوصل /login، غارد guest بيشتغل وبيوجهه

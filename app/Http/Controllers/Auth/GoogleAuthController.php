@@ -66,22 +66,15 @@ class GoogleAuthController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
-        // نجبر حفظ الجلسة فوراً (مش منتظرين ننهي الـ response) عشان نضمن انها
-        // مكتوبة فعلياً قبل ما يوصل طلب /dashboard/student التالي - احتياط إضافي
-        // للبيئة الحالية اللي بتشتغل على php artisan serve بدل سيرفر إنتاج حقيقي.
         $request->session()->save();
 
-        // تشخيص مؤقت لمشكلة "بيحتاج تسجيل دخول ثاني عبر Google" - رح نشيلها بعد
-        // ما نلاقي السبب. بنسجل رقم الجلسة وبيانات المستخدم هون، وبنقارنها
-        // بنفس السجل يلي بيطلع من CheckPermission لما الطلب التالي يوصل.
-        Log::info('[google-auth-debug] login complete, about to redirect', [
-            'session_id' => $request->session()->getId(),
-            'user_id' => $user->id,
-            'role' => $user->role,
-            'target' => in_array($user->role, ['super_admin', 'scholarship_admin', 'support_admin'], true) ? '/admin/dashboard' : '/dashboard/student',
-        ]);
+        // احتياط: لقينا حساب فعلي بعمود role فاضي (NULL) رغم إنه NOT NULL
+        // DEFAULT 'student' بالمخطط - كان عم يكسر قرار التوجيه هون ويودّي
+        // لـ ping-pong بين لوحة الطالب والأدمن. النسخة الاحتياطية بقاعدة
+        // البيانات معالجة بمايگريشن منفصل، وهاد سطر أمان إضافي هون تحديداً.
+        $role = $user->role ?? 'student';
 
-        if (in_array($user->role, ['super_admin', 'scholarship_admin', 'support_admin'], true)) {
+        if (in_array($role, ['super_admin', 'scholarship_admin', 'support_admin'], true)) {
             return redirect('/admin/dashboard');
         }
 

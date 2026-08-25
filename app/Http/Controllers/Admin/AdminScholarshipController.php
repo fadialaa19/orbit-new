@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Scholarship;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -140,17 +141,13 @@ class AdminScholarshipController extends Controller
     // الرابط الكامل المُخزَّن مسبقاً يتعطّل لو تغيّر النطاق أو البروتوكول
     // لاحقاً. الرابط الفعلي يُبنى تلقائياً عند العرض دائماً (Scholarship model).
     if ($request->hasFile('main_image')) {
-        $file = $request->file('main_image');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['main_image'] = $file->storeAs('scholarships/main-images', $filename, 'public');
+        $data['main_image'] = ImageOptimizer::store($request->file('main_image'), 'scholarships/main-images', 1600);
     } elseif ($request->filled('main_image_url')) {
         $data['main_image'] = $request->input('main_image_url');
     }
 
     if ($request->hasFile('main_image_mobile')) {
-        $file = $request->file('main_image_mobile');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['main_image_mobile'] = $file->storeAs('scholarships/main-images-mobile', $filename, 'public');
+        $data['main_image_mobile'] = ImageOptimizer::store($request->file('main_image_mobile'), 'scholarships/main-images-mobile', 1200);
     } elseif ($request->filled('main_image_mobile_url')) {
         $data['main_image_mobile'] = $request->input('main_image_mobile_url');
     }
@@ -158,21 +155,15 @@ class AdminScholarshipController extends Controller
     // غلاف الواجهة الإنجليزية (اختياري) - لو ما انرفع، الموديل بيرجع تلقائياً
     // للغلاف العربي (localized_main_image accessor).
     if ($request->hasFile('main_image_en')) {
-        $file = $request->file('main_image_en');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['main_image_en'] = $file->storeAs('scholarships/main-images', $filename, 'public');
+        $data['main_image_en'] = ImageOptimizer::store($request->file('main_image_en'), 'scholarships/main-images', 1600);
     }
 
     if ($request->hasFile('main_image_mobile_en')) {
-        $file = $request->file('main_image_mobile_en');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['main_image_mobile_en'] = $file->storeAs('scholarships/main-images-mobile', $filename, 'public');
+        $data['main_image_mobile_en'] = ImageOptimizer::store($request->file('main_image_mobile_en'), 'scholarships/main-images-mobile', 1200);
     }
 
     if ($request->hasFile('logo_image')) {
-        $file = $request->file('logo_image');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['logo_image'] = $file->storeAs('scholarships/logos', $filename, 'public');
+        $data['logo_image'] = ImageOptimizer::store($request->file('logo_image'), 'scholarships/logos', 500);
     } elseif ($request->filled('logo_image_url')) {
         $data['logo_image'] = $request->input('logo_image_url');
     }
@@ -274,9 +265,7 @@ public function update(Request $request, Scholarship $scholarship)
 
     // تحديث الصور
     if ($request->hasFile('main_image')) {
-        $file = $request->file('main_image');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['main_image'] = $file->storeAs('scholarships/main-images', $filename, 'public');
+        $data['main_image'] = ImageOptimizer::store($request->file('main_image'), 'scholarships/main-images', 1600);
     } elseif ($request->filled('main_image_url')) {
         $data['main_image'] = $request->input('main_image_url');
     } else {
@@ -286,9 +275,7 @@ public function update(Request $request, Scholarship $scholarship)
     }
 
     if ($request->hasFile('main_image_mobile')) {
-        $file = $request->file('main_image_mobile');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['main_image_mobile'] = $file->storeAs('scholarships/main-images-mobile', $filename, 'public');
+        $data['main_image_mobile'] = ImageOptimizer::store($request->file('main_image_mobile'), 'scholarships/main-images-mobile', 1200);
     } elseif ($request->filled('main_image_mobile_url')) {
         $data['main_image_mobile'] = $request->input('main_image_mobile_url');
     } else {
@@ -298,9 +285,7 @@ public function update(Request $request, Scholarship $scholarship)
     // غلاف الواجهة الإنجليزية (اختياري) - رفع جديد، أو إزالة (رجوع للغلاف
     // العربي تلقائياً)، أو الإبقاء على الموجود لو ما تغيّر شي.
     if ($request->hasFile('main_image_en')) {
-        $file = $request->file('main_image_en');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['main_image_en'] = $file->storeAs('scholarships/main-images', $filename, 'public');
+        $data['main_image_en'] = ImageOptimizer::store($request->file('main_image_en'), 'scholarships/main-images', 1600);
     } elseif ($request->boolean('remove_main_image_en')) {
         $data['main_image_en'] = null;
     } else {
@@ -308,9 +293,7 @@ public function update(Request $request, Scholarship $scholarship)
     }
 
     if ($request->hasFile('main_image_mobile_en')) {
-        $file = $request->file('main_image_mobile_en');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['main_image_mobile_en'] = $file->storeAs('scholarships/main-images-mobile', $filename, 'public');
+        $data['main_image_mobile_en'] = ImageOptimizer::store($request->file('main_image_mobile_en'), 'scholarships/main-images-mobile', 1200);
     } elseif ($request->boolean('remove_main_image_mobile_en')) {
         $data['main_image_mobile_en'] = null;
     } else {
@@ -318,9 +301,7 @@ public function update(Request $request, Scholarship $scholarship)
     }
 
     if ($request->hasFile('logo_image')) {
-        $file = $request->file('logo_image');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $data['logo_image'] = $file->storeAs('scholarships/logos', $filename, 'public');
+        $data['logo_image'] = ImageOptimizer::store($request->file('logo_image'), 'scholarships/logos', 500);
     } elseif ($request->filled('logo_image_url')) {
         $data['logo_image'] = $request->input('logo_image_url');
     } else {

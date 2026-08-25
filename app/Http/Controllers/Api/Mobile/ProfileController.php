@@ -77,7 +77,7 @@ class ProfileController extends Controller
                 } catch (\Throwable $e) {
                 }
             }
-            $user->avatar = $request->file('avatar')->store('avatars', 'public');
+            $user->avatar = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
         }
         unset($validated['avatar']);
 

@@ -63,14 +63,14 @@
             @if($scholarship->localized_main_image)
                 <div class="w-full aspect-[2/1] md:aspect-[5/1] overflow-hidden relative bg-gradient-to-br from-slate-100 to-slate-50">
                     @if($scholarship->localized_main_image_mobile)
-                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
-                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-contain">
+                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" loading="lazy" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                        <img src="{{ $scholarship->localized_main_image_mobile }}" alt="" loading="lazy" class="md:hidden absolute inset-0 w-full h-full object-contain">
                     @else
-                        <img src="{{ $scholarship->localized_main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
-                        <img src="{{ $scholarship->localized_main_image }}" alt="" class="md:hidden absolute inset-0 w-full h-full object-contain">
+                        <img src="{{ $scholarship->localized_main_image }}" alt="" loading="lazy" class="md:hidden absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                        <img src="{{ $scholarship->localized_main_image }}" alt="" loading="lazy" class="md:hidden absolute inset-0 w-full h-full object-contain">
                     @endif
-                    <img src="{{ $scholarship->localized_main_image }}" alt="" class="hidden md:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
-                    <img src="{{ $scholarship->localized_main_image }}" alt="" class="hidden md:block absolute inset-0 w-full h-full object-contain">
+                    <img src="{{ $scholarship->localized_main_image }}" alt="" loading="lazy" class="hidden md:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-70" aria-hidden="true">
+                    <img src="{{ $scholarship->localized_main_image }}" alt="" loading="lazy" class="hidden md:block absolute inset-0 w-full h-full object-contain">
                 </div>
             @endif
 
@@ -80,7 +80,7 @@
                     <!-- University Logo -->
                     <div class="w-20 h-20 md:w-24 md:h-24 flex-shrink-0 bg-gradient-to-br from-gold-100 to-cream-50 rounded-[1.5rem] flex items-center justify-center relative z-10 pointer-events-none shadow-inner border-4 border-white dark:border-navy-900 overflow-hidden {{ $scholarship->localized_main_image ? 'shadow-lg' : '' }}">
                         @if($scholarship->logo_image)
-                            <img src="{{ $scholarship->logo_image }}" alt="{{ $scholarship->localized('title_ar') }}" class="w-full h-full object-contain p-2">
+                            <img src="{{ $scholarship->logo_image }}" alt="{{ $scholarship->localized('title_ar') }}" loading="lazy" class="w-full h-full object-contain p-2">
                         @else
                             <span class="text-2xl font-black text-gold-600 drop-shadow-lg">{{ $countryCode }}</span>
                         @endif

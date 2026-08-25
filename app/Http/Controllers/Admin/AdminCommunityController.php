@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Community;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class AdminCommunityController extends Controller
 {
@@ -64,9 +64,7 @@ class AdminCommunityController extends Controller
     private function resolveImageInput(Request $request): ?string
     {
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-            return $file->storeAs('communities', $filename, 'public');
+            return ImageOptimizer::store($request->file('image'), 'communities', 1200);
         }
 
         return $request->filled('image_url') ? $request->input('image_url') : null;

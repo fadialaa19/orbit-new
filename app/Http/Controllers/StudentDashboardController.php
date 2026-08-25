@@ -485,7 +485,7 @@ class StudentDashboardController extends Controller
                 } catch (\Throwable $e) {
                 }
             }
-            $user->avatar = $request->file('avatar')->store('avatars', 'public');
+            $user->avatar = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
         }
 
         // avatar is handled above from the raw uploaded file; fill()'ing the raw
@@ -545,7 +545,7 @@ class StudentDashboardController extends Controller
                     } catch (\Throwable $e) {
                     }
                 }
-                $user->avatar = $request->file('avatar')->store('avatars', 'public');
+                $user->avatar = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
             }
 
             $user->save();

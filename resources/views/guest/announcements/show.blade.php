@@ -97,7 +97,7 @@
                            class="group bg-white dark:bg-navy-800 rounded-2xl border border-slate-100 dark:border-navy-700 p-4 flex items-center gap-3 hover:border-gold-200 hover:shadow-md transition-all active:scale-[0.98]">
                             <div class="w-12 h-12 rounded-xl bg-gradient-to-br {{ $itemStyle['grad'] }} flex items-center justify-center text-xl shrink-0 overflow-hidden">
                                 @if($item->image)
-                                    <img src="{{ $item->image }}" class="w-full h-full object-cover">
+                                    <img src="{{ $item->image }}" loading="lazy" class="w-full h-full object-cover">
                                 @else
                                     {{ $item->icon }}
                                 @endif

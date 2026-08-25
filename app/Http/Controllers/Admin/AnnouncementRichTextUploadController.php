@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 
 class AnnouncementRichTextUploadController
 {
@@ -16,9 +16,7 @@ class AnnouncementRichTextUploadController
             'image.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
         ]);
 
-        $file = $request->file('image');
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $path = $file->storeAs('announcements/quill-images', $filename, 'public');
+        $path = ImageOptimizer::store($request->file('image'), 'announcements/quill-images', 1400);
 
         // Quill expects { url: "..." }
         return response()->json(['url' => \Storage::disk('public')->url($path)], Response::HTTP_OK);

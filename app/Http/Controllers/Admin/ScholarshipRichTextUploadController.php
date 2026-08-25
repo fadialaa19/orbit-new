@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 
 class ScholarshipRichTextUploadController
 {
@@ -14,13 +14,7 @@ class ScholarshipRichTextUploadController
             'image' => 'required|image|max:5120', // 5MB
         ]);
 
-        $file = $request->file('image');
-
-        $dir = 'scholarships/quill-images'; // per user choice (storage/app/public/...)
-
-        $filename = Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-
-        $path = $file->storeAs($dir, $filename, 'public');
+        $path = ImageOptimizer::store($request->file('image'), 'scholarships/quill-images', 1400);
 
         $url = \Storage::disk('public')->url($path);
 

@@ -73,7 +73,7 @@
         {{-- ارتفاع الصندوق = ارتفاع الشاشة ناقص ارتفاع الناف بار (76px)، عشان الهيرو كامل (الصورة + شريط الإحصائيات العائم فوقها) يبين بالكامل بأول شاشة بدون أي سكرول --}}
         <div class="hidden lg:block relative left-1/2 right-1/2 -mx-[50vw] w-screen h-[calc(100svh-76px)]">
             <img
-                src="{{ asset('assets/images/orbit-home-hero.png') }}"
+                src="{{ asset('assets/images/orbit-home-hero.jpg') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
                 class="absolute inset-0 w-full h-full object-cover object-left"
                 loading="eager"
@@ -137,7 +137,7 @@
                 {{-- على الجوال/التابلت: صورة عمودية مخصصة (1122×1402 ≈ 4:5) داخل بطاقة مدورة، وارتفاع الكرت تابع لنسبة الصورة نفسها عشان تظهر كاملة بدون أي قص. على اللابتوب: الصورة العريضة صارت خلفية كاملة للقسم (فوق)، وهاد العمود بيضل فاضي بس لترتيب الشارات فوقه --}}
                 <div class="lg:hidden relative w-full aspect-[1122/1402] rounded-[2rem] overflow-hidden shadow-[0_35px_90px_-30px_rgba(15,23,42,.35)]">
                     <img
-                        src="{{ asset('assets/images/orbit-home-hero-mobile.png') }}"
+                        src="{{ asset('assets/images/orbit-home-hero-mobile.webp') }}"
                         alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
                         class="w-full h-full object-cover block"
                         loading="eager"
@@ -325,7 +325,7 @@
             @foreach($teamMembers as $member)
             <div data-aos="fade-up" class="bg-white dark:bg-navy-800 border border-slate-100 dark:border-navy-700 rounded-3xl p-8 text-center hover:-translate-y-2 hover:shadow-xl transition-all duration-300">
                 @if($member->avatar)
-                    <img src="{{ $member->avatar }}" alt="{{ $member->name }}" class="w-24 h-24 rounded-full object-cover shadow-lg mx-auto mb-5 ring-4 ring-orange-50">
+                    <img src="{{ $member->avatar }}" alt="{{ $member->name }}" loading="lazy" class="w-24 h-24 rounded-full object-cover shadow-lg mx-auto mb-5 ring-4 ring-orange-50">
                 @else
                     <div class="w-24 h-24 bg-gradient-to-br {{ $roleColors[$member->role] ?? 'from-orange-600 to-orange-400' }} rounded-full flex items-center justify-center text-white font-black text-3xl shadow-lg mx-auto mb-5 ring-4 ring-orange-50">
                         {{ mb_substr($member->name, 0, 1) }}
@@ -375,7 +375,7 @@
             @forelse($testimonials as $index => $testimonial)
             <article data-aos="fade-up" data-aos-delay="{{ $index * 120 }}" class="bg-slate-50/70 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 rounded-3xl p-7 hover:shadow-xl transition-all duration-300">
                 <div class="flex items-center gap-4 mb-5">
-                    <img src="{{ $testimonial->avatar ?: 'https://ui-avatars.com/api/?name=' . urlencode($testimonial->name) . '&background=f97316&color=fff&size=160' }}" class="w-14 h-14 rounded-2xl object-cover" alt="{{ $testimonial->name }}">
+                    <img src="{{ $testimonial->avatar ?: 'https://ui-avatars.com/api/?name=' . urlencode($testimonial->name) . '&background=f97316&color=fff&size=160' }}" class="w-14 h-14 rounded-2xl object-cover" alt="{{ $testimonial->name }}" loading="lazy">
                     <div>
                         <h4 class="font-black text-slate-900 dark:text-navy-100">{{ $testimonial->name }}</h4>
                         <a href="{{ route('guest.scholarships', ['q' => $testimonial->university]) }}" class="text-xs text-orange-500 font-bold hover:underline">{{ $testimonial->university }}</a>

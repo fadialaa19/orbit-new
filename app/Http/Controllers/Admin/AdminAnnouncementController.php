@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 
 class AdminAnnouncementController extends Controller
@@ -44,9 +45,7 @@ class AdminAnnouncementController extends Controller
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = \Illuminate\Support\Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $validated['image'] = $file->storeAs('announcements', $filename, 'public');
+            $validated['image'] = ImageOptimizer::store($request->file('image'), 'announcements', 1600);
         } else {
             unset($validated['image']);
         }
@@ -75,9 +74,7 @@ class AdminAnnouncementController extends Controller
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = \Illuminate\Support\Str::random(20) . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $validated['image'] = $file->storeAs('announcements', $filename, 'public');
+            $validated['image'] = ImageOptimizer::store($request->file('image'), 'announcements', 1600);
         } elseif ($request->boolean('remove_image')) {
             $validated['image'] = null;
         } else {

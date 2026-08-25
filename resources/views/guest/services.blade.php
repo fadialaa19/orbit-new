@@ -92,7 +92,7 @@
         @forelse($testimonials as $index => $testimonial)
         <div class="bg-white dark:bg-navy-800 rounded-3xl p-8 shadow-sm border border-slate-100 dark:border-navy-700 flex flex-col h-full" data-aos="fade-up" data-aos-delay="{{ $index * 100 }}">
             <div class="flex items-center gap-4 mb-6">
-                <img src="{{ $testimonial->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($testimonial->name) . '&background=6366f1&color=fff' }}" class="w-16 h-16 rounded-2xl object-cover shadow-lg" alt="{{ $testimonial->name }}">
+                <img src="{{ $testimonial->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($testimonial->name) . '&background=6366f1&color=fff' }}" class="w-16 h-16 rounded-2xl object-cover shadow-lg" alt="{{ $testimonial->name }}" loading="lazy">
                 <div>
                     <h4 class="font-black text-slate-900 dark:text-navy-100">{{ $testimonial->name }}</h4>
                     <a href="{{ route('guest.scholarships', ['q' => $testimonial->university]) }}" class="text-gold-600 text-sm font-bold hover:text-gold-700 hover:underline transition inline-block">{{ $testimonial->university }}</a>

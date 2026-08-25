@@ -221,7 +221,7 @@ class AdminStudentController extends Controller
             if ($student->getRawOriginal('avatar')) {
                 \Storage::disk('public')->delete($student->getRawOriginal('avatar'));
             }
-            $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar'] = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
         } else {
             unset($validated['avatar']);
         }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\StaffMember;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -45,7 +46,7 @@ class AdminProfileController extends Controller
             if ($admin->getRawOriginal('avatar')) {
                 Storage::disk('public')->delete($admin->getRawOriginal('avatar'));
             }
-            $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar'] = ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
         }
 
         $admin->update($validated);

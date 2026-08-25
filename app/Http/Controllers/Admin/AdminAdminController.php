@@ -142,7 +142,7 @@ class AdminAdminController extends Controller
         ]);
 
         if ($request->hasFile('avatar')) {
-            $admin->avatar = $request->file('avatar')->store('avatars', 'public');
+            $admin->avatar = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
             $admin->save();
         }
 
@@ -215,7 +215,7 @@ class AdminAdminController extends Controller
             if ($admin->getRawOriginal('avatar')) {
                 Storage::disk('public')->delete($admin->getRawOriginal('avatar'));
             }
-            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $data['avatar'] = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
         }
 
         $admin->update($data);

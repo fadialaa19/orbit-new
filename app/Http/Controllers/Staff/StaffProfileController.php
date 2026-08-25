@@ -68,13 +68,13 @@ class StaffProfileController extends Controller
                 if ($admin->getRawOriginal('avatar')) {
                     Storage::disk('public')->delete($admin->getRawOriginal('avatar'));
                 }
-                $sharedFields['avatar'] = $request->file('avatar')->store('avatars', 'public');
+                $sharedFields['avatar'] = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
             }
             $admin->update($sharedFields);
             $member->update($ownFields);
         } else {
             if ($request->hasFile('avatar')) {
-                $sharedFields['avatar'] = $request->file('avatar')->store('staff_avatars', 'public');
+                $sharedFields['avatar'] = \App\Services\ImageOptimizer::store($request->file('avatar'), 'staff_avatars', 500);
             }
             $member->update(array_merge($ownFields, $sharedFields));
         }

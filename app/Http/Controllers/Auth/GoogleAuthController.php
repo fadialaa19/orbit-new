@@ -66,6 +66,10 @@ class GoogleAuthController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        // نجبر حفظ الجلسة فوراً (مش منتظرين ننهي الـ response) عشان نضمن انها
+        // مكتوبة فعلياً قبل ما يوصل طلب /dashboard/student التالي - احتياط إضافي
+        // للبيئة الحالية اللي بتشتغل على php artisan serve بدل سيرفر إنتاج حقيقي.
+        $request->session()->save();
 
         if (in_array($user->role, ['super_admin', 'scholarship_admin', 'support_admin'], true)) {
             return redirect('/admin/dashboard');

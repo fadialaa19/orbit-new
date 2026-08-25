@@ -31,17 +31,6 @@ Route::get('/sitemap.xml', function () {
 })->name('sitemap');
 
 Route::get('/', function () {
-    // زائر مسجّل دخوله فعلاً (مثلاً لسا خارج من تسجيل الدخول عبر Google) وواصل
-    // للصفحة الرئيسية بالغلط بيشوف نفس شكل صفحة الزوار بالضبط بدون أي إشارة
-    // واضحة إنه مسجّل - فبيحس إنه "ما نفع تسجيل الدخول". نحوّله للوحته مباشرة.
-    if (auth()->check()) {
-        $user = auth()->user();
-        if (in_array($user->role, ['super_admin', 'scholarship_admin', 'support_admin'], true)) {
-            return redirect('/admin/dashboard');
-        }
-        return redirect('/dashboard/student');
-    }
-
     $testimonials = \App\Models\Testimonial::active()->latest()->take(3)->get();
     $teamMembers = \App\Models\User::admins()->where('status', 'active')->where('show_on_team', true)->get()
         ->concat(\App\Models\StaffMember::where('status', 'active')->where('show_on_site', true)->get());

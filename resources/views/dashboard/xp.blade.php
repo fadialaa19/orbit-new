@@ -120,7 +120,11 @@
                 @forelse($redemptionServices as $service)
                     @php $unlocked = $user->xp >= $service->xp_cost; @endphp
                     <div class="rounded-3xl p-5 border-2 transition-all {{ $unlocked ? 'border-gold-200 dark:border-gold-700 bg-gold-50/40 dark:bg-navy-900' : 'border-slate-100 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 opacity-70' }}">
-                        <span class="text-3xl">{{ $service->icon }}</span>
+                        @if($service->icon_image)
+                            <img src="{{ $service->icon_image }}" alt="" class="w-12 h-12 rounded-2xl object-cover border border-slate-100 dark:border-navy-700">
+                        @else
+                            <span class="text-3xl">{{ $service->icon }}</span>
+                        @endif
                         <p class="font-black text-slate-800 dark:text-navy-100 text-sm mt-3 mb-1">{{ $service->name }}</p>
                         <p class="text-[11px] font-bold text-slate-500 dark:text-navy-300 leading-relaxed mb-4 min-h-[2.5rem]">{{ $service->description }}</p>
                         <div class="flex items-center justify-between mb-3">

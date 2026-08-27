@@ -8,6 +8,7 @@ use App\Models\XpRedemptionService;
 use App\Services\XpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AdminXpRedemptionController extends Controller
 {
@@ -66,6 +67,8 @@ class AdminXpRedemptionController extends Controller
             'description' => 'nullable|string|max:1000',
             'xp_cost' => 'required|integer|min:1|max:1000000',
             'icon' => 'nullable|string|max:10',
+            'icon_image_url' => 'nullable|url|max:2000',
+            'icon_image_file' => 'nullable|image|max:2048',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
@@ -75,6 +78,7 @@ class AdminXpRedemptionController extends Controller
             'description' => $validated['description'] ?? null,
             'xp_cost' => $validated['xp_cost'],
             'icon' => $validated['icon'] ?? '🎁',
+            'icon_image' => $this->resolveIconImage($request),
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => true,
         ]);
@@ -89,18 +93,47 @@ class AdminXpRedemptionController extends Controller
             'description' => 'nullable|string|max:1000',
             'xp_cost' => 'required|integer|min:1|max:1000000',
             'icon' => 'nullable|string|max:10',
+            'icon_image_url' => 'nullable|url|max:2000',
+            'icon_image_file' => 'nullable|image|max:2048',
+            'remove_icon_image' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
         ]);
+
+        $newIconImage = $this->resolveIconImage($request);
+        $iconImage = match (true) {
+            $newIconImage !== null => $newIconImage,
+            $request->boolean('remove_icon_image') => null,
+            default => $service->getRawOriginal('icon_image'),
+        };
 
         $service->update([
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
             'xp_cost' => $validated['xp_cost'],
             'icon' => $validated['icon'] ?? $service->icon,
+            'icon_image' => $iconImage,
             'sort_order' => $validated['sort_order'] ?? $service->sort_order,
             'is_active' => $request->has('is_active'),
         ]);
 
         return back()->with('success', 'تم تحديث الخدمة بنجاح');
+    }
+
+    /**
+     * أيقونة الخدمة صارت تقبل رابط صورة خارجي أو رفع صورة مباشرة، بدل ما
+     * تنحصر بإيموجي بس - الملف المرفوع له أولوية لو الأدمن حط الاثنين
+     * بنفس الوقت بالغلط. بترجع null لو ما انحط أي منهم (يعني "بلا تغيير").
+     */
+    private function resolveIconImage(Request $request): ?string
+    {
+        if ($request->hasFile('icon_image_file')) {
+            return $request->file('icon_image_file')->store('xp-services', 'public');
+        }
+
+        if ($request->filled('icon_image_url')) {
+            return $request->string('icon_image_url')->toString();
+        }
+
+        return null;
     }
 }

@@ -9,7 +9,7 @@
     target: { id: null, name: '', service: '', cost: 0, notes: '', status: 'pending' },
     serviceModalOpen: false,
     addServiceModalOpen: false,
-    editingService: { id: null, name: '', description: '', xp_cost: 0, icon: '', sort_order: 0, is_active: true },
+    editingService: { id: null, name: '', description: '', xp_cost: 0, icon: '', icon_image: null, sort_order: 0, is_active: true },
     openStatusFor(id, name, service, cost, notes, status) {
         this.target = { id, name, service, cost, notes: notes || '', status };
         this.statusModalOpen = true;
@@ -130,7 +130,11 @@
             @foreach($services as $service)
             <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-5 {{ !$service->is_active ? 'opacity-50' : '' }}">
                 <div class="flex items-start justify-between mb-3">
-                    <span class="text-2xl">{{ $service->icon }}</span>
+                    @if($service->icon_image)
+                        <img src="{{ $service->icon_image }}" alt="" class="w-9 h-9 rounded-xl object-cover border border-slate-100">
+                    @else
+                        <span class="text-2xl">{{ $service->icon }}</span>
+                    @endif
                     <span class="px-2 py-0.5 rounded-lg text-[10px] font-black {{ $service->is_active ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400' }}">
                         {{ $service->is_active ? 'مفعّلة' : 'معطّلة' }}
                     </span>
@@ -197,7 +201,7 @@
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
-                <form :action="'{{ url('/admin/xp-redemptions/services') }}/' + editingService.id" method="POST" class="p-6 space-y-4">
+                <form :action="'{{ url('/admin/xp-redemptions/services') }}/' + editingService.id" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                     @csrf @method('PATCH')
                     <div class="grid grid-cols-4 gap-2">
                         <div>
@@ -208,6 +212,20 @@
                             <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اسم الخدمة</label>
                             <input type="text" name="name" x-model="editingService.name" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">صورة مخصصة للأيقونة (اختياري - بتحل محل الإيموجي أعلاه)</label>
+                        <template x-if="editingService.icon_image">
+                            <div class="flex items-center gap-3 mb-2">
+                                <img :src="editingService.icon_image" class="w-10 h-10 rounded-xl object-cover border border-slate-100">
+                                <label class="flex items-center gap-2 text-[11px] font-bold text-rose-500 cursor-pointer">
+                                    <input type="checkbox" name="remove_icon_image" value="1" @change="editingService.icon_image = null" class="accent-rose-500">
+                                    إزالة الصورة الحالية
+                                </label>
+                            </div>
+                        </template>
+                        <input type="url" name="icon_image_url" placeholder="https://... رابط صورة" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition mb-2">
+                        <input type="file" name="icon_image_file" accept="image/*" class="w-full text-xs font-bold">
                     </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف</label>
@@ -247,7 +265,7 @@
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
-                <form action="{{ route('admin.xp-redemptions.services.store') }}" method="POST" class="p-6 space-y-4">
+                <form action="{{ route('admin.xp-redemptions.services.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                     @csrf
                     <div class="grid grid-cols-4 gap-2">
                         <div>
@@ -258,6 +276,11 @@
                             <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اسم الخدمة</label>
                             <input type="text" name="name" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">صورة مخصصة للأيقونة (اختياري - بتحل محل الإيموجي أعلاه)</label>
+                        <input type="url" name="icon_image_url" placeholder="https://... رابط صورة" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition mb-2">
+                        <input type="file" name="icon_image_file" accept="image/*" class="w-full text-xs font-bold">
                     </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">مفتاح فريد (بالإنجليزي، بدون مسافات)</label>

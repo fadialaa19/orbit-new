@@ -7,7 +7,9 @@
 <div x-data="{
     createOpen: false,
     assignOpen: false,
-    assignTarget: { id: null, studentId: '', assignTo: '' }
+    assignTarget: { id: null, studentId: '', assignTo: '' },
+    editOpen: false,
+    editTarget: { id: null, studentSiteId: '', servicePrice: '', extraLink: '', adminNotes: '' }
 }" class="max-w-full mx-auto space-y-8">
 
     @if(session('success'))
@@ -97,10 +99,24 @@
                         <td class="p-5 text-xs font-bold text-slate-500">{{ $ticket->claimant->name ?? '— لم تُؤخذ بعد —' }}</td>
                         <td class="p-5 text-xs font-bold text-slate-400">{{ $ticket->created_at->diffForHumans() }}</td>
                         <td class="p-5">
-                            <button type="button" @click="assignOpen = true; assignTarget = { id: {{ $ticket->id }}, studentId: @js($ticket->student_site_id), assignTo: {{ $ticket->claimed_by ?? 'null' }} }"
-                                    class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-black hover:bg-navy-800 transition">
-                                تعيين موظف
-                            </button>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" @click="assignOpen = true; assignTarget = { id: {{ $ticket->id }}, studentId: @js($ticket->student_site_id), assignTo: {{ $ticket->claimed_by ?? 'null' }} }"
+                                        class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-black hover:bg-navy-800 transition">
+                                    تعيين موظف
+                                </button>
+                                <button type="button" title="تعديل"
+                                        @click="editOpen = true; editTarget = { id: {{ $ticket->id }}, studentSiteId: @js($ticket->student_site_id), servicePrice: {{ $ticket->service_price ?? 'null' }}, extraLink: @js($ticket->extra_link), adminNotes: @js($ticket->admin_notes) }"
+                                        class="p-2 bg-slate-50 text-slate-500 rounded-xl hover:bg-slate-100 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                </button>
+                                <form action="{{ route('admin.service-tickets.destroy', $ticket) }}" method="POST"
+                                      onsubmit="return confirm('حذف التذكرة {{ $ticket->reference }} نهائياً؟ هذا الإجراء لا يمكن التراجع عنه.')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" title="حذف" class="p-2 bg-rose-50 text-rose-500 rounded-xl hover:bg-rose-100 transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -180,6 +196,41 @@
                         @endforeach
                     </select>
                     <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 transition-all">حفظ</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- مودال تعديل تذكرة --}}
+    <div x-show="editOpen" x-cloak class="fixed inset-0 z-[100]">
+        <div @click="editOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none overflow-y-auto">
+            <div x-show="editOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg pointer-events-auto my-8">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-black text-lg text-slate-900">تعديل التذكرة</h3>
+                    <button @click="editOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <form :action="'{{ url('/admin/service-tickets') }}/' + editTarget.id" method="POST" class="p-6 space-y-4">
+                    @csrf @method('PATCH')
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رقم هوية الطالب بالموقع *</label>
+                        <input type="text" name="student_site_id" x-model="editTarget.studentSiteId" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">سعر الخدمة بالشيكل</label>
+                        <input type="number" name="service_price" x-model="editTarget.servicePrice" min="0" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رابط إضافي</label>
+                        <input type="url" name="extra_link" x-model="editTarget.extraLink" placeholder="https://..." class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ملاحظات للموظف</label>
+                        <textarea name="admin_notes" x-model="editTarget.adminNotes" rows="3" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">حفظ التعديلات</button>
                 </form>
             </div>
         </div>

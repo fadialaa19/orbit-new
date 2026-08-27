@@ -8,6 +8,20 @@ use App\Models\Setting;
 class GuestAnnouncementController extends Controller
 {
     /**
+     * قائمة عامة بكل الإعلانات النشطة، بنفس فكرة صفحة الإعلانات جوا لوحة
+     * الطالب بس بدون ما تحتاج تسجيل دخول - حتى يقدر أي زائر يتابع أخبار
+     * Orbit من الواجهة الرئيسية مباشرة.
+     */
+    public function index()
+    {
+        abort_unless(Setting::get('announcements_enabled', true), 404);
+
+        $announcements = Announcement::active()->ordered()->get();
+
+        return view('guest.announcements.index', compact('announcements'));
+    }
+
+    /**
      * صفحة إعلان عامة قابلة للمشاركة مع أي زائر (حتى لو ما عنده حساب) - نفس
      * الرابط يشتغل للجميع، والمحتوى يظهر كامل دايماً. الرابط الداخلي المرفق
      * بالإعلان (link_url) هو الشي الوحيد المحجوب عن الزائر غير المسجّل، بنفس

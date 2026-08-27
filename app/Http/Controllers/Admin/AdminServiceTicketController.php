@@ -7,6 +7,7 @@ use App\Models\ServiceTicket;
 use App\Models\StaffMember;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class AdminServiceTicketController extends Controller
@@ -102,7 +103,12 @@ class AdminServiceTicketController extends Controller
 
     public function approve(ServiceTicket $ticket)
     {
-        abort_unless($ticket->status === 'submitted', 422);
+        // كانت abort_unless(...) هون بترجع صفحة خطأ 422 عامة بدل رسالة واضحة -
+        // لو حدا ضغط الزر وقت التذكرة تغيّرت حالتها بالفعل (مثلاً موظف تاني
+        // اعتمدها قبله بلحظات)، كان يبدو للأدمن إنه الزر "ما بيشتغل بالمرة".
+        if ($ticket->status !== 'submitted') {
+            return back()->with('error', 'هذه التذكرة لم تعد بحالة "مراجعة" - ربما تم التعامل معها بالفعل من قبل شخص آخر.');
+        }
 
         $ticket->update(['status' => 'completed']);
 
@@ -119,7 +125,9 @@ class AdminServiceTicketController extends Controller
             'admin_notes' => 'nullable|string|max:2000',
         ]);
 
-        abort_unless($ticket->status === 'submitted', 422);
+        if ($ticket->status !== 'submitted') {
+            return back()->with('error', 'هذه التذكرة لم تعد بحالة "مراجعة" - ربما تم التعامل معها بالفعل من قبل شخص آخر.');
+        }
 
         $ticket->update([
             'status' => 'claimed',
@@ -127,6 +135,51 @@ class AdminServiceTicketController extends Controller
         ]);
 
         return back()->with('success', 'تم إرجاع التذكرة للموظف لإعادة العمل عليها');
+    }
+
+    public function update(Request $request, ServiceTicket $ticket)
+    {
+        $validated = $request->validate([
+            'student_site_id' => 'required|string|max:50',
+            'service_price' => 'nullable|integer|min:0|max:1000000',
+            'extra_link' => 'nullable|url|max:500',
+            'admin_notes' => 'nullable|string|max:2000',
+        ]);
+
+        $ticket->update($validated);
+
+        return back()->with('success', 'تم تحديث بيانات التذكرة بنجاح');
+    }
+
+    /**
+     * الحذف حقيقي (مش soft-delete)، بس رقم التذكرة (reference) قائم على
+     * auto-increment id المتصاعد دايماً بقاعدة البيانات - مش بيرجع يتكرر
+     * لتذكرة تانية حتى لو انحذفت هاي. بنسجّل Log قبل الحذف حتى يضل في أثر
+     * لمين حذف شو ومتى، تبع طلب المتابعة.
+     */
+    public function destroy(ServiceTicket $ticket)
+    {
+        Log::warning('Service ticket deleted', [
+            'ticket_id' => $ticket->id,
+            'reference' => $ticket->reference,
+            'student_site_id' => $ticket->student_site_id,
+            'status' => $ticket->status,
+            'deleted_by' => Auth::id(),
+            'deleted_by_name' => Auth::user()?->name,
+        ]);
+
+        if ($ticket->student_data_path) {
+            Storage::disk('public')->delete($ticket->student_data_path);
+        }
+        if ($ticket->deliverable_paths) {
+            foreach ($ticket->deliverable_paths as $path) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+
+        $ticket->delete();
+
+        return back()->with('success', 'تم حذف التذكرة نهائياً');
     }
 
     /**

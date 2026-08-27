@@ -24,6 +24,7 @@ Route::get('/sitemap.xml', function () {
         ['loc' => route('guest.services'), 'priority' => '0.7'],
         ['loc' => route('guest.services.documents'), 'priority' => '0.6'],
         ['loc' => route('guest.contact'), 'priority' => '0.6'],
+        ['loc' => route('guest.announcements.index'), 'priority' => '0.6'],
     ];
 
     return response()->view('sitemap', ['urls' => $urls])
@@ -116,6 +117,7 @@ Route::get('/contact', [App\Http\Controllers\GuestController::class, 'contact'])
 Route::post('/contact', [App\Http\Controllers\GuestController::class, 'submitContact'])->middleware('throttle:contact-form')->name('guest.contact.submit');
 
 // صفحة إعلان عامة قابلة للمشاركة مع أي زائر - نفس الرابط لكل الطلاب والزوار
+Route::get('/announcements', [App\Http\Controllers\GuestAnnouncementController::class, 'index'])->name('guest.announcements.index');
 Route::get('/announcements/{announcement}', [App\Http\Controllers\GuestAnnouncementController::class, 'show'])->name('guest.announcements.show');
 
 
@@ -261,6 +263,8 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::patch('service-tickets/{ticket}/assign', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'assign'])->name('service-tickets.assign');
         Route::post('service-tickets/{ticket}/approve', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'approve'])->name('service-tickets.approve');
         Route::post('service-tickets/{ticket}/reject', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'reject'])->name('service-tickets.reject');
+        Route::patch('service-tickets/{ticket}', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'update'])->name('service-tickets.update');
+        Route::delete('service-tickets/{ticket}', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'destroy'])->name('service-tickets.destroy');
         Route::post('service-tickets/purge-files', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'purgeAllFiles'])->name('service-tickets.purge-files');
     });
 

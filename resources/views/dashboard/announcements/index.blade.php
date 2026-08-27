@@ -71,13 +71,6 @@
                                             <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1">👁 {{ $announcement->views_count }}</span>
                                         </div>
 
-                                        @if($announcement->image)
-                                            <div class="w-full max-w-md aspect-[16/9] rounded-2xl overflow-hidden relative bg-slate-50 dark:bg-navy-900">
-                                                <img src="{{ $announcement->image }}" alt="" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-50" aria-hidden="true">
-                                                <img src="{{ $announcement->image }}" alt="{{ $announcement->title }}" class="absolute inset-0 w-full h-full object-contain">
-                                            </div>
-                                        @endif
-
                                         @if($announcement->content)
                                             <div class="prose prose-sm max-w-none text-slate-600 dark:text-navy-200 text-sm font-bold leading-relaxed">
                                                 {!! $announcement->content !!}

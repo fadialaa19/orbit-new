@@ -55,21 +55,21 @@
                         </div>
 
                         @php
+                            // ما عاد التقديم أو رابط المنحة المباشر يتطلب تسجيل دخول - أي زائر
+                            // يقدر يوصلهم مباشرة، والتسجيل صار اختياري بحت (دعوة لطيفة تحت).
                             $isLoggedInStudent = auth()->check() && auth()->user()->role === 'student';
                         @endphp
                         <div class="w-full space-y-3">
                             @if($scholarship->application_url)
-                                <a href="{{ $isLoggedInStudent ? $scholarship->application_url : route('login') }}"
-                                   @if($isLoggedInStudent) target="_blank" rel="noopener noreferrer" @endif
+                                <a href="{{ $scholarship->application_url }}" target="_blank" rel="noopener noreferrer"
                                    class="btn-pulse w-full block bg-orange-500 hover:bg-orange-600 text-white py-3.5 rounded-2xl font-black text-sm text-center shadow-lg transition-all duration-200 flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    <span>{{ $isLoggedInStudent ? __('رابط المنحة مباشرة') : __('سجّل دخول للحصول على رابط المنحة المباشر') }}</span>
+                                    <span>{{ __('رابط المنحة مباشرة') }}</span>
                                 </a>
                             @endif
 
                             @if($scholarship->apply_via_us_link)
-                                <a href="{{ $isLoggedInStudent ? $scholarship->apply_via_us_link : route('login') }}"
-                                   @if($isLoggedInStudent) target="_blank" rel="noopener noreferrer" @endif
+                                <a href="{{ $scholarship->apply_via_us_link }}" target="_blank" rel="noopener noreferrer"
                                    class="w-full block bg-slate-900 dark:bg-navy-700 text-white py-3.5 rounded-2xl font-black text-sm text-center shadow-lg hover:bg-slate-800 transition-all duration-200 flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                                     <span>{{ __('التقديم عن طريقنا') }}</span>

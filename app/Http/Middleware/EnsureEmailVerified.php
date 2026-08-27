@@ -22,18 +22,12 @@ class EnsureEmailVerified
         }
 
         if ($user && empty($user->email_verified_at)) {
-            // مهم: لازم نسجّله خروج صراحة هون قبل ما نوجّهه لـ /login. صفحة
-            // /login محمية بـ middleware('guest')، فلو ما سجّلناه خروج
-            // وبعده لسا مسجّل دخول لما يوصل /login، غارد guest بيشتغل وبيوجهه
-            // فوراً لـ / (الصفحة الرئيسية) بدل ما يشوف رسالة الخطأ - وهيك
-            // كانت بتضيع الرسالة وبيحس المستخدم إنه رجع عالرئيسية بدون سبب.
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return redirect()->route('login')->withErrors([
-                'email' => 'حسابك غير مفعل بعد. يرجى تفعيل البريد الإلكتروني.',
-            ]);
+            // صفحة إدخال رمز التفعيل مش محمية بـ middleware('guest')، فبنقدر
+            // نوجّه المستخدم المسجّل دخول (وغير المفعّل) لها مباشرة بدون ما
+            // نسجّله خروج - هيك بيقدر يفعّل حسابه فوراً بدل ما يوصل لطريق
+            // مسدود (كان قبل هيك بيرجع لصفحة /login برسالة خطأ بس بدون أي
+            // طريقة فعلية يفعّل فيها حسابه من هناك).
+            return redirect()->route('verification.code.form');
         }
 
         return $next($request);

@@ -109,16 +109,31 @@ class AuthController extends Controller
         // Logout user (must verify email)
         Auth::logout();
 
+        // رمز تفعيل من 6 أرقام بدل الرابط الموقّع - تجربة أفضل عالموبايل (يضل
+        // المستخدم بنفس الصفحة بدل ما يفتح تطبيق الإيميل). نخزن نسخة مشفّرة
+        // فقط (Hash) وليس الرمز الصريح، ونحتفظ بصلاحية زمنية وعداد محاولات
+        // لمنع تخمينه.
+        $code = (string) random_int(100000, 999999);
+        $user->forceFill([
+            'verification_code_hash' => Hash::make($code),
+            'verification_code_expires_at' => now()->addMinutes(15),
+            'verification_attempts' => 0,
+        ])->save();
+
+        // بنحفظ الإيميل بالسيشين (مش تسجيل دخول كامل) حتى صفحة إدخال الرمز
+        // تعرف مين الحساب المقصود بدون ما تخالف سياسة "ممنوع دخول قبل التفعيل"
+        session(['verify_email' => $user->email]);
+
         // Send verification email (don't let a mail-delivery failure crash registration
         // itself - the account is already created at this point)
         try {
-            $user->notify(new \App\Notifications\VerifyEmailSignedUrlNotification($user));
+            $user->notify(new \App\Notifications\VerifyEmailCodeNotification($code));
         } catch (\Exception $e) {
             Log::error('Failed to send verification email to ' . $user->email . ': ' . $e->getMessage());
         }
 
-        // Redirect to a success page (no error message)
-        return redirect()->route('verification.sent');
+        // Redirect to the code-entry page
+        return redirect()->route('verification.code.form');
     }
 
     public function logout(Request $request)

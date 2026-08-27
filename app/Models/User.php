@@ -136,6 +136,7 @@ protected $fillable = [
         'xp_last_heartbeat_at' => 'datetime',
         'referral_reward_granted' => 'boolean',
         'show_on_team' => 'boolean',
+        'verification_code_expires_at' => 'datetime',
     ];
 
     public function xpTransactions()
@@ -152,6 +153,7 @@ protected $fillable = [
     protected $hidden = [
         'password',
         'remember_token',
+        'verification_code_hash',
     ];
 
     /**

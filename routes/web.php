@@ -92,16 +92,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'reset'])->name('password.update');
 });
 
-// Email verification (Signed URL - without storing tokens)
-Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\VerifyEmailController::class, 'verify'])
-    ->name('verification.verify')
-    ->middleware('signed')
-    ->middleware('throttle:6,1');
-
-// Email verification sent page
-Route::get('/email/verification-sent', function () {
-    return view('auth.verification-sent');
-})->name('verification.sent');
+// Email verification (6-digit code)
+Route::get('/email/verify-code', [\App\Http\Controllers\VerifyEmailController::class, 'showCodeForm'])
+    ->name('verification.code.form');
+Route::post('/email/verify-code', [\App\Http\Controllers\VerifyEmailController::class, 'verifyCode'])
+    ->name('verification.code.verify')
+    ->middleware('throttle:10,1');
+Route::post('/email/resend-code', [\App\Http\Controllers\VerifyEmailController::class, 'resendCode'])
+    ->name('verification.code.resend')
+    ->middleware('throttle:3,5');
 
 
 // Google OAuth

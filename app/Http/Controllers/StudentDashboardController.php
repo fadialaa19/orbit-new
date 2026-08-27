@@ -238,7 +238,7 @@ class StudentDashboardController extends Controller
         $transactions = $user->xpTransactions()->with('admin:id,name')->latest()->paginate(15);
 
         $redemptionServices = \App\Models\XpRedemptionService::where('is_active', true)->orderBy('sort_order')->get();
-        $redemptionRequests = \App\Models\XpRedemptionRequest::where('user_id', $user->id)->with('service:id,name,icon')->latest()->get();
+        $redemptionRequests = \App\Models\XpRedemptionRequest::where('user_id', $user->id)->with(['service:id,name,icon', 'messages.sender:id,name'])->latest()->get();
 
         return view('dashboard.xp', compact('user', 'currentLevel', 'xpInCurrentLevel', 'xpRemaining', 'progressPercentage', 'transactions', 'redemptionServices', 'redemptionRequests'));
     }
@@ -289,6 +289,33 @@ class StudentDashboardController extends Controller
         }
 
         return back()->with('success', 'تم إرسال طلبك بنجاح! فريقنا سيتواصل معك قريباً.');
+    }
+
+    /**
+     * رسالة الطالب بمحادثة طلب استبدال نقاط معيّن - محمية بالتحقق إنه الطلب
+     * فعلاً إله (منعاً إنه يكتب بمحادثة طلب طالب تاني عبر تخمين الـ id).
+     */
+    public function xpRedemptionMessage(Request $request, \App\Models\XpRedemptionRequest $redemptionRequest)
+    {
+        abort_unless($redemptionRequest->user_id === Auth::id(), 403);
+
+        $validated = $request->validate([
+            'message_text' => 'nullable|string|max:2000',
+            'file' => 'nullable|file|max:8192',
+        ]);
+
+        if (empty($validated['message_text']) && !$request->hasFile('file')) {
+            return back()->with('error', 'اكتب رسالة أو أرفق ملف على الأقل.');
+        }
+
+        $redemptionRequest->messages()->create([
+            'sender_id' => Auth::id(),
+            'sender_type' => 'user',
+            'message_text' => $validated['message_text'] ?? '',
+            'file_path' => $request->hasFile('file') ? $request->file('file')->store('xp-redemptions/chat', 'public') : null,
+        ]);
+
+        return back()->with('success', 'تم إرسال الرسالة');
     }
 
     public function show(Scholarship $scholarship)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Message;
 use App\Models\XpRedemptionRequest;
 use App\Models\XpRedemptionService;
 use App\Services\XpService;
@@ -16,7 +17,7 @@ class AdminXpRedemptionController extends Controller
     {
         $status = $request->query('status');
 
-        $requests = XpRedemptionRequest::with(['user:id,name,email', 'handler:id,name'])
+        $requests = XpRedemptionRequest::with(['user:id,name,email', 'handler:id,name', 'messages.sender:id,name'])
             ->when($status, fn ($q) => $q->where('status', $status))
             ->latest()
             ->paginate(20)
@@ -135,5 +136,60 @@ class AdminXpRedemptionController extends Controller
         }
 
         return null;
+    }
+
+    public function updateTitle(Request $request, XpRedemptionRequest $redemptionRequest)
+    {
+        $validated = $request->validate([
+            'title' => 'nullable|string|max:255',
+        ]);
+
+        $redemptionRequest->update(['title' => $validated['title'] ?? null]);
+
+        return back()->with('success', 'تم تحديث اسم الطلب');
+    }
+
+    public function storeMessage(Request $request, XpRedemptionRequest $redemptionRequest)
+    {
+        $validated = $request->validate([
+            'message_text' => 'nullable|string|max:2000',
+            'file' => 'nullable|file|max:8192',
+        ]);
+
+        if (empty($validated['message_text']) && !$request->hasFile('file')) {
+            return back()->with('error', 'اكتب رسالة أو أرفق ملف على الأقل.');
+        }
+
+        $redemptionRequest->messages()->create([
+            'sender_id' => Auth::id(),
+            'sender_type' => 'admin',
+            'message_text' => $validated['message_text'] ?? '',
+            'file_path' => $request->hasFile('file') ? $request->file('file')->store('xp-redemptions/chat', 'public') : null,
+        ]);
+
+        return back()->with('success', 'تم إرسال الرسالة');
+    }
+
+    /**
+     * حذف رسالة/ملف من محادثة طلب الاستبدال - soft-delete بنفس منطق
+     * CommunityController::deleteMessage (is_removed بدل حذف حقيقي)، ومسح
+     * الملف الفعلي من التخزين لو موجود.
+     */
+    public function destroyMessage(Message $message)
+    {
+        abort_unless($message->messageable_type === XpRedemptionRequest::class, 404);
+
+        if ($message->file_path) {
+            Storage::disk('public')->delete($message->file_path);
+        }
+
+        $message->update([
+            'is_removed' => true,
+            'removed_by' => Auth::id(),
+            'removed_at' => now(),
+            'file_path' => null,
+        ]);
+
+        return back()->with('success', 'تم حذف الرسالة');
     }
 }

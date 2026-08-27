@@ -1300,8 +1300,7 @@
                     @csrf
 
                     <!-- STEP 1 -->
-                    <template x-if="step === 1">
-                    <div>
+                    <div x-show="step === 1" x-cloak>
                         <h2 class="orbit-step-heading">{{ __('المعلومات الأساسية') }}</h2>
 
                         <div class="orbit-field">
@@ -1362,11 +1361,9 @@
                             <span>{{ __('التالي') }}</span>
                         </button>
                     </div>
-                    </template>
 
                     <!-- STEP 2 -->
-                    <template x-if="step === 2">
-                    <div>
+                    <div x-show="step === 2" x-cloak>
                         <h2 class="orbit-step-heading">{{ __('التفاصيل الأكاديمية') }}</h2>
 
                         <div class="orbit-field">
@@ -1401,11 +1398,9 @@
                             </button>
                         </div>
                     </div>
-                    </template>
 
                     <!-- STEP 3 -->
-                    <template x-if="step === 3">
-                    <div>
+                    <div x-show="step === 3" x-cloak>
                         <div style="text-align: center;">
                             <div class="orbit-success-icon">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
@@ -1444,7 +1439,6 @@
                             </button>
                         </div>
                     </div>
-                    </template>
                 </form>
 
                 <!-- LOGIN LINK -->

@@ -50,6 +50,7 @@
             $canContacts = auth()->user()->role === 'super_admin' || in_array('contacts', auth()->user()->permissions ?? []);
             $canCommunities = auth()->user()->role === 'super_admin' || in_array('communities', auth()->user()->permissions ?? []) || $canSupport;
             $canAnnouncements = auth()->user()->role === 'super_admin' || in_array('announcements', auth()->user()->permissions ?? []) || $canSupport;
+            $canMeets = auth()->user()->role === 'super_admin' || in_array('meets', auth()->user()->permissions ?? []) || $canSupport;
             $canXp = auth()->user()->role === 'super_admin' || in_array('xp', auth()->user()->permissions ?? []);
             $canXpRequests = auth()->user()->role === 'super_admin' || in_array('xp-requests', auth()->user()->permissions ?? []);
             $canServiceTickets = auth()->user()->role === 'super_admin' || in_array('service-tickets', auth()->user()->permissions ?? []);
@@ -60,7 +61,7 @@
 
             $groupStudentsActive = request()->is('admin/students*', 'admin/scholarships*');
             $groupSupportActive = request()->is('admin/tickets*', 'admin/document-requests*', 'admin/contact-messages*', 'admin/communities*', 'admin/team-chat*');
-            $groupContentActive = request()->is('admin/testimonials*', 'admin/announcements*', 'admin/official-documents*');
+            $groupContentActive = request()->is('admin/testimonials*', 'admin/announcements*', 'admin/meets*', 'admin/official-documents*');
             $groupSystemActive = request()->is('admin/xp*', 'admin/xp-redemptions*', 'admin/service-tickets*', 'admin/staff*', 'admin/finance*', 'admin/admins*', 'admin/settings*');
         @endphp
 
@@ -164,7 +165,7 @@
             @endif
 
             {{-- مجموعة: المحتوى والخدمات --}}
-            @if($canContacts || $canAnnouncements || $canOfficialDocs)
+            @if($canContacts || $canAnnouncements || $canMeets || $canOfficialDocs)
             <div>
                 <button type="button" @click="toggleGroup('content')"
                         class="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl font-black text-sm transition-all"
@@ -185,6 +186,12 @@
                     <a href="{{ url('/admin/announcements') }}"
                        class="group flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-bold text-sm transition-all {{ request()->is('admin/announcements*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">
                         <span>لوحة الإعلانات</span>
+                    </a>
+                    @endif
+                    @if($canMeets)
+                    <a href="{{ route('admin.meets.index') }}"
+                       class="group flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-bold text-sm transition-all {{ request()->is('admin/meets*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">
+                        <span>اللقاءات الإرشادية</span>
                     </a>
                     @endif
                     @if($canOfficialDocs)

@@ -25,6 +25,7 @@ Route::get('/sitemap.xml', function () {
         ['loc' => route('guest.services.documents'), 'priority' => '0.6'],
         ['loc' => route('guest.contact'), 'priority' => '0.6'],
         ['loc' => route('guest.announcements.index'), 'priority' => '0.6'],
+        ['loc' => route('guest.meets.index'), 'priority' => '0.6'],
     ];
 
     return response()->view('sitemap', ['urls' => $urls])
@@ -119,6 +120,11 @@ Route::post('/contact', [App\Http\Controllers\GuestController::class, 'submitCon
 // صفحة إعلان عامة قابلة للمشاركة مع أي زائر - نفس الرابط لكل الطلاب والزوار
 Route::get('/announcements', [App\Http\Controllers\GuestAnnouncementController::class, 'index'])->name('guest.announcements.index');
 Route::get('/announcements/{announcement}', [App\Http\Controllers\GuestAnnouncementController::class, 'show'])->name('guest.announcements.show');
+
+// اللقاءات الإرشادية - قابلة للمشاركة والتصفح للجميع، رابط الانضمام الفعلي
+// بيضل مخفي لحد ما الطالب يسجّل دخول ويحجز مقعد (حجز/إلغاء تحت مسار dashboard)
+Route::get('/meets', [App\Http\Controllers\MeetController::class, 'index'])->name('guest.meets.index');
+Route::get('/meets/{meet}', [App\Http\Controllers\MeetController::class, 'show'])->name('guest.meets.show');
 
 
 /*
@@ -243,6 +249,13 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::post('announcements/rich-text/upload-image', [\App\Http\Controllers\Admin\AnnouncementRichTextUploadController::class, 'uploadImage'])->name('announcements.rich-text.upload-image');
     });
 
+    // 6️⃣.57 اللقاءات الإرشادية (طلاب سافروا يشاركوا تجربتهم) - حجز مقاعد وتتبع حضور
+    Route::middleware(['check.permission:meets'])->group(function () {
+        Route::resource('meets', \App\Http\Controllers\Admin\AdminMeetController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('meets/{meet}/reservations', [\App\Http\Controllers\Admin\AdminMeetController::class, 'reservations'])->name('meets.reservations');
+        Route::patch('meets/reservations/{reservation}/attendance', [\App\Http\Controllers\Admin\AdminMeetController::class, 'updateAttendance'])->name('meets.reservations.attendance');
+    });
+
     // 6️⃣.6 التحكم بنقاط XP للطلاب
     Route::middleware(['check.permission:xp'])->group(function () {
         Route::get('xp', [\App\Http\Controllers\Admin\AdminXpController::class, 'index'])->name('xp.index');
@@ -335,6 +348,8 @@ Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.stude
     Route::get('/xp', [StudentDashboardController::class, 'xp'])->name('xp');
     Route::post('/xp/redeem', [StudentDashboardController::class, 'redeemXp'])->name('xp.redeem');
     Route::post('/xp/redemptions/{redemptionRequest}/messages', [StudentDashboardController::class, 'xpRedemptionMessage'])->name('xp-redemptions.messages.store');
+    Route::post('/meets/{meet}/reserve', [\App\Http\Controllers\MeetController::class, 'reserve'])->name('meets.reserve');
+    Route::delete('/meets/{meet}/reserve', [\App\Http\Controllers\MeetController::class, 'cancelReservation'])->name('meets.cancel');
     Route::get('/my-applications', [\App\Http\Controllers\UserApplicationController::class, 'index'])->name('applications');
 
     Route::get('/services', [StudentDashboardController::class, 'services'])->name('services');

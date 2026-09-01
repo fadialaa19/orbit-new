@@ -53,9 +53,16 @@
                         </a>
                     @elseif($reservation)
                         <p class="text-sm font-black text-emerald-600 text-center mb-4">✓ {{ __('حجزت مقعدك بهذا اللقاء') }}</p>
-                        <a href="{{ $meet->meet_link }}" target="_blank" rel="noopener noreferrer" class="btn-pulse block w-full text-center bg-orange-500 hover:bg-orange-600 text-white py-3.5 rounded-2xl font-black text-sm shadow-lg transition-all mb-3">
-                            {{ __('رابط الانضمام للقاء') }} ↗
-                        </a>
+                        @if($meet->isJoinable())
+                            <a href="{{ $meet->meet_link }}" target="_blank" rel="noopener noreferrer" class="btn-pulse block w-full text-center bg-orange-500 hover:bg-orange-600 text-white py-3.5 rounded-2xl font-black text-sm shadow-lg transition-all mb-3">
+                                {{ __('رابط الانضمام للقاء') }} ↗
+                            </a>
+                        @else
+                            <p class="text-sm font-bold text-slate-500 dark:text-navy-300 text-center mb-3">
+                                {{ __('رابط الانضمام بيظهر هون قبل موعد اللقاء بـ 10 دقائق.') }}<br>
+                                <span class="text-xs text-slate-400">{{ __('موعد اللقاء') }}: {{ $meet->scheduled_at->translatedFormat('j F Y - h:i A') }}</span>
+                            </p>
+                        @endif
                         <form action="{{ route('dashboard.meets.cancel', $meet) }}" method="POST" onsubmit="return confirm('{{ __('إلغاء حجزك لهذا اللقاء؟') }}')">
                             @csrf @method('DELETE')
                             <button type="submit" class="block w-full text-center text-rose-500 hover:text-rose-600 text-xs font-black transition">{{ __('إلغاء الحجز') }}</button>

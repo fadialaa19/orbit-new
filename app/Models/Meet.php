@@ -60,4 +60,12 @@ class Meet extends Model
             ? $this->reservations->firstWhere('user_id', $user->id)
             : $this->reservations()->where('user_id', $user->id)->first();
     }
+
+    /**
+     * رابط الانضمام ما بيظهر إلا قبل موعد اللقاء بـ 10 دقائق كحد أقصى.
+     */
+    public function isJoinable(): bool
+    {
+        return now()->greaterThanOrEqualTo($this->scheduled_at->copy()->subMinutes(10));
+    }
 }

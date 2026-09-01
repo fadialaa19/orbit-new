@@ -51,12 +51,10 @@
                     @endphp
                     <a href="{{ route('guest.announcements.show', $announcement) }}"
                        class="group flex items-center gap-4 px-5 py-4 md:px-6 md:py-5 hover:bg-orange-50/50 dark:hover:bg-navy-700/40 transition-colors duration-150">
+                        {{-- الأيقونة مستقلة عن صورة الغلاف عمداً - صورة كبيرة مقصوصة بمربع
+                             صغير كانت تطلع مشوّهة وغير واضحة. --}}
                         <div class="w-11 h-11 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br {{ $style['grad'] }} flex items-center justify-center">
-                            @if($announcement->image)
-                                <img src="{{ $announcement->image }}" alt="" class="w-full h-full object-cover">
-                            @else
-                                <span class="text-base">{{ $announcement->icon }}</span>
-                            @endif
+                            <span class="text-base">{{ $announcement->icon }}</span>
                         </div>
 
                         <span class="flex-1 min-w-0">

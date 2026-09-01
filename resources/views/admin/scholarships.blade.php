@@ -55,6 +55,7 @@
             <table class="w-full text-right border-collapse">
                 <thead>
                     <tr class="bg-slate-50/70 border-b border-slate-50 text-[11px] font-black text-slate-400 uppercase tracking-wider">
+                        <th class="p-5">الأولوية</th>
                         <th class="p-5">المنحة والجامعة</th>
                         <th class="p-5">الدولة</th>
                         <th class="p-5">المرحلة</th>
@@ -67,6 +68,16 @@
                 <tbody class="divide-y divide-slate-50 text-sm font-bold text-slate-600">
                     @forelse($scholarships as $item)
                     <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="p-5">
+                            <form action="{{ route('admin.scholarships.priority', $item) }}" method="POST" class="flex items-center gap-1.5">
+                                @csrf @method('PATCH')
+                                <input type="number" name="priority" value="{{ $item->priority }}" min="1"
+                                       class="w-14 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-black text-center focus:border-gold-400 focus:bg-white outline-none transition">
+                                <button type="submit" class="p-1.5 bg-slate-100 hover:bg-gold-100 hover:text-gold-700 text-slate-400 rounded-lg transition" title="حفظ الأولوية">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                </button>
+                            </form>
+                        </td>
                         <td class="p-5">
                             <div class="flex items-center gap-3">
                                 @if($item->logo_image)
@@ -117,7 +128,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="p-10 text-center font-bold text-slate-400 text-xs">لا يوجد أي منح دراسية مضافة حالياً.</td>
+                        <td colspan="8" class="p-10 text-center font-bold text-slate-400 text-xs">لا يوجد أي منح دراسية مضافة حالياً.</td>
                     </tr>
                     @endforelse
                 </tbody>

@@ -47,8 +47,24 @@ class AdminDashboardController extends Controller
     {
         $filename = 'students-full-report-' . now()->format('Y-m-d') . '.csv';
 
+        // تصنيفات المستندات الثابتة (نفس المفاتيح المستخدمة بلوحة الطالب
+        // ومايگريشن student_documents) - كل وحدة بتاخد عمود رابط مستقل
+        // بالتصدير، وأي مستند إضافي مخصص (category فاضي) بينضاف بعمود
+        // واحد أخير مجمّع حتى ما تصير أعمدة لا نهائية.
+        $documentLabels = [
+            'passport' => 'جواز السفر',
+            'national_id' => 'الهوية الشخصية',
+            'high_school_cert' => 'شهادة الثانوية',
+            'birth_cert' => 'شهادة الميلاد',
+            'cv' => 'السيرة الذاتية (CV)',
+            'language_cert' => 'شهادة لغة',
+            'courses_cert' => 'شهادة دورات',
+            'recommendation' => 'خطاب توصية',
+            'intent_letter' => 'خطاب نية',
+        ];
+
         $headers = [
-            'الاسم', 'الاسم بالإنجليزي', 'البريد الإلكتروني', 'الهاتف', 'الجنس', 'تاريخ الميلاد',
+            'المعرف', 'الاسم', 'الاسم بالإنجليزي', 'البريد الإلكتروني', 'الهاتف', 'الجنس', 'تاريخ الميلاد',
             'الدولة', 'المدينة', 'رقم الهوية', 'رقم جواز السفر', 'دولة جواز السفر', 'تاريخ انتهاء الجواز',
             'الدرجة العلمية الحالية', 'مجال الدراسة', 'الجامعة الحالية', 'سنة التخرج',
             'مدرسة الثانوية', 'دولة الثانوية', 'فرع الثانوية', 'سنة الثانوية', 'معدل الثانوية',
@@ -56,9 +72,11 @@ class AdminDashboardController extends Controller
             'جامعة البكالوريوس', 'دولة البكالوريوس', 'درجة البكالوريوس', 'سنة البكالوريوس', 'معدل البكالوريوس',
             'جامعة الماجستير', 'دولة الماجستير', 'درجة الماجستير', 'سنة الماجستير', 'معدل الماجستير',
             'نسبة اكتمال الملف', 'نقاط الخبرة XP', 'المستوى', 'حالة الحساب', 'تاريخ التسجيل',
+            ...array_values($documentLabels),
+            'مستندات إضافية',
         ];
 
-        $callback = function () use ($headers) {
+        $callback = function () use ($headers, $documentLabels) {
             $handle = fopen('php://output', 'w');
             // BOM حتى تنفتح الأحرف العربية صح داخل Excel
             fwrite($handle, "\xEF\xBB\xBF");
@@ -67,10 +85,33 @@ class AdminDashboardController extends Controller
             $na = 'غير متوفر';
 
             User::where('role', 'student')
+                ->with('documents')
                 ->orderBy('name')
-                ->chunk(200, function ($students) use ($handle, $na) {
+                ->chunk(200, function ($students) use ($handle, $na, $documentLabels) {
                     foreach ($students as $student) {
+                        // مستند لكل تصنيف ثابت - رابطه من السيرفر مباشرة لو مرفوع،
+                        // وأي مستند مخصص (category فاضي أو مش من القائمة الثابتة)
+                        // بينجمع بعمود "مستندات إضافية" لحاله.
+                        //
+                        // مهم: لازم getRelation('documents') مش $student->documents -
+                        // عمود users.documents (JSON قديم) بنفس الاسم بيغطي على علاقة
+                        // User::documents() لما توصله عبر الخاصية السحرية، فبيرجع القيمة
+                        // الخام (غالباً null) بدل الـ Collection المحمّلة فعلياً.
+                        $studentDocuments = $student->getRelation('documents');
+                        $docsByCategory = $studentDocuments->keyBy('category');
+                        $documentLinks = [];
+                        foreach ($documentLabels as $key => $label) {
+                            $doc = $docsByCategory->get($key);
+                            $documentLinks[] = $doc ? $doc->url : $na;
+                        }
+
+                        $extraDocs = $studentDocuments->reject(fn ($doc) => $doc->category && isset($documentLabels[$doc->category]));
+                        $extraDocsText = $extraDocs->isEmpty()
+                            ? $na
+                            : $extraDocs->map(fn ($doc) => $doc->label . ': ' . $doc->url)->implode(' | ');
+
                         fputcsv($handle, [
+                            '#ORB-' . $student->id,
                             $student->name,
                             $student->name_en ?: $na,
                             $student->email,
@@ -112,6 +153,8 @@ class AdminDashboardController extends Controller
                             $student->level ?? 1,
                             $student->status ?: $na,
                             $student->created_at?->format('Y-m-d') ?: $na,
+                            ...$documentLinks,
+                            $extraDocsText,
                         ]);
                     }
                 });

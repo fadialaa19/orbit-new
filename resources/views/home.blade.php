@@ -269,20 +269,34 @@
 <section dir="rtl" class="py-24 px-6 bg-slate-50/70 dark:bg-navy-900">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-12">
-            <span class="text-orange-500 font-black text-sm">{{ __('لماذا Orbit؟') }}</span>
+            <span class="text-orange-500 font-black text-base">{{ __('لماذا Orbit؟') }}</span>
             <h2 data-aos="fade-up" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-navy-100 mt-3">{{ __('كل ما تحتاجه للوصول إلى منحتك') }}</h2>
             <p class="text-slate-500 dark:text-navy-300 mt-4 max-w-2xl mx-auto">{{ __('من البحث عن الفرصة المناسبة حتى متابعة رحلتك، صممنا Orbit لتكون تجربتك أبسط وأوضح.') }}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             @foreach([
-                ['icon'=>'🤖','title'=>__('مساعد ذكي'),'text'=>__('تقنية الذكاء الاصطناعي تساعدك في العثور على المنح الأنسب لملفك.')],
-                ['icon'=>'🎯','title'=>__('تطابق عالي'),'text'=>__('اكتشف فرصاً تتوافق مع تخصصك ودولتك ومستواك الأكاديمي.')],
-                ['icon'=>'📝','title'=>__('إجراءات سهلة'),'text'=>__('نظم خطوات التقديم وتابع ما تحتاج إليه من مكان واحد.')],
-                ['icon'=>'🎧','title'=>__('دعم متواصل'),'text'=>__('تجربة واضحة ودعم يساعدك في كل مرحلة من رحلتك.')]
+                ['icon'=>'sparkles','title'=>__('مساعد ذكي'),'text'=>__('تقنية الذكاء الاصطناعي تساعدك في العثور على المنح الأنسب لملفك.')],
+                ['icon'=>'target','title'=>__('تطابق عالي'),'text'=>__('اكتشف فرصاً تتوافق مع تخصصك ودولتك ومستواك الأكاديمي.')],
+                ['icon'=>'checklist','title'=>__('إجراءات سهلة'),'text'=>__('نظم خطوات التقديم وتابع ما تحتاج إليه من مكان واحد.')],
+                ['icon'=>'support','title'=>__('دعم متواصل'),'text'=>__('تجربة واضحة ودعم يساعدك في كل مرحلة من رحلتك.')]
             ] as $index => $feature)
             <div data-aos="fade-up" data-aos-delay="{{ $index * 100 }}" class="bg-white dark:bg-navy-800 border border-slate-100 dark:border-navy-700 rounded-3xl p-7 hover:-translate-y-2 hover:shadow-xl transition-all duration-300">
-                <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center text-2xl mb-5">{{ $feature['icon'] }}</div>
+                <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-500 mb-5">
+                    @switch($feature['icon'])
+                        @case('sparkles')
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"/></svg>
+                            @break
+                        @case('target')
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.25" stroke-width="1.7"/><circle cx="12" cy="12" r="4.5" stroke-width="1.7"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+                            @break
+                        @case('checklist')
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            @break
+                        @case('support')
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M8.25 10.5h7.5m-7.5 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+                    @endswitch
+                </div>
                 <h3 class="font-black text-lg text-slate-900 dark:text-navy-100 mb-3">{{ $feature['title'] }}</h3>
                 <p class="text-sm leading-7 text-slate-500 dark:text-navy-300">{{ $feature['text'] }}</p>
             </div>
@@ -295,7 +309,7 @@
 <section dir="rtl" class="py-24 px-6 bg-white dark:bg-navy-900">
     <div class="max-w-6xl mx-auto">
         <div class="text-center mb-14">
-            <span class="text-orange-500 font-black text-sm">{{ __('بكل بساطة') }}</span>
+            <span class="text-orange-500 font-black text-base">{{ __('بكل بساطة') }}</span>
             <h2 data-aos="fade-up" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-navy-100 mt-3">{{ __('كيف تعمل Orbit؟') }}</h2>
             <p class="text-slate-500 dark:text-navy-300 mt-4">{{ __('ثلاث خطوات بسيطة تقربك من حلمك الدراسي.') }}</p>
         </div>
@@ -321,7 +335,7 @@
 <section id="team" dir="rtl" class="py-24 px-6 bg-slate-50 dark:bg-navy-900 scroll-mt-20">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-14">
-            <span class="text-orange-500 font-black text-sm">{{ __('فريق Orbit') }}</span>
+            <span class="text-orange-500 font-black text-base">{{ __('فريق Orbit') }}</span>
             <h2 data-aos="fade-up" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-navy-100 mt-3">{{ __('الأشخاص وراء المنصة') }}</h2>
             <p class="text-slate-500 dark:text-navy-300 mt-4 max-w-xl mx-auto">{{ __('فريق يعمل على تقديم تجربة أفضل للطلاب ومساعدتهم في الوصول إلى الفرص التعليمية.') }}</p>
         </div>
@@ -389,7 +403,7 @@
 <section dir="rtl" class="py-24 px-6 bg-white dark:bg-navy-900">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-14">
-            <span class="text-orange-500 font-black text-sm">{{ __('تجارب حقيقية') }}</span>
+            <span class="text-orange-500 font-black text-base">{{ __('تجارب حقيقية') }}</span>
             <h2 data-aos="fade-up" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-navy-100 mt-3">{{ __('قصص نجاح طلابنا') }}</h2>
             <p class="text-slate-500 dark:text-navy-300 mt-4">{{ __('طلاب حققوا أحلامهم وانطلقوا نحو العالمية') }}</p>
         </div>

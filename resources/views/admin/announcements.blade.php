@@ -61,11 +61,7 @@
                         <td class="p-6">
                             <div class="flex items-center gap-4">
                                 <div class="w-12 h-12 bg-gold-50 rounded-xl flex items-center justify-center text-xl shrink-0 overflow-hidden">
-                                    @if($announcement->image)
-                                        <img src="{{ $announcement->image }}" class="w-full h-full object-cover">
-                                    @else
-                                        {{ $announcement->icon }}
-                                    @endif
+                                    {{ $announcement->icon }}
                                 </div>
                                 <div>
                                     <p class="font-black text-sm text-slate-900 flex items-center gap-1.5">

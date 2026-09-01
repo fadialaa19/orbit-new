@@ -162,6 +162,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::resource('scholarships', AdminScholarshipController::class)->except(['index', 'show']);
         Route::post('/scholarships/generate-sections', [AdminScholarshipController::class, 'generateAllSections'])->name('scholarships.generate-sections');
         Route::post('/scholarships/ai-autofill-text', [AdminScholarshipController::class, 'aiAutofillFromText'])->name('scholarships.ai-autofill-text');
+        Route::patch('/scholarships/{scholarship}/priority', [AdminScholarshipController::class, 'updatePriority'])->name('scholarships.priority');
         Route::post('/scholarships/rich-text/upload-image', [ScholarshipRichTextUploadController::class, 'uploadImage'])->name('scholarships.rich-text.upload-image');
     });
     Route::middleware(['check.permission:scholarships,scholarships-view'])->group(function () {
@@ -518,6 +519,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::delete('archive/{document}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'destroy'])->name('archive.destroy');
         Route::post('archive/categories', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'storeCategory'])->name('archive.categories.store');
         Route::put('archive/categories/{category}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'updateCategory'])->name('archive.categories.update');
+        Route::delete('archive/categories/{category}', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'destroyCategory'])->name('archive.categories.destroy');
         Route::post('archive/categories/{category}/share', [\App\Http\Controllers\Staff\StaffArchiveController::class, 'shareFolder'])->name('archive.categories.share');
 
         // الطلبات المتوفرة حالياً (تذاكر الخدمات) - الوصول محكوم من داخل

@@ -35,12 +35,10 @@
                     <div class="accordion-item" style="animation-delay: {{ $i * 50 }}ms">
                         <button type="button" @click="open = (open === {{ $announcement->id }} ? null : {{ $announcement->id }})"
                                 class="w-full flex items-center gap-4 px-5 py-4 md:px-6 md:py-5 text-start hover:bg-slate-50/70 dark:hover:bg-navy-700/40 transition-colors duration-150">
+                            {{-- الأيقونة هون مستقلة عن صورة الغلاف عمداً - صورة إعلان كبيرة
+                                 مقصوصة بمربع 40×40 كانت تطلع مشوّهة وغير واضحة. --}}
                             <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br {{ $style['grad'] }} flex items-center justify-center">
-                                @if($announcement->image)
-                                    <img src="{{ $announcement->image }}" alt="" class="w-full h-full object-cover">
-                                @else
-                                    <span class="text-base">{{ $announcement->icon }}</span>
-                                @endif
+                                <span class="text-base">{{ $announcement->icon }}</span>
                             </div>
 
                             <span class="flex-1 min-w-0 flex items-center gap-3 flex-wrap">

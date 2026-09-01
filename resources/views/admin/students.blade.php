@@ -101,7 +101,10 @@
                                         {{ mb_substr($student->name, 0, 1) }}
                                     </div>
                                 @endif
-                                <p class="font-bold text-slate-800 text-sm">{{ $student->name }}</p>
+                                <div>
+                                    <p class="font-bold text-slate-800 text-sm">{{ $student->name }}</p>
+                                    <p class="text-[10px] font-black text-slate-400">#ORB-{{ $student->id }}</p>
+                                </div>
                             </div>
                         </td>
                         <td class="px-6 py-4 text-sm font-bold text-slate-500">{{ $student->email }}</td>

@@ -20,7 +20,7 @@ class AdminScholarshipController extends Controller
             ->where('deadline', '<', now()->startOfDay())
             ->update(['status' => 'closed']);
 
-        $query = Scholarship::latest();
+        $query = Scholarship::orderBy('priority')->latest();
 
         if (filled($search)) {
             $query->where(function ($q) use ($search) {
@@ -173,7 +173,10 @@ class AdminScholarshipController extends Controller
     // نعرض رسالة واضحة بنفس صندوق الأخطاء المستخدم أصلاً بهاي الصفحة، ونسجّل
     // التفاصيل الحقيقية بالـ log حتى يمكن تتبعها.
     try {
-        Scholarship::create(array_merge($data, ['status' => 'active']));
+        // منحة جديدة تاخد آخر أولوية (آخر الصف) تلقائياً، عشان ما تقفز
+        // فوق منح موجودة أصلاً بدون قصد.
+        $nextPriority = (int) Scholarship::max('priority') + 1;
+        Scholarship::create(array_merge($data, ['status' => 'active', 'priority' => $nextPriority]));
     } catch (\Throwable $e) {
         Log::error('Failed to create scholarship: ' . $e->getMessage());
         return redirect()->back()->withInput()->withErrors([
@@ -191,6 +194,37 @@ public function edit(Scholarship $scholarship)
     {
         return view('admin.scholarships.edit', compact('scholarship'));
     }
+
+/**
+ * تغيير أولوية منحة معينة - لو الأولوية الجديدة محجوزة أصلاً لمنحة تانية،
+ * هاي المنحة التانية تاخد الأولوية القديمة تبع المنحة الحالية (تبديل
+ * كامل، مش إزاحة كل الصفوف اللي بينهم زي ترقيم قوائم تشغيل).
+ */
+public function updatePriority(Request $request, Scholarship $scholarship)
+{
+    $validated = $request->validate([
+        'priority' => 'required|integer|min:1',
+    ]);
+
+    $newPriority = $validated['priority'];
+    $oldPriority = $scholarship->priority;
+
+    if ($oldPriority === $newPriority) {
+        return back()->with('success', 'الأولوية بدون تغيير.');
+    }
+
+    $holder = Scholarship::where('priority', $newPriority)->where('id', '!=', $scholarship->id)->first();
+
+    if ($holder) {
+        $holder->update(['priority' => $oldPriority]);
+    }
+
+    $scholarship->update(['priority' => $newPriority]);
+
+    return back()->with('success', $holder
+        ? "تم نقل \"{$scholarship->localized('title_ar')}\" للأولوية {$newPriority}، و\"{$holder->localized('title_ar')}\" أخذت الأولوية {$oldPriority}."
+        : "تم تحديث الأولوية إلى {$newPriority}.");
+}
 
 public function update(Request $request, Scholarship $scholarship)
 {

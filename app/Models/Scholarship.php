@@ -38,6 +38,7 @@ class Scholarship extends Model
         'categories',
         'tags',
         'status',
+        'priority',
         'students_notified_at',
         'price',
         'application_url',

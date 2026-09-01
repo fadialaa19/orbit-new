@@ -63,6 +63,11 @@
             <div class="px-4 pb-4 flex gap-2">
                 <button @click="openFolderEdit({{ Illuminate\Support\Js::from(['id' => $folder->id, 'name' => $folder->name, 'description' => $folder->description]) }})" class="flex-1 text-[10px] font-black bg-slate-50 text-slate-500 py-2 rounded-lg hover:bg-slate-100 transition">✏️ تعديل</button>
                 <button @click="openShare({{ Illuminate\Support\Js::from(['id' => $folder->id, 'name' => $folder->name, 'grants' => $folder->permissions->map(fn($p) => ['staff_member_id' => $p->staff_member_id, 'can_view' => $p->can_view, 'can_edit' => $p->can_edit, 'can_add' => $p->can_add, 'can_delete' => $p->can_delete])->values()]) }})" class="flex-1 text-[10px] font-black bg-navy-50 text-navy-700 py-2 rounded-lg hover:bg-navy-100 transition">👥 مشاركة</button>
+                <form action="{{ url('/staff/archive/categories/' . $folder->id) }}" method="POST"
+                      onsubmit="return confirm('حذف فولدر «{{ $folder->name }}» نهائياً؟ رح ينحذف معه {{ $folder->documents_count }} مستند وكل ملفاته. هذا الإجراء لا يمكن التراجع عنه.')">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="text-[10px] font-black bg-rose-50 text-rose-500 py-2 px-3 rounded-lg hover:bg-rose-100 transition">🗑️</button>
+                </form>
             </div>
             @endif
         </div>

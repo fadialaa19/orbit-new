@@ -25,6 +25,7 @@ class GuestController extends Controller
             ->when($category, function ($query, $category) {
                 return $query->whereJsonContains('categories', $category);
             })
+            ->orderBy('priority')
             ->latest('id')
             ->paginate(9);
 

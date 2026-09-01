@@ -189,6 +189,32 @@ class StaffArchiveController extends Controller
     }
 
     /**
+     * حذف فولدر بالكامل مع كل مستنداته - المستندات والصلاحيات المشتركة
+     * بتنحذف تلقائياً من قاعدة البيانات (cascadeOnDelete على category_id)،
+     * بس هيك ما بيلمس الملفات الفعلية المرفوعة بالتخزين، فلازم نمسحها
+     * صراحة هون قبل حذف الفولدر حتى ما تضل ملفات يتيمة.
+     */
+    public function destroyCategory(ArchiveCategory $category)
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless($member->canManageArchive(), 403);
+
+        if ($category->cover_image) {
+            Storage::disk('public')->delete($category->cover_image);
+        }
+
+        foreach ($category->documents as $document) {
+            if ($document->file_path) {
+                Storage::disk('public')->delete($document->file_path);
+            }
+        }
+
+        $category->delete();
+
+        return redirect()->route('staff.archive.index')->with('success', 'تم حذف الفولدر وكل مستنداته نهائياً.');
+    }
+
+    /**
      * مشاركة فولدر مع موظفين محددين بصلاحيات مستقلة لكل واحد (عرض/تعديل/
      * إضافة/حذف) - نفس فكرة "Share" بگوگل درايف بالضبط.
      */

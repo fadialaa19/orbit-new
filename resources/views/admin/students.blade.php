@@ -83,6 +83,7 @@
             <table class="w-full text-right border-collapse">
                 <thead class="bg-slate-50/50">
                     <tr>
+                        <th class="px-6 py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">المعرف</th>
                         <th class="px-6 py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">الطالب</th>
                         <th class="px-6 py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">البريد الإلكتروني</th>
                         <th class="px-6 py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest text-center">الحالة</th>
@@ -93,6 +94,9 @@
                     @foreach($students as $student)
                     <tr class="hover:bg-slate-50/50 transition-all group">
                         <td class="px-6 py-4">
+                            <span class="font-black text-sm text-slate-800">#ORB-{{ $student->id }}</span>
+                        </td>
+                        <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 @if($student->avatar)
                                     <img src="{{ $student->avatar }}" alt="{{ $student->name }}" class="w-10 h-10 rounded-xl object-cover shadow-sm">
@@ -101,10 +105,7 @@
                                         {{ mb_substr($student->name, 0, 1) }}
                                     </div>
                                 @endif
-                                <div class="flex items-center gap-2">
-                                    <p class="font-bold text-slate-800 text-sm">{{ $student->name }}</p>
-                                    <span class="text-[10px] font-black text-slate-400">#ORB-{{ $student->id }}</span>
-                                </div>
+                                <p class="font-bold text-slate-800 text-sm">{{ $student->name }}</p>
                             </div>
                         </td>
                         <td class="px-6 py-4 text-sm font-bold text-slate-500">{{ $student->email }}</td>

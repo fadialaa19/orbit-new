@@ -14,9 +14,24 @@ class AdminStudentController extends Controller
     {
         return [
             'students' => User::where('role', 'student')
-                ->when(request('search'), function($q) {
-                    $q->where('name', 'like', '%'.request('search').'%')
-                      ->orWhere('email', 'like', '%'.request('search').'%');
+                ->when(request('search'), function ($q) {
+                    $search = request('search');
+                    // بيقبل البحث بالمعرف بأي صيغة: 233 أو ORB-233 أو #ORB-233 -
+                    // نفس منطق SearchController::globalSearch بالضبط.
+                    $possibleId = preg_replace('/^#?orb-?/i', '', $search);
+                    $studentId = ctype_digit($possibleId) ? (int) $possibleId : null;
+
+                    // لازم نلف شروط الـ OR بقوس واحد (closure متداخل)، وإلا
+                    // orWhere('email', ...) بيتفلت من شرط where('role','student')
+                    // الخارجي ويرجع نتائج لمستخدمين مش طلاب أصلاً.
+                    $q->where(function ($inner) use ($search, $studentId) {
+                        $inner->where('name', 'like', '%' . $search . '%')
+                            ->orWhere('email', 'like', '%' . $search . '%');
+
+                        if ($studentId !== null) {
+                            $inner->orWhere('id', $studentId);
+                        }
+                    });
                 })
                 ->latest()
                 ->paginate(12),

@@ -27,23 +27,39 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-emerald-400"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">إجمالي الإيرادات</p>
-            <span class="text-xl font-black text-emerald-600">${{ number_format($totalRevenue, 2) }}</span>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-2">إجمالي الإيرادات</p>
+            @forelse($revenueByCurrency as $currency => $amount)
+                <span class="block text-lg font-black text-emerald-600">{{ number_format($amount, 2) }} {{ $currency }}</span>
+            @empty
+                <span class="text-sm font-bold text-slate-300">لا توجد بعد</span>
+            @endforelse
         </div>
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-rose-400"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">إجمالي المصاريف</p>
-            <span class="text-xl font-black text-rose-600">${{ number_format($totalExpense, 2) }}</span>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-2">إجمالي المصاريف</p>
+            @forelse($expenseByCurrency as $currency => $amount)
+                <span class="block text-lg font-black text-rose-600">{{ number_format($amount, 2) }} {{ $currency }}</span>
+            @empty
+                <span class="text-sm font-bold text-slate-300">لا توجد بعد</span>
+            @endforelse
         </div>
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-1 h-full {{ $balance >= 0 ? 'bg-gold-400' : 'bg-rose-500' }}"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">الرصيد الحالي (الصافي)</p>
-            <span class="text-xl font-black {{ $balance >= 0 ? 'text-gold-600' : 'text-rose-600' }}">${{ number_format($balance, 2) }}</span>
+            <div class="absolute top-0 right-0 w-1 h-full bg-gold-400"></div>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-2">الرصيد الحالي (الصافي)</p>
+            @forelse($balanceByCurrency as $currency => $amount)
+                <span class="block text-lg font-black {{ $amount >= 0 ? 'text-gold-600' : 'text-rose-600' }}">{{ number_format($amount, 2) }} {{ $currency }}</span>
+            @empty
+                <span class="text-sm font-bold text-slate-300">لا يوجد</span>
+            @endforelse
         </div>
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-navy-400"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">ميزانية التسويق والحملات</p>
-            <span class="text-xl font-black text-navy-700">${{ number_format($campaignBudget, 2) }}</span>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-2">ميزانية التسويق والحملات</p>
+            @forelse($campaignBudgetByCurrency as $currency => $amount)
+                <span class="block text-lg font-black text-navy-700">{{ number_format($amount, 2) }} {{ $currency }}</span>
+            @empty
+                <span class="text-sm font-bold text-slate-300">لا توجد بعد</span>
+            @endforelse
         </div>
     </div>
 

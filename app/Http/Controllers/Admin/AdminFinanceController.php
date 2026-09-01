@@ -11,22 +11,56 @@ class AdminFinanceController extends Controller
 {
     public function index()
     {
-        $totalRevenue = (float) FinancialTransaction::revenue()->sum('amount');
-        $totalExpense = (float) FinancialTransaction::expense()->sum('amount');
-        $campaignBudget = (float) FinancialTransaction::expense()->where('category', 'ad_campaigns')->sum('amount');
+        $revenueByCurrency = $this->sumByCurrency(FinancialTransaction::revenue());
+        $expenseByCurrency = $this->sumByCurrency(FinancialTransaction::expense());
+        $campaignBudgetByCurrency = $this->sumByCurrency(FinancialTransaction::expense()->where('category', 'ad_campaigns'));
+        $balanceByCurrency = $this->netByCurrency($revenueByCurrency, $expenseByCurrency);
 
         $recent = FinancialTransaction::with('creator')->latest('occurred_at')->latest('id')->take(10)->get();
 
         return view('admin.finance.index', [
-            'totalRevenue' => $totalRevenue,
-            'totalExpense' => $totalExpense,
-            'balance' => $totalRevenue - $totalExpense,
-            'campaignBudget' => $campaignBudget,
+            'revenueByCurrency' => $revenueByCurrency,
+            'expenseByCurrency' => $expenseByCurrency,
+            'balanceByCurrency' => $balanceByCurrency,
+            'campaignBudgetByCurrency' => $campaignBudgetByCurrency,
             'recent' => $recent,
             'revenueCategories' => FinancialTransaction::REVENUE_CATEGORIES,
             'expenseCategories' => FinancialTransaction::EXPENSE_CATEGORIES,
             'currencies' => FinancialTransaction::CURRENCIES,
         ]);
+    }
+
+    /**
+     * لازم نجمع كل عملة لحالها - المبالغ بعملات مختلفة (دولار/شيكل/يورو...)
+     * ما بينجمعوا مع بعض كأرقام عادية، هاد بالضبط السبب إنه الأرقام
+     * الإجمالية كانت غلط قبل هيك (كانت بتجمع كل شي كأنه نفس العملة).
+     *
+     * @return \Illuminate\Support\Collection<string, float>
+     */
+    private function sumByCurrency($query)
+    {
+        return $query->selectRaw('currency, SUM(amount) as total')
+            ->groupBy('currency')
+            ->pluck('total', 'currency')
+            ->map(fn ($total) => (float) $total);
+    }
+
+    /**
+     * صافي كل عملة لحالها (إيراد - مصروف)، بعد دمج كل عملات الطرفين حتى لو
+     * وُجدت بجانب واحد بس (مثلاً مصروف بعملة ما انسجل فيها أي إيراد بعد).
+     *
+     * @param  \Illuminate\Support\Collection<string, float>  $revenueByCurrency
+     * @param  \Illuminate\Support\Collection<string, float>  $expenseByCurrency
+     * @return \Illuminate\Support\Collection<string, float>
+     */
+    private function netByCurrency($revenueByCurrency, $expenseByCurrency)
+    {
+        return $revenueByCurrency->keys()
+            ->merge($expenseByCurrency->keys())
+            ->unique()
+            ->mapWithKeys(fn ($currency) => [
+                $currency => (float) ($revenueByCurrency[$currency] ?? 0) - (float) ($expenseByCurrency[$currency] ?? 0),
+            ]);
     }
 
     public function transactions(Request $request)
@@ -151,21 +185,24 @@ class AdminFinanceController extends Controller
 
         $transactions = (clone $query)->orderBy('occurred_at')->get();
 
-        $totalRevenue = (float) (clone $query)->where('type', 'revenue')->sum('amount');
-        $totalExpense = (float) (clone $query)->where('type', 'expense')->sum('amount');
+        $revenueByCurrency = $this->sumByCurrency((clone $query)->where('type', 'revenue'));
+        $expenseByCurrency = $this->sumByCurrency((clone $query)->where('type', 'expense'));
 
         $splitPercent = (float) $request->input('split_percent', 50);
         $splitPercent = max(0, min(100, $splitPercent));
-        $netProfit = $totalRevenue - $totalExpense;
+        $netProfitByCurrency = $this->netByCurrency($revenueByCurrency, $expenseByCurrency);
+
+        $developerShareByCurrency = $netProfitByCurrency->map(fn ($profit) => $profit > 0 ? $profit * ($splitPercent / 100) : 0);
+        $partnerShareByCurrency = $netProfitByCurrency->map(fn ($profit) => $profit > 0 ? $profit * ((100 - $splitPercent) / 100) : 0);
 
         return view('admin.finance.reports', [
             'transactions' => $transactions,
-            'totalRevenue' => $totalRevenue,
-            'totalExpense' => $totalExpense,
-            'netProfit' => $netProfit,
+            'revenueByCurrency' => $revenueByCurrency,
+            'expenseByCurrency' => $expenseByCurrency,
+            'netProfitByCurrency' => $netProfitByCurrency,
             'splitPercent' => $splitPercent,
-            'developerShare' => $netProfit > 0 ? $netProfit * ($splitPercent / 100) : 0,
-            'partnerShare' => $netProfit > 0 ? $netProfit * ((100 - $splitPercent) / 100) : 0,
+            'developerShareByCurrency' => $developerShareByCurrency,
+            'partnerShareByCurrency' => $partnerShareByCurrency,
             'from' => $from,
             'to' => $to,
             'revenueCategories' => FinancialTransaction::REVENUE_CATEGORIES,
@@ -199,8 +236,9 @@ class AdminFinanceController extends Controller
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, ['التاريخ', 'النوع', 'التصنيف', 'المبلغ', 'العملة', 'رقم المرجع', 'الجهة/الشخص', 'ملاحظات']);
 
-            $totalRevenue = 0;
-            $totalExpense = 0;
+            // مبالغ بعملات مختلفة ما بتنجمع مع بعض كرقم واحد - كل عملة إلها
+            // إجمالي منفصل بالملخص تحت.
+            $totalsByCurrency = [];
 
             foreach ($transactions as $tx) {
                 fputcsv($handle, [
@@ -214,17 +252,17 @@ class AdminFinanceController extends Controller
                     $tx->notes ?: '—',
                 ]);
 
-                if ($tx->type === 'revenue') {
-                    $totalRevenue += (float) $tx->amount;
-                } else {
-                    $totalExpense += (float) $tx->amount;
-                }
+                $totalsByCurrency[$tx->currency] ??= ['revenue' => 0, 'expense' => 0];
+                $totalsByCurrency[$tx->currency][$tx->type] += (float) $tx->amount;
             }
 
             fputcsv($handle, []);
-            fputcsv($handle, ['إجمالي الإيرادات', number_format($totalRevenue, 2)]);
-            fputcsv($handle, ['إجمالي المصاريف', number_format($totalExpense, 2)]);
-            fputcsv($handle, ['صافي الربح', number_format($totalRevenue - $totalExpense, 2)]);
+            foreach ($totalsByCurrency as $currency => $totals) {
+                fputcsv($handle, ["إجمالي الإيرادات ({$currency})", number_format($totals['revenue'], 2)]);
+                fputcsv($handle, ["إجمالي المصاريف ({$currency})", number_format($totals['expense'], 2)]);
+                fputcsv($handle, ["صافي الربح ({$currency})", number_format($totals['revenue'] - $totals['expense'], 2)]);
+                fputcsv($handle, []);
+            }
 
             fclose($handle);
         }, 200, $headers);

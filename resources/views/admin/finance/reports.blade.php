@@ -49,18 +49,30 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-emerald-400"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">إجمالي الإيرادات في الفترة</p>
-            <span class="text-xl font-black text-emerald-600">${{ number_format($totalRevenue, 2) }}</span>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-2">إجمالي الإيرادات في الفترة</p>
+            @forelse($revenueByCurrency as $currency => $amount)
+                <span class="block text-lg font-black text-emerald-600">{{ number_format($amount, 2) }} {{ $currency }}</span>
+            @empty
+                <span class="text-sm font-bold text-slate-300">لا توجد</span>
+            @endforelse
         </div>
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-rose-400"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">إجمالي المصاريف في الفترة</p>
-            <span class="text-xl font-black text-rose-600">${{ number_format($totalExpense, 2) }}</span>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-2">إجمالي المصاريف في الفترة</p>
+            @forelse($expenseByCurrency as $currency => $amount)
+                <span class="block text-lg font-black text-rose-600">{{ number_format($amount, 2) }} {{ $currency }}</span>
+            @empty
+                <span class="text-sm font-bold text-slate-300">لا توجد</span>
+            @endforelse
         </div>
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-1 h-full {{ $netProfit >= 0 ? 'bg-gold-400' : 'bg-rose-500' }}"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">صافي الربح في الفترة</p>
-            <span class="text-xl font-black {{ $netProfit >= 0 ? 'text-gold-600' : 'text-rose-600' }}">${{ number_format($netProfit, 2) }}</span>
+            <div class="absolute top-0 right-0 w-1 h-full bg-gold-400"></div>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-2">صافي الربح في الفترة</p>
+            @forelse($netProfitByCurrency as $currency => $amount)
+                <span class="block text-lg font-black {{ $amount >= 0 ? 'text-gold-600' : 'text-rose-600' }}">{{ number_format($amount, 2) }} {{ $currency }}</span>
+            @empty
+                <span class="text-sm font-bold text-slate-300">لا يوجد</span>
+            @endforelse
         </div>
     </div>
 
@@ -78,19 +90,31 @@
             </div>
             <button type="submit" class="bg-navy-900 text-white px-5 py-2.5 rounded-xl font-black text-xs hover:bg-navy-800 transition-all">احسب</button>
         </form>
-        @if($netProfit > 0)
+        @php
+            $hasPositiveProfit = $netProfitByCurrency->contains(fn ($amount) => $amount > 0);
+        @endphp
+        @if($hasPositiveProfit)
+            {{-- كل عملة إلها حصة تقسيم منفصلة - ما في سعر صرف بالنظام لتحويلهم لبعض --}}
             <div class="grid grid-cols-2 gap-4">
                 <div class="bg-white rounded-xl p-4 border border-navy-100">
-                    <p class="text-[10px] font-black text-slate-400 uppercase mb-1">حصة المطوّر ({{ $splitPercent }}%)</p>
-                    <span class="text-lg font-black text-navy-800">${{ number_format($developerShare, 2) }}</span>
+                    <p class="text-[10px] font-black text-slate-400 uppercase mb-2">حصة المطوّر ({{ $splitPercent }}%)</p>
+                    @foreach($developerShareByCurrency as $currency => $amount)
+                        @if($amount > 0)
+                            <span class="block text-base font-black text-navy-800">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                        @endif
+                    @endforeach
                 </div>
                 <div class="bg-white rounded-xl p-4 border border-navy-100">
-                    <p class="text-[10px] font-black text-slate-400 uppercase mb-1">حصة الشريك ({{ 100 - $splitPercent }}%)</p>
-                    <span class="text-lg font-black text-navy-800">${{ number_format($partnerShare, 2) }}</span>
+                    <p class="text-[10px] font-black text-slate-400 uppercase mb-2">حصة الشريك ({{ 100 - $splitPercent }}%)</p>
+                    @foreach($partnerShareByCurrency as $currency => $amount)
+                        @if($amount > 0)
+                            <span class="block text-base font-black text-navy-800">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                        @endif
+                    @endforeach
                 </div>
             </div>
         @else
-            <p class="text-xs font-bold text-rose-500 bg-white rounded-xl p-4 border border-rose-100">لا يوجد صافي ربح موجب لهذه الفترة لتقسيمه (المصاريف تساوي أو تتجاوز الإيرادات).</p>
+            <p class="text-xs font-bold text-rose-500 bg-white rounded-xl p-4 border border-rose-100">لا يوجد صافي ربح موجب بأي عملة لهذه الفترة لتقسيمه (المصاريف تساوي أو تتجاوز الإيرادات).</p>
         @endif
     </div>
 

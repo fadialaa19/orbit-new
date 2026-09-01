@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Meet;
 use App\Models\MeetReservation;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,6 +16,8 @@ class MeetController extends Controller
      */
     public function index()
     {
+        abort_unless(Setting::get('meets_enabled', true), 404);
+
         $meets = Meet::upcoming()->withCount('reservations')->paginate(9);
 
         return view('guest.meets.index', compact('meets'));
@@ -22,6 +25,8 @@ class MeetController extends Controller
 
     public function show(Meet $meet)
     {
+        abort_unless(Setting::get('meets_enabled', true), 404);
+
         $meet->loadCount('reservations');
         $reservation = $meet->reservationFor(Auth::user());
 
@@ -30,6 +35,8 @@ class MeetController extends Controller
 
     public function reserve(Request $request, Meet $meet)
     {
+        abort_unless(Setting::get('meets_enabled', true), 404);
+
         if ($meet->status !== 'scheduled') {
             return back()->with('error', 'هذا اللقاء لم يعد متاحاً للحجز.');
         }

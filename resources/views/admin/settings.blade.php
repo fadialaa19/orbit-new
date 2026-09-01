@@ -228,6 +228,22 @@
         <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-gold-100 text-gold-600 rounded-lg flex items-center justify-center text-sm">🎥</span>
+                    اللقاءات الإرشادية
+                </h2>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="meets_enabled" {{ $setting->meets_enabled ? 'checked' : '' }} class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+            </div>
+            <p class="text-xs font-bold text-slate-400 -mt-2">
+                لو أوقفتها، صفحة "اللقاءات" ورابطها بيختفوا من الموقع العام ولوحة الطالب بالكامل (بما فيها الحجز والإلغاء). اللقاءات والحجوزات نفسها تضل محفوظة، وترجع تظهر فوراً لما تفعّل الخيار مرة ثانية.
+            </p>
+        </div>
+
+        <div class="bg-white rounded-[1.5rem] shadow-sm border border-slate-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
                     <span class="w-8 h-8 bg-slate-100 text-slate-600 rounded-lg flex items-center justify-center text-sm">📷</span>
                     تسجيل الدخول عبر QR
                 </h2>

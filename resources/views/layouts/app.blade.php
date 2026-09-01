@@ -175,8 +175,12 @@
                     </div>
 
                     <a href="{{ route('guest.about') }}" class="orbit-nav-link {{ request()->routeIs('guest.about') ? 'orbit-nav-active' : '' }}">{{ __('عن المنصة') }}</a>
-                    <a href="{{ route('guest.meets.index') }}" class="orbit-nav-link {{ request()->routeIs('guest.meets.*') ? 'orbit-nav-active' : '' }}">{{ __('اللقاءات') }}</a>
-                    <a href="{{ route('guest.announcements.index') }}" class="orbit-nav-link {{ request()->routeIs('guest.announcements.*') ? 'orbit-nav-active' : '' }}">{{ __('الإعلانات') }}</a>
+                    @if(\App\Models\Setting::get('meets_enabled', true))
+                        <a href="{{ route('guest.meets.index') }}" class="orbit-nav-link {{ request()->routeIs('guest.meets.*') ? 'orbit-nav-active' : '' }}">{{ __('اللقاءات') }}</a>
+                    @endif
+                    @if(\App\Models\Setting::get('announcements_enabled', true))
+                        <a href="{{ route('guest.announcements.index') }}" class="orbit-nav-link {{ request()->routeIs('guest.announcements.*') ? 'orbit-nav-active' : '' }}">{{ __('الإعلانات') }}</a>
+                    @endif
                     <a href="{{ route('guest.contact') }}" class="orbit-nav-link {{ request()->routeIs('guest.contact') ? 'orbit-nav-active' : '' }}">{{ __('تواصل معنا') }}</a>
                 </div>
 
@@ -238,8 +242,12 @@
                     <a href="{{ route('guest.services') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الخدمات') }}</a>
                     <a href="{{ route('guest.services.documents') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الأوراق الرسمية') }}</a>
                     <a href="{{ route('guest.about') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('عن المنصة') }}</a>
-                    <a href="{{ route('guest.meets.index') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('اللقاءات') }}</a>
-                    <a href="{{ route('guest.announcements.index') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الإعلانات') }}</a>
+                    @if(\App\Models\Setting::get('meets_enabled', true))
+                        <a href="{{ route('guest.meets.index') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('اللقاءات') }}</a>
+                    @endif
+                    @if(\App\Models\Setting::get('announcements_enabled', true))
+                        <a href="{{ route('guest.announcements.index') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الإعلانات') }}</a>
+                    @endif
                     <a href="{{ route('guest.contact') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('تواصل معنا') }}</a>
 
                     <div class="my-2 border-t border-slate-100 dark:border-navy-700"></div>
@@ -347,8 +355,12 @@
                 <h4 class="font-black text-white mb-5">{{ __('عن Orbit') }}</h4>
                 <ul class="space-y-3 text-sm text-slate-400">
                     <li><a href="{{ route('guest.about') }}" class="hover:text-orange-400 transition">{{ __('عن المنصة') }}</a></li>
-                    <li><a href="{{ route('guest.meets.index') }}" class="hover:text-orange-400 transition">{{ __('اللقاءات') }}</a></li>
-                    <li><a href="{{ route('guest.announcements.index') }}" class="hover:text-orange-400 transition">{{ __('الإعلانات') }}</a></li>
+                    @if(\App\Models\Setting::get('meets_enabled', true))
+                        <li><a href="{{ route('guest.meets.index') }}" class="hover:text-orange-400 transition">{{ __('اللقاءات') }}</a></li>
+                    @endif
+                    @if(\App\Models\Setting::get('announcements_enabled', true))
+                        <li><a href="{{ route('guest.announcements.index') }}" class="hover:text-orange-400 transition">{{ __('الإعلانات') }}</a></li>
+                    @endif
                     <li><a href="{{ route('guest.contact') }}" class="hover:text-orange-400 transition">{{ __('تواصل معنا') }}</a></li>
                     <li><a href="{{ route('login') }}" class="hover:text-orange-400 transition">{{ __('تسجيل الدخول') }}</a></li>
                     <li><a href="{{ route('register') }}" class="hover:text-orange-400 transition">{{ __('إنشاء حساب') }}</a></li>

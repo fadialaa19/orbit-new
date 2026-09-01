@@ -101,9 +101,9 @@
                                         {{ mb_substr($student->name, 0, 1) }}
                                     </div>
                                 @endif
-                                <div>
+                                <div class="flex items-center gap-2">
                                     <p class="font-bold text-slate-800 text-sm">{{ $student->name }}</p>
-                                    <p class="text-[10px] font-black text-slate-400">#ORB-{{ $student->id }}</p>
+                                    <span class="text-[10px] font-black text-slate-400">#ORB-{{ $student->id }}</span>
                                 </div>
                             </div>
                         </td>

@@ -19,11 +19,14 @@ class MeetReminderNotification extends Notification
 
     public function toMail($notifiable): MailMessage
     {
+        $minutesRemaining = max(0, (int) ceil(now()->diffInSeconds($this->meet->scheduled_at, false) / 60));
+
         return (new MailMessage)
             ->subject('🎓 تذكير بموعد لقاء Orbit')
             ->view('emails.meet-reminder', [
                 'studentName' => $notifiable->name,
                 'meet' => $this->meet,
+                'minutesRemaining' => $minutesRemaining,
             ]);
     }
 }

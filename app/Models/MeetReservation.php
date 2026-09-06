@@ -13,6 +13,7 @@ class MeetReservation extends Model
         'attended',
         'attended_full',
         'xp_awarded',
+        'reminder_sent_at',
     ];
 
     protected function casts(): array
@@ -21,6 +22,7 @@ class MeetReservation extends Model
             'attended' => 'boolean',
             'attended_full' => 'boolean',
             'xp_awarded' => 'boolean',
+            'reminder_sent_at' => 'datetime',
         ];
     }
 

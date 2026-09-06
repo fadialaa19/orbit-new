@@ -24,6 +24,30 @@ Schedule::call(function () {
 // الأدمن مباشرة حتى ما تعلّق صفحة نشر المنحة بانتظار إرسال كل الإيميلات.
 Schedule::command('app:notify-new-scholarships')->everyMinute();
 
+// إرسال تذكير اللقاء للحاجزين قبل الموعد بعشر دقائق. يتم حفظ وقت الإرسال
+// في الحجز حتى لا يتكرر التذكير عند تشغيل المجدول أكثر من مرة.
+Schedule::call(function () {
+    $meets = \App\Models\Meet::where('status', 'scheduled')
+        ->whereBetween('scheduled_at', [now()->addMinutes(9), now()->addMinutes(11)])
+        ->with(['reservations' => fn ($query) => $query->whereNull('reminder_sent_at')->with('user')])
+        ->get();
+
+    foreach ($meets as $meet) {
+        foreach ($meet->reservations as $reservation) {
+            if (!$reservation->user || !$reservation->user->email) {
+                continue;
+            }
+
+            try {
+                $reservation->user->notify(new \App\Notifications\MeetReminderNotification($meet));
+                $reservation->update(['reminder_sent_at' => now()]);
+            } catch (\Throwable $exception) {
+                \Log::error("Failed to send meet reminder for reservation #{$reservation->id}: " . $exception->getMessage());
+            }
+        }
+    }
+})->everyMinute();
+
 // تذكير الموظفين بمهامهم اللي قربت على موعدها النهائي (خلال ساعتين) وما
 // انبعث لهم تذكير عنها قبل هيك - reminder_sent_at بيمنع تكرار نفس التذكير.
 Schedule::call(function () {

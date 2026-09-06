@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Meet;
 use App\Models\MeetReservation;
+use App\Models\User;
+use App\Notifications\MeetReminderNotification;
 use App\Services\XpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,8 +21,13 @@ class AdminMeetController extends Controller
             'reservations as attended_count' => fn ($q) => $q->where('attended', true),
             'reservations as attended_full_count' => fn ($q) => $q->where('attended_full', true),
         ])->latest('scheduled_at')->paginate(15);
+        $students = User::where('role', 'student')
+            ->whereNotNull('email')
+            ->where('email', '!=', '')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
 
-        return view('admin.meets.index', compact('meets'));
+        return view('admin.meets.index', compact('meets', 'students'));
     }
 
     public function store(Request $request)
@@ -90,6 +97,36 @@ class AdminMeetController extends Controller
         $reservations = $meet->reservations()->with('user:id,name,email')->latest()->get();
 
         return view('admin.meets.reservations', compact('meet', 'reservations'));
+    }
+
+    public function sendReminder(Request $request, Meet $meet)
+    {
+        $validated = $request->validate([
+            'audience' => 'required|in:all,selected',
+            'student_ids' => 'required_if:audience,selected|array|min:1',
+            'student_ids.*' => 'integer|distinct|exists:users,id',
+        ], [
+            'student_ids.required_if' => 'اختر طالبًا واحدًا على الأقل.',
+            'student_ids.min' => 'اختر طالبًا واحدًا على الأقل.',
+        ]);
+
+        $students = User::where('role', 'student')
+            ->whereNotNull('email')
+            ->where('email', '!=', '')
+            ->when($validated['audience'] === 'selected', function ($query) use ($validated) {
+                $query->whereIn('id', $validated['student_ids']);
+            })
+            ->get();
+
+        if ($students->isEmpty()) {
+            return back()->with('error', 'لا يوجد طلاب لديهم بريد إلكتروني ضمن الاختيار.');
+        }
+
+        foreach ($students as $student) {
+            $student->notify(new MeetReminderNotification($meet));
+        }
+
+        return back()->with('success', "تم إرسال التذكير إلى {$students->count()} طالب.");
     }
 
     /**

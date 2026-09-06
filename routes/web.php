@@ -253,6 +253,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::middleware(['check.permission:meets'])->group(function () {
         Route::resource('meets', \App\Http\Controllers\Admin\AdminMeetController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::get('meets/{meet}/reservations', [\App\Http\Controllers\Admin\AdminMeetController::class, 'reservations'])->name('meets.reservations');
+        Route::post('meets/{meet}/send-reminder', [\App\Http\Controllers\Admin\AdminMeetController::class, 'sendReminder'])->name('meets.send-reminder');
         Route::patch('meets/reservations/{reservation}/attendance', [\App\Http\Controllers\Admin\AdminMeetController::class, 'updateAttendance'])->name('meets.reservations.attendance');
     });
 

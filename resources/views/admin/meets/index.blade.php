@@ -7,10 +7,18 @@
 <div x-data="{
     addOpen: false,
     editOpen: false,
+    reminderOpen: false,
+    reminderMeet: { id: null, title: '' },
+    studentSearch: '',
     editing: { id: null, title: '', description: '', meet_link: '', scheduled_at: '', xp_reward: 50, status: 'scheduled' },
     openEdit(meet) {
         this.editing = { ...meet };
         this.editOpen = true;
+    },
+    openReminder(meet) {
+        this.reminderMeet = meet;
+        this.studentSearch = '';
+        this.reminderOpen = true;
     }
 }" class="max-w-full mx-auto space-y-8">
 
@@ -77,6 +85,9 @@
                         <td class="p-5">
                             <div class="flex items-center gap-1.5">
                                 <a href="{{ route('admin.meets.reservations', $meet) }}" class="px-3 py-2 bg-navy-900 text-white rounded-xl text-xs font-black hover:bg-navy-800 transition">الحضور</a>
+                                @if($meet->status === 'scheduled')
+                                <button type="button" @click="openReminder({ id: {{ $meet->id }}, title: @js($meet->title) })" class="px-3 py-2 bg-gold-50 text-gold-700 rounded-xl text-xs font-black hover:bg-gold-100 transition" title="إرسال تذكير">تذكير</button>
+                                @endif
                                 <button type="button" @click="openEdit({{ Illuminate\Support\Js::from([
                                     'id' => $meet->id, 'title' => $meet->title, 'description' => $meet->description,
                                     'meet_link' => $meet->meet_link, 'scheduled_at' => $meet->scheduled_at->format('Y-m-d\TH:i'),
@@ -100,6 +111,49 @@
             </table>
         </div>
         <div class="p-4 border-t border-slate-50">{{ $meets->links() }}</div>
+    </div>
+
+    {{-- مودال إرسال التذكير بالبريد --}}
+    <div x-show="reminderOpen" x-cloak class="fixed inset-0 z-[100]">
+        <div @click="reminderOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none overflow-y-auto">
+            <div x-show="reminderOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto pointer-events-auto my-8">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-black text-lg text-slate-900">إرسال تذكير بالبريد</h3>
+                        <p class="text-xs text-slate-400 font-bold mt-1" x-text="reminderMeet.title"></p>
+                    </div>
+                    <button @click="reminderOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <form :action="'{{ url('/admin/meets') }}/' + reminderMeet.id + '/send-reminder'" method="POST" class="p-6 space-y-5">
+                    @csrf
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-gold-300">
+                            <input type="radio" name="audience" value="all" checked class="text-gold-600 focus:ring-gold-500">
+                            <span><strong class="block text-sm font-black text-slate-800">كل الطلاب</strong><small class="text-xs text-slate-400 font-bold">إرسال إلى جميع الطلاب الذين لديهم بريد إلكتروني</small></span>
+                        </label>
+                        <label class="flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-gold-300">
+                            <input type="radio" name="audience" value="selected" class="text-gold-600 focus:ring-gold-500">
+                            <span><strong class="block text-sm font-black text-slate-800">طلاب محددون</strong><small class="text-xs text-slate-400 font-bold">اختر طالبًا أو أكثر من القائمة</small></span>
+                        </label>
+                    </div>
+                    <div class="border border-slate-100 rounded-2xl p-4">
+                        <input type="search" x-model="studentSearch" placeholder="ابحث بالاسم أو البريد الإلكتروني" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition" dir="auto">
+                        <div class="mt-3 max-h-56 overflow-y-auto divide-y divide-slate-50">
+                            @foreach($students as $student)
+                            <label x-show="!studentSearch || @js(mb_strtolower($student->name . ' ' . $student->email)) .includes(studentSearch.toLowerCase())" class="flex items-center gap-3 py-3 cursor-pointer">
+                                <input type="checkbox" name="student_ids[]" value="{{ $student->id }}" class="text-gold-600 rounded focus:ring-gold-500">
+                                <span class="min-w-0"><strong class="block text-sm font-bold text-slate-700 truncate">{{ $student->name }}</strong><small class="block text-xs text-slate-400 truncate" dir="ltr">{{ $student->email }}</small></span>
+                            </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <button type="submit" onclick="return confirm('سيتم إرسال الرسالة بالبريد حسب الاختيار المحدد. هل تريد المتابعة؟')" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">إرسال الرسالة</button>
+                </form>
+            </div>
+        </div>
     </div>
 
     {{-- مودال لقاء جديد --}}

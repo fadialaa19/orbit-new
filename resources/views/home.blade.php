@@ -407,7 +407,7 @@
 
                     <div class="bg-white border border-orange-100 rounded-2xl px-3 sm:px-5 py-3 min-w-[65px] sm:min-w-[82px] shadow-sm">
 
-                        <div class="text-2xl sm:text-3xl font-black grad-text" x-text="{{ $unit[0] === 'days' ? $unit[0] : 'String(' . $unit[0] . ').padStart(2,\\'0\\')' }}"></div>
+                        <div class="text-2xl sm:text-3xl font-black grad-text" x-text="{{ $unit[0] === 'days' ? 'days' : "String({$unit[0]}).padStart(2, '0')" }}"></div>
 
                         <div class="text-[10px] sm:text-xs text-slate-400 font-bold mt-1">{{ __($unit[1]) }}</div>
 

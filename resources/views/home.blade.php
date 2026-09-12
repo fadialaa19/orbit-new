@@ -75,11 +75,11 @@
             <img
                 src="{{ asset('assets/images/orbit-home-hero.jpg') }}"
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                class="absolute inset-0 w-full h-full object-cover object-left"
+                class="absolute inset-0 w-full h-full object-cover object-left {{ app()->getLocale() === 'en' ? 'scale-x-[-1]' : '' }}"
                 loading="eager"
                 decoding="async"
             >
-            <div class="absolute inset-0 bg-[linear-gradient(to_right,transparent_70%,#fff7ed_98%)] dark:bg-[linear-gradient(to_right,transparent_70%,#080d17_98%)]"></div>
+            <div class="absolute inset-0 {{ app()->getLocale() === 'en' ? 'bg-[linear-gradient(to_left,transparent_70%,#fff7ed_98%)] dark:bg-[linear-gradient(to_left,transparent_70%,#080d17_98%)]' : 'bg-[linear-gradient(to_right,transparent_70%,#fff7ed_98%)] dark:bg-[linear-gradient(to_right,transparent_70%,#080d17_98%)]' }}"></div>
 
             {{-- الأرقام فوق الكروت البيضا المرسومة أصلاً جوا الصورة نفسها (تحت
                  كل أيقونة) - المواقع نسبة مئوية من أبعاد الصورة الطبيعية،
@@ -87,19 +87,19 @@
                  تحت الأيقونة جوا الكرت ضيقة، لهيك النص صغير ومتلاصق (leading-none
                  بدون مسافة) وملتصق بأسفل الأيقونة مباشرة عشان ما يطلع برا الكرت.
                  لو تغيّرت الصورة لازم تتحدّث هاي المواقع من جديد. --}}
-            <div class="absolute pointer-events-none text-center leading-none" style="left:8.3%; top:25.5%; transform:translate(-50%,0);">
+            <div class="absolute pointer-events-none text-center leading-none" style="left:{{ app()->getLocale() === 'en' ? '91.7%' : '8.3%' }}; top:25.5%; transform:translate(-50%,0);">
                 <div class="text-sm xl:text-base font-black text-slate-800 leading-none">{{ $stats['scholarships'] > 1000 ? '+' . number_format($stats['scholarships']) : $stats['scholarships'] }}</div>
                 <div class="text-[8px] xl:text-[9px] font-bold text-slate-500 leading-none mt-0.5 whitespace-nowrap">{{ __('منحة متاحة') }}</div>
             </div>
-            <div class="absolute pointer-events-none text-center leading-none" style="left:8.1%; top:52.8%; transform:translate(-50%,0);">
+            <div class="absolute pointer-events-none text-center leading-none" style="left:{{ app()->getLocale() === 'en' ? '91.9%' : '8.1%' }}; top:52.8%; transform:translate(-50%,0);">
                 <div class="text-sm xl:text-base font-black text-slate-800 leading-none">{{ $stats['students'] > 1000 ? '+' . number_format($stats['students']) : $stats['students'] }}</div>
                 <div class="text-[8px] xl:text-[9px] font-bold text-slate-500 leading-none mt-0.5 whitespace-nowrap">{{ __('طالب استفادوا') }}</div>
             </div>
-            <div class="absolute pointer-events-none text-center leading-none" style="left:39.5%; top:27%; transform:translate(-50%,0);">
+            <div class="absolute pointer-events-none text-center leading-none" style="left:{{ app()->getLocale() === 'en' ? '60.5%' : '39.5%' }}; top:27%; transform:translate(-50%,0);">
                 <div class="text-sm xl:text-base font-black text-slate-800 leading-none">{{ $stats['universities'] > 1000 ? '+' . number_format($stats['universities']) : $stats['universities'] }}</div>
                 <div class="text-[8px] xl:text-[9px] font-bold text-slate-500 leading-none mt-0.5 whitespace-nowrap">{{ __('جامعة') }}</div>
             </div>
-            <div class="absolute pointer-events-none text-center leading-none" style="left:40.2%; top:52.5%; transform:translate(-50%,0);">
+            <div class="absolute pointer-events-none text-center leading-none" style="left:{{ app()->getLocale() === 'en' ? '59.8%' : '40.2%' }}; top:52.5%; transform:translate(-50%,0);">
                 <div class="text-sm xl:text-base font-black text-slate-800 leading-none">{{ $stats['countries'] }}+</div>
                 <div class="text-[8px] xl:text-[9px] font-bold text-slate-500 leading-none mt-0.5 whitespace-nowrap">{{ __('دولة') }}</div>
             </div>
@@ -108,7 +108,7 @@
     <div class="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 lg:pt-0 pb-8 lg:pb-0 lg:absolute lg:inset-0 lg:flex lg:items-start">
         <div class="relative grid lg:grid-cols-[.82fr_1.18fr] gap-8 lg:gap-8 xl:gap-12 items-start lg:pt-14 xl:pt-16 w-full">
 
-            <div data-aos="fade-up" data-aos-duration="900" class="relative z-10 text-right order-1">
+            <div data-aos="fade-up" data-aos-duration="900" class="relative z-10 {{ app()->getLocale() === 'en' ? 'text-left' : 'text-right' }} order-1">
                 <span class="inline-flex items-center gap-2 bg-white/90 dark:bg-navy-900/90 border border-orange-100 dark:border-navy-700 text-orange-600 px-5 py-2.5 rounded-full text-sm font-black shadow-sm mb-4 lg:mb-3">
                     <span>✦</span>
                     {{ __('منصة ذكية للمنح الدراسية') }}
@@ -162,7 +162,7 @@
                     <img
                         src="{{ asset('assets/images/orbit-home-hero-mobile.webp') }}"
                         alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
-                        class="w-full h-full object-cover block"
+                        class="w-full h-full object-cover block {{ app()->getLocale() === 'en' ? 'scale-x-[-1]' : '' }}"
                         loading="eager"
                         decoding="async"
                     >

@@ -558,5 +558,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('tickets/{ticket}/claim', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'claim'])->name('tickets.claim');
         Route::post('tickets/{ticket}/release', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'release'])->name('tickets.release');
         Route::post('tickets/{ticket}/submit', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'submit'])->name('tickets.submit');
+        Route::post('tickets/{ticket}/submit/undo', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'undoSubmission'])->name('tickets.submit.undo');
+        Route::delete('tickets/{ticket}/deliverables/{index}', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'deleteDeliverable'])->whereNumber('index')->name('tickets.deliverables.delete');
     });
 });

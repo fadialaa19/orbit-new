@@ -120,7 +120,11 @@ class AdminServiceTicketController extends Controller
             return back()->with('error', 'هذه التذكرة لم تعد بحالة "مراجعة" - ربما تم التعامل معها بالفعل من قبل شخص آخر.');
         }
 
-        $ticket->update(['status' => 'completed']);
+        if ($ticket->canUndoSubmission()) {
+            return back()->with('error', 'انتظر انتهاء مهلة تراجع الموظف (5 ثوانٍ) ثم راجع التسليم.');
+        }
+
+        $ticket->update(['status' => 'completed', 'undo_until' => null]);
 
         if ($ticket->service_price && $ticket->claimant) {
             $ticket->claimant->increment('balance', $ticket->service_price);
@@ -132,7 +136,7 @@ class AdminServiceTicketController extends Controller
     public function reject(Request $request, ServiceTicket $ticket)
     {
         $validated = $request->validate([
-            'admin_notes' => 'nullable|string|max:5000',
+            'rejection_reason' => 'required|string|max:5000',
             'deadline_at' => 'nullable|date',
         ]);
 
@@ -140,9 +144,16 @@ class AdminServiceTicketController extends Controller
             return back()->with('error', 'هذه التذكرة لم تعد بحالة "مراجعة" - ربما تم التعامل معها بالفعل من قبل شخص آخر.');
         }
 
+
+        if ($ticket->canUndoSubmission()) {
+            return back()->with('error', 'انتظر انتهاء مهلة تراجع الموظف (5 ثوانٍ) قبل إرجاع التذكرة.');
+        }
+
         $ticket->update([
             'status' => 'claimed',
-            'admin_notes' => $validated['admin_notes'] ?? $ticket->admin_notes,
+            'rejection_reason' => $validated['rejection_reason'],
+            'deadline_at' => $validated['deadline_at'] ?? $ticket->deadline_at,
+            'undo_until' => null,
         ]);
 
         return back()->with('success', 'تم إرجاع التذكرة للموظف لإعادة العمل عليها');

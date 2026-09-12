@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ServiceTicket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class StaffServiceTicketController extends Controller
 {
@@ -82,7 +83,7 @@ class StaffServiceTicketController extends Controller
         abort_unless($ticket->claimed_by === $member->id && $ticket->status === 'claimed', 403);
 
         $validated = $request->validate([
-            'deliverables' => 'required|array|min:1',
+            'deliverables' => 'nullable|array',
             'deliverables.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png,webp,zip|max:8192',
             'submission_note' => 'nullable|string|max:5000',
         ]);
@@ -92,8 +93,49 @@ class StaffServiceTicketController extends Controller
             $paths[] = $file->store('service-tickets/deliverables', 'public');
         }
 
-        $ticket->update(['status' => 'submitted', 'deliverable_paths' => $paths, 'submission_note' => $validated['submission_note'] ?? null]);
+        $ticket->update([
+            'status' => 'submitted',
+            'deliverable_paths' => $paths ?: null,
+            'submission_note' => $validated['submission_note'] ?? null,
+            'rejection_reason' => null,
+            'submitted_at' => now(),
+            'undo_until' => now()->addSeconds(5),
+        ]);
 
-        return back()->with('success', 'تم تسليم التذكرة! بتنتظر اعتماد الإدارة.');
+        return back()->with('success', 'تم إرسال التذكرة للمراجعة. يمكنك التراجع خلال 5 ثوانٍ.');
+    }
+
+    public function undoSubmission(ServiceTicket $ticket)
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless((int) $ticket->claimed_by === (int) $member->id, 403);
+
+        if (!$ticket->canUndoSubmission()) {
+            return back()->with('error', 'انتهت مهلة التراجع عن التسليم.');
+        }
+
+        $ticket->update([
+            'status' => 'claimed',
+            'submitted_at' => null,
+            'undo_until' => null,
+        ]);
+
+        return back()->with('success', 'تم التراجع عن التسليم ويمكنك تعديل الملفات أو الملاحظة.');
+    }
+
+    public function deleteDeliverable(ServiceTicket $ticket, int $index)
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless((int) $ticket->claimed_by === (int) $member->id, 403);
+        abort_if($ticket->status === 'completed', 422, 'لا يمكن حذف ملف من تذكرة مكتملة.');
+
+        $paths = array_values($ticket->deliverable_paths ?? []);
+        abort_unless(array_key_exists($index, $paths), 404);
+
+        Storage::disk('public')->delete($paths[$index]);
+        array_splice($paths, $index, 1);
+        $ticket->update(['deliverable_paths' => $paths ?: null]);
+
+        return back()->with('success', 'تم حذف ملف التسليم، ويمكنك رفع ملف بديل.');
     }
 }

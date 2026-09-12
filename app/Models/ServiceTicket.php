@@ -23,6 +23,9 @@ class ServiceTicket extends Model
         'claimed_by',
         'deliverable_paths',
         'submission_note',
+        'rejection_reason',
+        'submitted_at',
+        'undo_until',
         'created_by',
     ];
 
@@ -32,7 +35,16 @@ class ServiceTicket extends Model
             'service_price' => 'integer',
             'deliverable_paths' => 'array',
             'deadline_at' => 'datetime',
+            'submitted_at' => 'datetime',
+            'undo_until' => 'datetime',
         ];
+    }
+
+    public function canUndoSubmission(): bool
+    {
+        return $this->status === 'submitted'
+            && $this->undo_until !== null
+            && now()->lessThanOrEqualTo($this->undo_until);
     }
 
     // رقم تذكرة فريد قائم على الـ id نفسه، عشان يميّز تذاكر نفس الطالب عن بعضها.

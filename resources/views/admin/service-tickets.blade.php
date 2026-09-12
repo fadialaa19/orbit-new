@@ -84,16 +84,7 @@
                         <td class="p-5">
                             <span class="px-3 py-1.5 rounded-xl text-xs font-black bg-{{ $sColor }}-50 text-{{ $sColor }}-600 border border-{{ $sColor }}-100">{{ $sLabel }}</span>
                             @if($ticket->status === 'submitted')
-                                <div class="flex gap-1 mt-2">
-                                    <form action="{{ route('admin.service-tickets.approve', $ticket) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="text-[9px] font-black bg-emerald-100 text-emerald-600 px-2 py-1 rounded-lg hover:bg-emerald-200 transition">اعتماد</button>
-                                    </form>
-                                    <form action="{{ route('admin.service-tickets.reject', $ticket) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="text-[9px] font-black bg-rose-100 text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-200 transition">إرجاع للعمل</button>
-                                    </form>
-                                </div>
+                                <a href="{{ route('admin.service-tickets.show', $ticket) }}" class="inline-flex mt-2 text-[9px] font-black bg-purple-100 text-purple-700 px-2 py-1 rounded-lg hover:bg-purple-200 transition">فتح المراجعة والملفات</a>
                             @endif
                         </td>
                         <td class="p-5 text-xs font-bold text-slate-500">{{ $ticket->claimant->name ?? '— لم تُؤخذ بعد —' }}</td>

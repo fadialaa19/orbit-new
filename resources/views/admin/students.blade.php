@@ -125,7 +125,9 @@
                         </td>
                         <td class="px-6 py-4 text-sm font-bold text-slate-500">{{ $student->email }}</td>
                         <td class="px-6 py-4">
-                            @php($completion = $student->calculateProfileCompletion())
+                            @php
+                                $completion = $student->calculateProfileCompletion();
+                            @endphp
                             <div class="min-w-[110px]">
                                 <div class="flex justify-between text-[10px] font-black mb-1"><span class="text-slate-400">الملف</span><span class="text-gold-600">{{ $completion }}%</span></div>
                                 <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-l from-gold-500 to-orange-500 rounded-full" style="width: {{ $completion }}%"></div></div>

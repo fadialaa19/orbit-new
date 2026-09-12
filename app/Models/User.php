@@ -91,6 +91,7 @@ protected $fillable = [
         'achievements',
         'documents',
         'profile_completion',
+        'profile_completion_override',
         'xp',
         'xp_active_seconds',
         'xp_last_heartbeat_at',
@@ -235,40 +236,38 @@ protected $fillable = [
      */
     public function calculateProfileCompletion(): int
     {
-        $basicFields = [
-            'name', 'phone', 'birthdate', 'country', 'city',
-            'national_id', 'passport_number', 'avatar'
-        ];
-        
-        $requiredEducation = [
-            'high_school_name', 'high_school_country', 'high_school_year'
-        ];
-
-        $filled = 0;
-        $total = count($basicFields) + count($requiredEducation);
-
-        // Basic fields
-        foreach ($basicFields as $field) {
-            if (!empty($this->$field)) $filled++;
+        if ($this->profile_completion_override !== null) {
+            return min(100, max(0, (int) $this->profile_completion_override));
         }
 
-        // Required education
-        foreach ($requiredEducation as $field) {
-            if (!empty($this->$field)) $filled++;
-        }
+        // A fully completed profile without its photo is worth 40%. The photo
+        // is worth 9%, and the five required documents complete the last 51%.
+        $profileFields = [
+            'name', 'name_en', 'gender', 'phone', 'birthdate', 'country', 'city',
+            'national_id', 'passport_number', 'passport_country', 'passport_expiry',
+            'high_school_name', 'high_school_country', 'high_school_branch',
+            'high_school_year', 'high_school_gpa',
+        ];
+        $filledProfileFields = collect($profileFields)->filter(
+            fn (string $field) => filled($this->{$field})
+        )->count();
 
-        // Required documents (student_documents table). Optional documents
-        // (language cert, course cert, recommendation, intent letter) are
-        // intentionally excluded from this calculation - a student shouldn't
-        // be blocked from 100% just because they don't have optional papers.
+        $completion = (int) round(($filledProfileFields / count($profileFields)) * 40);
+        $completion += filled($this->getRawOriginal('avatar')) ? 9 : 0;
+
         $requiredDocKeys = ['passport', 'national_id', 'high_school_cert', 'birth_cert', 'cv'];
         $uploadedCategories = $this->documents()->pluck('category');
-
         $requiredDocsFilled = $uploadedCategories->intersect($requiredDocKeys)->unique()->count();
-        $filled += $requiredDocsFilled;
-        $total += count($requiredDocKeys);
+        $completion += match ($requiredDocsFilled) {
+            0 => 0,
+            1 => 10,
+            2 => 20,
+            3 => 30,
+            4 => 40,
+            default => 51,
+        };
 
-        return min(100, round(($filled / $total) * 100));
+        return min(100, $completion);
     }
 
     /**

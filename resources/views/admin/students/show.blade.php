@@ -62,7 +62,7 @@
                 @else
                     <span class="px-3 py-1 rounded-full text-[10px] font-black bg-rose-50 text-rose-500">إيميل غير مفعّل</span>
                 @endif
-                <span class="px-3 py-1 rounded-full text-[10px] font-black bg-gold-50 text-gold-600">نسبة اكتمال الملف: {{ $student->profile_completion ?? 0 }}%</span>
+                <form action="{{ route('admin.students.profile-completion', $student->id) }}" method="POST" class="flex items-center gap-2 bg-orange-50 border border-orange-100 rounded-xl px-2 py-1">@csrf @method('PATCH')<label class="text-[10px] font-black text-orange-700">اكتمال الملف</label><input type="number" name="profile_completion_override" min="0" max="100" value="{{ $student->profile_completion_override }}" placeholder="{{ $student->calculateProfileCompletion() }}" class="w-16 bg-white border border-orange-200 rounded-lg px-2 py-1 text-xs font-black outline-none" title="اتركه فارغاً للحساب التلقائي"><span class="text-xs font-black text-orange-600">%</span><button class="text-[10px] bg-orange-600 text-white px-2.5 py-1 rounded-lg font-black">حفظ</button></form>
                 <span class="px-3 py-1 rounded-full text-[10px] font-black bg-navy-100 text-navy-700">⚡ {{ $student->xp ?? 0 }} XP</span>
             </div>
         </div>
@@ -270,7 +270,7 @@
             <form action="{{ route('admin.students.documents.upload', $student->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-stretch gap-3">
                 @csrf
                 <input type="text" name="label" required placeholder="اسم المستند (مثال: قبول جامعي)" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500">
-                <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-xs font-bold">
+                <select name="category" class="bg-slate-50 border-0 rounded-2xl px-3 py-3 text-xs font-bold"><option value="">مستند إضافي</option><option value="passport">جواز السفر</option><option value="national_id">الهوية الشخصية</option><option value="high_school_cert">شهادة الثانوية</option><option value="birth_cert">شهادة الميلاد</option><option value="cv">السيرة الذاتية</option></select><input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-xs font-bold">
                 <button type="submit" class="bg-navy-900 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-navy-800 transition shrink-0">رفع المستند</button>
             </form>
             <p class="text-[10px] text-slate-400 mt-2">المستندات المرفوعة من الأدمن تُعتبر مقبولة تلقائياً.</p>

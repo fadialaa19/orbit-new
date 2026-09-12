@@ -378,7 +378,7 @@ class StudentDashboardController extends Controller
         $validated = $request->validate([
             'label' => 'required|string|max:100',
             'category' => 'nullable|string|max:50',
-            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
         ]);
 
         $path = $request->file('file')->store('documents', 'public');
@@ -453,6 +453,7 @@ class StudentDashboardController extends Controller
         } catch (\Throwable $e) {
         }
         $document->delete();
+        $this->refreshProfileCompletionAndReferral();
 
         return redirect()->route('dashboard.profile')->with('success', 'تم حذف المستند بنجاح');
     }

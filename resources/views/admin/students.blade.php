@@ -6,7 +6,8 @@
 @section('content')
 <div x-data="{ 
     addModal: {{ request()->routeIs('*.create') ? 'true' : 'false' }}, 
-    editModal: false, 
+    editModal: false,
+    exportModal: false,
     currentUser: {} 
 }" class="max-w-full mx-auto">
     
@@ -28,10 +29,10 @@
         </div>
         <div class="flex items-center gap-3">
             @if(auth()->user()->role === 'super_admin' || in_array('export-reports', auth()->user()->permissions ?? []))
-            <a href="{{ route('admin.dashboard.export-students') }}" class="bg-white text-slate-700 border border-slate-200 px-6 py-3 rounded-2xl font-black text-sm shadow-sm hover:bg-slate-50 hover:-translate-y-0.5 transition-all flex items-center gap-2">
-                <svg class="w-4 h-4 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <button type="button" @click="exportModal = true" class="bg-white text-slate-700 border border-slate-200 px-6 py-3 rounded-2xl font-black text-sm shadow-sm hover:bg-orange-50 hover:border-orange-200 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 تصدير التقارير
-            </a>
+            </button>
             @endif
             <button @click="addModal = true" class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm shadow-lg shadow-gold-100 hover:bg-gold-700 hover:-translate-y-0.5 transition-all flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
@@ -73,9 +74,22 @@
 
     <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
         <div class="p-6 border-b border-slate-50">
-            <form action="{{ route('admin.students.index') }}" method="GET" class="relative max-w-sm">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="ابحث عن اسم، بريد..." class="w-full bg-slate-50 border border-slate-100 focus:bg-white focus:border-gold-300 rounded-xl px-10 py-2.5 text-xs font-bold transition-all outline-none">
-                <svg class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <form action="{{ route('admin.students.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_220px_auto] gap-3 items-center">
+                <div class="relative">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="ابحث بالاسم أو البريد أو المعرّف..." class="w-full bg-slate-50 border border-slate-100 focus:bg-white focus:border-orange-300 rounded-xl px-10 py-2.5 text-xs font-bold transition-all outline-none">
+                    <svg class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <select name="account_state" class="bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-orange-300">
+                    <option value="">كل حالات الحساب</option>
+                    <option value="active" @selected(request('account_state') === 'active')>نشط ومفعّل</option>
+                    <option value="pending" @selected(request('account_state') === 'pending')>بانتظار المراجعة</option>
+                    <option value="inactive" @selected(request('account_state') === 'inactive')>غير نشط</option>
+                    <option value="unverified" @selected(request('account_state') === 'unverified')>بحاجة لتفعيل البريد</option>
+                </select>
+                <div class="flex gap-2">
+                    <button class="bg-orange-600 text-white px-5 py-2.5 rounded-xl text-xs font-black">تطبيق</button>
+                    @if(request()->hasAny(['search', 'account_state']))<a href="{{ route('admin.students.index') }}" class="bg-slate-100 text-slate-500 px-4 py-2.5 rounded-xl text-xs font-black">مسح</a>@endif
+                </div>
             </form>
         </div>
 
@@ -159,6 +173,19 @@
         </div>
         <div class="p-6 bg-slate-50/50 border-t border-slate-50">
             {{ $students->links() }}
+        </div>
+    </div>
+
+    <div x-show="exportModal" x-cloak class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div @click.outside="exportModal = false" class="bg-white w-full max-w-2xl rounded-[2rem] p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5"><div><h2 class="text-xl font-black text-slate-900">اختيار بيانات التقرير</h2><p class="text-xs text-slate-400 mt-1">سيحتوي ملف CSV على الحقول المحددة فقط.</p></div><button type="button" @click="exportModal = false" class="text-slate-400 text-xl">×</button></div>
+            <form action="{{ route('admin.dashboard.export-students') }}" method="GET">
+                @php $exportFields = ['id'=>'معرّف الطالب','name'=>'الاسم','name_en'=>'الاسم بالإنجليزية','email'=>'البريد الإلكتروني','phone'=>'الهاتف','status'=>'حالة الحساب','profile_completion'=>'اكتمال الملف','country'=>'الدولة','city'=>'المدينة','national_id'=>'رقم الهوية','passport_number'=>'رقم الجواز','degree'=>'الدرجة العلمية','field_of_study'=>'مجال الدراسة','university'=>'الجامعة','graduation_year'=>'سنة التخرج','xp'=>'نقاط XP','created_at'=>'تاريخ التسجيل']; @endphp
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    @foreach($exportFields as $key => $label)<label class="flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs font-bold cursor-pointer hover:border-orange-200"><input type="checkbox" name="fields[]" value="{{ $key }}" @checked(in_array($key, ['name','email'])) class="accent-orange-600">{{ $label }}</label>@endforeach
+                </div>
+                <div class="flex gap-3 mt-6"><button type="submit" class="flex-1 bg-orange-600 text-white py-3 rounded-xl font-black text-sm">تصدير الحقول المحددة</button><a href="{{ route('admin.dashboard.export-students') }}" class="px-5 py-3 bg-slate-100 text-slate-600 rounded-xl font-black text-sm">التقرير الكامل</a></div>
+            </form>
         </div>
     </div>
 

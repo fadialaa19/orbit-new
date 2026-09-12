@@ -23,13 +23,13 @@
     --color-navy-100: #E8EBF5;
 
     /* ذهبي: أزرار CTA، حالات نشطة، تمييز (يحل محل indigo/purple بالكامل) */
-    --color-gold-700: #C97A3D;
-    --color-gold-600: #DB8A47;
-    --color-gold-500: #E8935B;
-    --color-gold-400: #F0A468;
-    --color-gold-300: #F5A855;
-    --color-gold-100: #FCEEDF;
-    --color-gold-50: #FEF6EC;
+    --color-gold-700: #C2410C;
+    --color-gold-600: #EA580C;
+    --color-gold-500: #F97316;
+    --color-gold-400: #FB923C;
+    --color-gold-300: #FDBA74;
+    --color-gold-100: #FFEDD5;
+    --color-gold-50: #FFF7ED;
     --color-cream-50: #FFF8EF;
 }
 

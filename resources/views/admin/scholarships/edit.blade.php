@@ -69,6 +69,7 @@
                             <div>
                                 <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">الجامعة</label>
                                 <input type="text" name="university" value="{{ old('university', $scholarship->university) }}" required class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none">
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 mt-4 block">رابط موقع الجامعة (اختياري)</label><input type="url" name="university_url" value="{{ old('university_url', $scholarship->university_url) }}" dir="ltr" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none text-left">
                             </div>
                         </div>
 

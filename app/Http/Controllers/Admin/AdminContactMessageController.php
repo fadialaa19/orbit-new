@@ -25,6 +25,13 @@ class AdminContactMessageController extends Controller
         return back()->with('success', 'تم تحديث حالة الرسالة');
     }
 
+    public function destroyAll()
+    {
+        $deleted = ContactMessage::query()->delete();
+
+        return back()->with('success', "تم حذف جميع رسائل التواصل ({$deleted})");
+    }
+
     public function destroy(ContactMessage $contactMessage)
     {
         $contactMessage->delete();

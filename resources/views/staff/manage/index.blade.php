@@ -155,6 +155,7 @@
                                     </form>
                                     <button @click="rejectModal = true; rejectTaskId = {{ $task->id }}" class="px-4 py-1.5 bg-rose-500 text-white rounded-lg text-[10px] font-black hover:bg-rose-600 shadow-sm transition-all">رفض</button>
                                 @endif
+                                @if($task->status !== 'approved')<form action="{{ route('staff.manage.remind', $task) }}" method="POST" class="inline">@csrf<button type="submit" class="px-3 py-1.5 bg-orange-50 text-orange-600 rounded-lg text-[10px] font-black" title="إرسال تذكير بالبريد">🔔 تذكير</button></form>@endif
                                 <form action="{{ route('staff.manage.destroy', $task) }}" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد من حذف هذه المهمة نهائياً؟');">
                                     @csrf
                                     @method('DELETE')

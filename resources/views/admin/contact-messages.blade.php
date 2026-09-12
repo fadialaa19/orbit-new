@@ -19,9 +19,12 @@
             <h1 class="text-2xl font-black text-slate-900">رسائل اتصل بنا</h1>
             <p class="text-xs font-bold text-slate-400 mt-1">رسائل من صفحة "تواصل معنا" العامة بالموقع</p>
         </div>
+        <div class="flex items-center gap-3">
+            @if($messages->total() > 0)<form action="{{ route('admin.contact-messages.destroy-all') }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف جميع رسائل التواصل نهائياً؟')">@csrf @method('DELETE')<button class="px-4 py-2 bg-rose-50 text-rose-600 border border-rose-100 rounded-2xl text-xs font-black">حذف كل الرسائل</button></form>@endif
         @if($pendingCount > 0)
             <span class="px-4 py-2 bg-rose-50 text-rose-600 border border-rose-100 rounded-2xl text-xs font-black">{{ $pendingCount }} رسالة بانتظار المراجعة</span>
         @endif
+        </div>
     </div>
 
     <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">

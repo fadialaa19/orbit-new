@@ -70,6 +70,7 @@ class AdminScholarshipController extends Controller
         'title_en' => 'required|string|max:255',
         'country' => 'required|string',
         'university' => 'required|string',
+        'university_url' => 'nullable|url|max:2000',
         'deadline' => 'required|date',
         'description' => 'nullable|string',
         'overview' => 'nullable|string',
@@ -233,6 +234,7 @@ public function update(Request $request, Scholarship $scholarship)
         'title_en' => 'required|string|max:255',
         'country' => 'required|string',
         'university' => 'required|string',
+        'university_url' => 'nullable|url|max:2000',
         'deadline' => 'required|date',
         'description' => 'nullable|string',
         'overview' => 'nullable|string',
@@ -359,8 +361,40 @@ public function update(Request $request, Scholarship $scholarship)
         return redirect()->route('admin.scholarships.index')->with('success', 'تم حذف المنحة بنجاح!');
     }
 
-    public function generateAllSections(Request $request)
+    public function trash()
     {
+        $scholarships = Scholarship::onlyTrashed()->latest('deleted_at')->paginate(20);
+        return view('admin.scholarships.trash', compact('scholarships'));
+    }
+
+    public function deleteExpired()
+    {
+        $expired = Scholarship::whereNotNull('deadline')->where('deadline', '<', now()->startOfDay())->get();
+        $count = $expired->count();
+        foreach ($expired as $scholarship) $scholarship->delete();
+        return back()->with('success', "تم نقل {$count} منحة منتهية فقط إلى السلة");
+    }
+
+    public function restore($id)
+    {
+        Scholarship::onlyTrashed()->findOrFail($id)->restore();
+        return back()->with('success', 'تمت استعادة المنحة');
+    }
+
+    public function forceDelete($id)
+    {
+        Scholarship::onlyTrashed()->findOrFail($id)->forceDelete();
+        return back()->with('success', 'تم حذف المنحة نهائيًا');
+    }
+
+    public function emptyTrash()
+    {
+        $count = Scholarship::onlyTrashed()->count();
+        Scholarship::onlyTrashed()->forceDelete();
+        return back()->with('success', "تم حذف {$count} منحة نهائيًا من السلة");
+    }
+
+    public function generateAllSections(Request $request)    {
         $request->validate([
             'title_ar' => 'required|string|max:255',
             'university' => 'required|string|max:255',

@@ -90,6 +90,7 @@ class AdminSettingsController extends Controller
             'campaign_banner_button_text' => 'nullable|string|max:100',
             'campaign_banner_button_url' => 'nullable|string|max:500',
             'campaign_banner_xp_gift' => 'nullable|integer|min:1|max:100000',
+            'campaign_banner_enabled' => 'nullable|boolean',
         ]);
         $setting->campaign_banner_headline = $request->campaign_banner_headline;
         $setting->campaign_banner_target_at = $request->campaign_banner_target_at;
@@ -98,6 +99,7 @@ class AdminSettingsController extends Controller
         $setting->campaign_banner_button_text = $request->campaign_banner_button_text;
         $setting->campaign_banner_button_url = $request->campaign_banner_button_url;
         $setting->campaign_banner_xp_gift = $request->campaign_banner_xp_gift;
+        $setting->campaign_banner_enabled = $request->boolean('campaign_banner_enabled');
 
         // 4. تحديث مصفوفة بوابات الدفع بشكل آمن ودقيق
         $gateways = $request->payment_gateways ?? [];

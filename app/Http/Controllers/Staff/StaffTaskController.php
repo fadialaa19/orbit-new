@@ -94,6 +94,9 @@ class StaffTaskController extends Controller
         ]);
 
         if ($request->hasFile('submission_file')) {
+            if ($task->submission_file) {
+                \Storage::disk('public')->delete($task->submission_file);
+            }
             $validated['submission_file'] = $request->file('submission_file')->store('staff_tasks', 'public');
         }
 
@@ -117,8 +120,16 @@ class StaffTaskController extends Controller
         return redirect()->route('staff.tasks.show', $task)->with('success', 'تم تسليم المهمة، بانتظار مراجعة المدير.');
     }
 
-    public function startWork(StaffTask $task)
+    public function deleteSubmissionFile(StaffTask $task)
     {
+        $this->abortUnlessOwner($task);
+        abort_if($task->status === 'approved', 422, 'لا يمكن حذف ملف مهمة معتمدة.');
+        if ($task->submission_file) \Storage::disk('public')->delete($task->submission_file);
+        $task->update(['submission_file' => null]);
+        return back()->with('success', 'تم حذف ملف التسليم ويمكنك رفع ملف بديل.');
+    }
+
+    public function startWork(StaffTask $task)    {
         $this->abortUnlessOwner($task);
 
         if ($task->status === 'pending') {

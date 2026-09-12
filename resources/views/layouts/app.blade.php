@@ -362,6 +362,7 @@
                         <li><a href="{{ route('guest.announcements.index') }}" class="hover:text-orange-400 transition">{{ __('الإعلانات') }}</a></li>
                     @endif
                     <li><a href="{{ route('guest.contact') }}" class="hover:text-orange-400 transition">{{ __('تواصل معنا') }}</a></li>
+                    <li><a href="{{ route('guest.privacy-policy') }}" class="hover:text-orange-400 transition">سياسة الخصوصية وشروط الاستخدام</a></li>
                     <li><a href="{{ route('login') }}" class="hover:text-orange-400 transition">{{ __('تسجيل الدخول') }}</a></li>
                     <li><a href="{{ route('register') }}" class="hover:text-orange-400 transition">{{ __('إنشاء حساب') }}</a></li>
                 </ul>

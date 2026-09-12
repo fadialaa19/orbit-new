@@ -43,8 +43,12 @@ class AdminDashboardController extends Controller
     /**
      * تصدير تقرير CSV بكامل بيانات الطلاب - للمدير العام فقط.
      */
-    public function exportStudentsReport()
+    public function exportStudentsReport(Request $request)
     {
+        if ($request->filled('fields')) {
+            return $this->exportSelectedStudentFields($request);
+        }
+
         $filename = 'students-full-report-' . now()->format('Y-m-d') . '.csv';
 
         // تصنيفات المستندات الثابتة (نفس المفاتيح المستخدمة بلوحة الطالب
@@ -148,7 +152,7 @@ class AdminDashboardController extends Controller
                             $student->master_degree ?: $na,
                             $student->master_year ?: $na,
                             $student->master_gpa ?: $na,
-                            ($student->profile_completion ?? 0) . '%',
+                            $student->calculateProfileCompletion() . '%',
                             $student->xp ?? 0,
                             $student->level ?? 1,
                             $student->status ?: $na,
@@ -168,8 +172,33 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    public function getLatestNotifications()
-{
+    private function exportSelectedStudentFields(Request $request)
+    {
+        $definitions = [
+            'id' => ['المعرف', fn ($s) => '#ORB-' . $s->id], 'name' => ['الاسم', fn ($s) => $s->name],
+            'name_en' => ['الاسم بالإنجليزية', fn ($s) => $s->name_en], 'email' => ['البريد الإلكتروني', fn ($s) => $s->email],
+            'phone' => ['الهاتف', fn ($s) => $s->phone], 'status' => ['حالة الحساب', fn ($s) => $s->status],
+            'profile_completion' => ['نسبة اكتمال الملف', fn ($s) => $s->calculateProfileCompletion() . '%'],
+            'country' => ['الدولة', fn ($s) => $s->country], 'city' => ['المدينة', fn ($s) => $s->city],
+            'national_id' => ['رقم الهوية', fn ($s) => $s->national_id], 'passport_number' => ['رقم جواز السفر', fn ($s) => $s->passport_number],
+            'degree' => ['الدرجة العلمية', fn ($s) => $s->degree], 'field_of_study' => ['مجال الدراسة', fn ($s) => $s->field_of_study],
+            'university' => ['الجامعة', fn ($s) => $s->university], 'graduation_year' => ['سنة التخرج', fn ($s) => $s->graduation_year],
+            'xp' => ['نقاط XP', fn ($s) => $s->xp], 'created_at' => ['تاريخ التسجيل', fn ($s) => $s->created_at?->format('Y-m-d')],
+        ];
+        $fields = collect($request->input('fields', []))->filter(fn ($field) => isset($definitions[$field]))->unique()->values()->all();
+        abort_if(empty($fields), 422, 'يجب اختيار حقل واحد على الأقل للتصدير.');
+        $filename = 'students-selected-report-' . now()->format('Y-m-d') . '.csv';
+        return response()->stream(function () use ($definitions, $fields) {
+            $handle = fopen('php://output', 'w'); fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, array_map(fn ($field) => $definitions[$field][0], $fields));
+            User::where('role', 'student')->orderBy('name')->chunk(200, function ($students) use ($handle, $definitions, $fields) {
+                foreach ($students as $student) fputcsv($handle, array_map(fn ($field) => $definitions[$field][1]($student) ?? '', $fields));
+            });
+            fclose($handle);
+        }, 200, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => "attachment; filename=\"{$filename}\""]);
+    }
+
+    public function getLatestNotifications(){
     // نجلب آخر 5 إشعارات للمدير المسجل دخوله
     $notifications = auth()->user()->notifications()->take(5)->get()->map(function($n) {
         return [

@@ -27,7 +27,7 @@ class DocumentController extends Controller
         $validated = $request->validate([
             'label' => 'required|string|max:100',
             'category' => 'nullable|string|max:50',
-            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
         ]);
 
         $user = $request->user();
@@ -90,6 +90,7 @@ class DocumentController extends Controller
         } catch (\Throwable $e) {
         }
         $document->delete();
+        $this->refreshProfileCompletionAndReferral($request->user());
 
         return response()->json(['message' => 'تم حذف المستند بنجاح']);
     }

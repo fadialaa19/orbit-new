@@ -321,6 +321,7 @@
                 <span class="w-8 h-8 bg-gold-100 text-gold-600 rounded-lg flex items-center justify-center text-sm">📣</span>
                 بانر الحملة بالصفحة الرئيسية
             </h2>
+            <label class="flex items-center justify-between gap-4 bg-orange-50 border border-orange-100 rounded-2xl p-4 mb-5 cursor-pointer"><span><strong class="block text-sm text-orange-800">إظهار بانر الحملة</strong><span class="text-xs text-orange-600">يمكن إخفاؤه دون حذف محتواه.</span></span><span><input type="hidden" name="campaign_banner_enabled" value="0"><input type="checkbox" name="campaign_banner_enabled" value="1" @checked($setting->campaign_banner_enabled ?? true) class="w-5 h-5 accent-orange-600"></span></label>
             <p class="text-xs font-bold text-slate-400 mb-6">
                 يظهر تلقائياً تحت الهيرو سكشن بالصفحة الرئيسية إذا عبّيت "عنوان البانر" بالأسفل، ويختفي تلقائياً لو تركته فاضي - بدون أي مفتاح تفعيل/إيقاف منفصل.
                 لو حددت "موعد العد التنازلي" وكان لسا ما وصل، بيظهر عداد تنازلي بالعنوان الأول؛ ولما ينتهي (أو لو ما حددت موعد أصلاً)، بيظهر العنوان والنص والزر اللي بالأسفل مباشرة.

@@ -14,6 +14,15 @@ class AdminStudentController extends Controller
     {
         return [
             'students' => User::where('role', 'student')
+                ->when(request('account_state'), function ($q, $state) {
+                    match ($state) {
+                        'active' => $q->where('status', 'active')->whereNotNull('email_verified_at'),
+                        'inactive' => $q->where('status', 'inactive'),
+                        'pending' => $q->where('status', 'pending'),
+                        'unverified' => $q->whereNull('email_verified_at'),
+                        default => null,
+                    };
+                })
                 ->when(request('search'), function ($q) {
                     $search = request('search');
                     // بيقبل البحث بالمعرف بأي صيغة: 233 أو ORB-233 أو #ORB-233 -
@@ -34,7 +43,8 @@ class AdminStudentController extends Controller
                     });
                 })
                 ->latest()
-                ->paginate(12),
+                ->paginate(12)
+                ->withQueryString(),
             
             'stats' => [
                 'total' => User::where('role', 'student')->count(),
@@ -62,8 +72,23 @@ class AdminStudentController extends Controller
         return view('admin.students.show', compact('student', 'documents'));
     }
 
-    public function updateDocumentStatus(Request $request, $studentId, \App\Models\StudentDocument $document)
+    public function updateProfileCompletion(Request $request, $studentId)
     {
+        $student = User::where('role', 'student')->findOrFail($studentId);
+        $validated = $request->validate([
+            'profile_completion_override' => 'nullable|integer|min:0|max:100',
+        ]);
+
+        $student->profile_completion_override = $validated['profile_completion_override'] ?? null;
+        $student->profile_completion = $student->calculateProfileCompletion();
+        $student->save();
+
+        return back()->with('success', $student->profile_completion_override === null
+            ? 'تمت إعادة نسبة اكتمال الملف إلى الحساب التلقائي'
+            : 'تم تعديل نسبة اكتمال الملف بنجاح');
+    }
+
+    public function updateDocumentStatus(Request $request, $studentId, \App\Models\StudentDocument $document)    {
         abort_unless((int) $document->user_id === (int) $studentId, 404);
 
         $validated = $request->validate([
@@ -89,17 +114,22 @@ class AdminStudentController extends Controller
 
         $validated = $request->validate([
             'label' => 'required|string|max:100',
-            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:10240',
+            'category' => 'nullable|in:passport,national_id,high_school_cert,birth_cert,cv,language_cert,courses_cert,recommendation,intent_letter',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
         ]);
 
         $path = $request->file('file')->store('documents', 'public');
 
         \App\Models\StudentDocument::create([
             'user_id' => $student->id,
+            'category' => $validated['category'] ?? null,
             'label' => $validated['label'],
             'file_path' => $path,
             'status' => 'approved',
         ]);
+
+        $student->profile_completion = $student->calculateProfileCompletion();
+        $student->save();
 
         return redirect()->back()->with('success', 'تم رفع المستند بنجاح');
     }
@@ -118,6 +148,9 @@ class AdminStudentController extends Controller
             }
         }
         $document->delete();
+        $student = User::findOrFail($studentId);
+        $student->profile_completion = $student->calculateProfileCompletion();
+        $student->save();
 
         return redirect()->back()->with('success', 'تم حذف المستند بنجاح');
     }

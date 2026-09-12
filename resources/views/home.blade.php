@@ -32,7 +32,7 @@
     .orbit-bubble-delay-3 { animation-delay: -4.8s; }
 </style>
 
-@if($setting->campaign_banner_headline || $setting->campaign_banner_expired_title)
+@if(($setting->campaign_banner_enabled ?? true) && ($setting->campaign_banner_headline || $setting->campaign_banner_expired_title))
 <script>
     function campaignBanner() {
         return {
@@ -225,7 +225,7 @@
 </section>
 
 {{-- ========================= CAMPAIGN ========================= --}}
-@if($setting->campaign_banner_headline || $setting->campaign_banner_expired_title)
+@if(($setting->campaign_banner_enabled ?? true) && ($setting->campaign_banner_headline || $setting->campaign_banner_expired_title))
 @php
     $campaignButtonUrl = $setting->campaign_banner_button_url ?: route('register', $setting->campaign_banner_xp_gift ? ['campaign_gift' => 1] : []);
 @endphp
@@ -400,7 +400,7 @@
 </section>
 
 {{-- ========================= SUCCESS STORIES ========================= --}}
-<section dir="rtl" class="py-24 px-6 bg-white dark:bg-navy-900">
+<section dir="rtl" class="py-24 px-6 bg-white dark:bg-navy-900" x-data="{ activeStory: 0 }">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-14">
             <span class="text-orange-500 font-black text-base">{{ __('تجارب حقيقية') }}</span>
@@ -408,9 +408,9 @@
             <p class="text-slate-500 dark:text-navy-300 mt-4">{{ __('طلاب حققوا أحلامهم وانطلقوا نحو العالمية') }}</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="relative">
             @forelse($testimonials as $index => $testimonial)
-            <article data-aos="fade-up" data-aos-delay="{{ $index * 120 }}" class="bg-slate-50/70 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 rounded-3xl p-7 hover:shadow-xl transition-all duration-300">
+            <article x-show="activeStory === {{ $index }}" x-cloak x-transition.opacity class="max-w-3xl mx-auto bg-slate-50/70 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 rounded-3xl p-7 shadow-sm">
                 <div class="flex items-center gap-4 mb-5">
                     <img src="{{ $testimonial->avatar ?: 'https://ui-avatars.com/api/?name=' . urlencode($testimonial->name) . '&background=f97316&color=fff&size=160' }}" class="w-14 h-14 rounded-2xl object-cover" alt="{{ $testimonial->name }}" loading="lazy">
                     <div>
@@ -428,6 +428,7 @@
             </div>
             @endforelse
         </div>
+        @if($testimonials->count() > 1)<div class="flex justify-center flex-wrap gap-2 mt-7" aria-label="التنقل بين قصص النجاح">@foreach($testimonials as $index => $testimonial)<button type="button" @click="activeStory = {{ $index }}" :class="activeStory === {{ $index }} ? 'w-8 bg-orange-500' : 'w-2.5 bg-orange-200 hover:bg-orange-300'" class="h-2.5 rounded-full transition-all" aria-label="قصة {{ $index + 1 }}"></button>@endforeach</div>@endif
     </div>
 </section>
 

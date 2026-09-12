@@ -6,10 +6,11 @@ use App\Services\TranslationService;
 use App\Traits\ResolvesImageUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Scholarship extends Model
 {
-    use HasFactory, ResolvesImageUrl;
+    use HasFactory, ResolvesImageUrl, SoftDeletes;
 
     protected $fillable = [
 'title_ar',
@@ -21,6 +22,7 @@ class Scholarship extends Model
         'logo_image',
         'country',
         'university',
+        'university_url',
         'deadline',
         'description',
         'overview',

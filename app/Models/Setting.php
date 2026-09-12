@@ -43,6 +43,7 @@ class Setting extends Model
         'campaign_banner_button_text',
         'campaign_banner_button_url',
         'campaign_banner_xp_gift',
+        'campaign_banner_enabled',
     ];
 
     protected $casts = [
@@ -60,6 +61,7 @@ class Setting extends Model
         'meets_enabled' => 'boolean',
         'qr_login_enabled' => 'boolean',
         'campaign_banner_target_at' => 'datetime',
+        'campaign_banner_enabled' => 'boolean',
     ];
 
     public static function get($key, $default = null)

@@ -31,6 +31,7 @@ class GuestAnnouncementController extends Controller
     {
         abort_unless(Setting::get('announcements_enabled', true), 404);
         abort_unless($announcement->is_active, 404);
+        abort_if($announcement->registration_deadline?->isPast(), 404);
 
         $announcement->increment('views_count');
 

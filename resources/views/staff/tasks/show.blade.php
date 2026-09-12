@@ -54,7 +54,7 @@
         </div>
 
         @if($task->description)
-            <p class="text-sm text-slate-600 font-bold leading-relaxed">{{ $task->description }}</p>
+            <p class="text-sm text-slate-600 font-bold leading-relaxed whitespace-pre-wrap">{{ $task->description }}</p>
         @endif
 
         @if($task->attachment_path)
@@ -82,7 +82,7 @@
         @if($task->rejection_reason)
             <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4">
                 <p class="text-rose-600 font-black text-xs mb-1">ملاحظات المدير على التسليم السابق:</p>
-                <p class="text-rose-700 text-sm font-bold">{{ $task->rejection_reason }}</p>
+                <p class="text-rose-700 text-sm font-bold whitespace-pre-wrap">{{ $task->rejection_reason }}</p>
             </div>
         @endif
 
@@ -93,8 +93,16 @@
             </form>
         @endif
 
+        @if($isOwner && $task->status === 'in_progress' && $task->submission_file)
+            @php $previousSubmissionUrl = \Storage::disk('public')->url($task->submission_file); @endphp
+            <div class="bg-orange-50 border border-orange-100 rounded-2xl p-4 flex flex-wrap items-center gap-3">
+                <span class="text-xs font-black text-orange-700">ملف التسليم السابق محفوظ بعد الإرجاع</span>
+                <a href="{{ $previousSubmissionUrl }}" target="_blank" download class="text-xs font-black underline">تحميل الملف</a>
+                <form action="{{ route('staff.tasks.submission-file.delete', $task) }}" method="POST" onsubmit="return confirm('حذف ملف التسليم السابق؟')">@csrf @method('DELETE')<button class="text-xs font-black text-rose-600">حذف ورفع بديل</button></form>
+            </div>
+        @endif
         @if($isOwner && in_array($task->status, ['pending', 'in_progress']))
-            <form action="{{ route('staff.tasks.submit', $task) }}" method="POST" enctype="multipart/form-data" class="space-y-4 border-t border-slate-100 pt-6">
+            <form action="{{ route('staff.tasks.submit', $task) }}" method="POST" enctype="multipart/form-data" class="space-y-4 border-t border-slate-100 pt-6" x-data="{ waiting: false, seconds: 5, timer: null, queue(event) { if (this.waiting) return; this.waiting = true; this.seconds = 5; this.timer = setInterval(() => { this.seconds--; if (this.seconds <= 0) { clearInterval(this.timer); event.target.submit(); } }, 1000); }, cancel() { clearInterval(this.timer); this.waiting = false; this.seconds = 5; } }" @submit.prevent="queue($event)">
                 @csrf
                 <h3 class="font-black text-slate-800">تسليم المهمة</h3>
                 <div>
@@ -110,7 +118,8 @@
                     <input type="url" name="submission_link" placeholder="https://..." dir="ltr" class="w-full bg-slate-50 border-0 rounded-2xl p-3 text-slate-700 font-bold text-xs">
                     <p class="text-[10px] text-slate-400 mt-1">يُفضّل رفع الملف مباشرة على الموقع بدل رابط خارجي، حتى يُحسب وقت شغلك عالموقع.</p>
                 </div>
-                <button type="submit" class="w-full bg-gold-600 hover:bg-gold-700 text-white py-3.5 rounded-2xl font-black text-sm transition">تسليم المهمة للمراجعة</button>
+                <div x-show="waiting" x-cloak class="flex items-center justify-between gap-3 bg-orange-50 border border-orange-200 rounded-2xl p-3"><span class="text-xs font-black text-orange-700">سيتم الإرسال خلال <span x-text="seconds"></span> ثوانٍ</span><button type="button" @click="cancel()" class="px-4 py-2 bg-white border border-orange-200 text-orange-700 rounded-xl text-xs font-black">إلغاء الإرسال</button></div>
+                <button x-show="!waiting" type="submit" class="w-full bg-gold-600 hover:bg-gold-700 text-white py-3.5 rounded-2xl font-black text-sm transition">تسليم المهمة للمراجعة</button>
             </form>
         @endif
 
@@ -149,7 +158,8 @@
                         <div x-show="rejecting" x-cloak class="w-full">
                             <form action="{{ route('staff.manage.reject', $task) }}" method="POST" class="flex gap-2">
                                 @csrf
-                                <input type="text" name="rejection_reason" required placeholder="سبب الرفض / ملاحظات" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold">
+                                <textarea name="rejection_reason" rows="3" required placeholder="سبب الرفض / ملاحظات" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold">
+                                </textarea>
                                 <button type="submit" class="bg-rose-600 text-white px-5 py-3 rounded-2xl font-black text-sm hover:bg-rose-700 transition">تأكيد</button>
                             </form>
                         </div>

@@ -92,7 +92,7 @@
                             </span>
                             <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-navy-100 order-1 sm:order-2">{{ $scholarship->localized('title_ar') }}</h1>
                         </div>
-                        <p class="text-slate-400 dark:text-navy-300 font-bold mb-8 text-base">{{ $scholarship->localized('university') }}</p>
+                        @if($scholarship->university_url)<a href="{{ $scholarship->university_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-orange-600 hover:text-orange-700 font-black mb-8 text-base">{{ $scholarship->localized('university') }} <span>↗</span></a>@else<p class="text-slate-400 dark:text-navy-300 font-bold mb-8 text-base">{{ $scholarship->localized('university') }}</p>@endif
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                             <div class="bg-slate-50 dark:bg-navy-900 p-4 rounded-2xl flex items-center justify-start gap-4 border border-slate-100/50 dark:border-navy-700">

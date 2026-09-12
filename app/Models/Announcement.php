@@ -9,10 +9,11 @@ class Announcement extends Model
 {
     use ResolvesImageUrl;
 
-    protected $fillable = ['icon', 'image', 'title', 'body', 'content', 'link_url', 'link_label', 'type', 'sort_order', 'views_count', 'is_active'];
+    protected $fillable = ['icon', 'image', 'title', 'body', 'content', 'link_url', 'link_label', 'registration_deadline', 'type', 'sort_order', 'views_count', 'is_active'];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'registration_deadline' => 'datetime',
     ];
 
     public function getImageAttribute(?string $value): ?string
@@ -22,7 +23,10 @@ class Announcement extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+        return $query->where('is_active', true)
+            ->where(fn ($deadline) => $deadline
+                ->whereNull('registration_deadline')
+                ->orWhere('registration_deadline', '>', now()));
     }
 
     public function scopeOrdered($query)

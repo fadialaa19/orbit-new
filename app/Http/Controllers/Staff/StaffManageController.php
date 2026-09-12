@@ -178,8 +178,19 @@ class StaffManageController extends Controller
         return redirect()->route('staff.manage.index')->with('success', 'تم تعديل المهمة.');
     }
 
-    public function approve(StaffTask $task)
+    public function remind(StaffTask $task)
     {
+        abort_if($task->status === 'approved', 422, 'المهمة معتمدة بالفعل.');
+        try {
+            $task->assignee->notify(new \App\Notifications\StaffTaskReminder($task));
+        } catch (\Throwable $e) {
+            \Log::warning('Task reminder email failed: ' . $e->getMessage());
+            return back()->with('error', 'تعذر إرسال التذكير بالبريد حالياً.');
+        }
+        return back()->with('success', 'تم إرسال تذكير المهمة للموظف بالبريد.');
+    }
+
+    public function approve(StaffTask $task)    {
         abort_unless($task->status === 'submitted', 422, 'المهمة لسا ما تسلّمت.');
 
         $task->update([

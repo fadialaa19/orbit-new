@@ -33,7 +33,7 @@ Route::get('/sitemap.xml', function () {
 })->name('sitemap');
 
 Route::get('/', function () {
-    $testimonials = \App\Models\Testimonial::active()->latest()->take(3)->get();
+    $testimonials = \App\Models\Testimonial::active()->latest()->get();
     $teamMembers = \App\Models\User::admins()->where('status', 'active')->where('show_on_team', true)->get()
         ->concat(\App\Models\StaffMember::where('status', 'active')->where('show_on_site', true)->get());
 
@@ -116,6 +116,7 @@ Route::get('/services', [App\Http\Controllers\GuestController::class, 'services'
 Route::get('/services/official-documents', [App\Http\Controllers\GuestController::class, 'documentServices'])->name('guest.services.documents');
 Route::get('/contact', [App\Http\Controllers\GuestController::class, 'contact'])->name('guest.contact');
 Route::post('/contact', [App\Http\Controllers\GuestController::class, 'submitContact'])->middleware('throttle:contact-form')->name('guest.contact.submit');
+Route::view('/privacy-policy', 'guest.privacy-policy')->name('guest.privacy-policy');
 
 // صفحة إعلان عامة قابلة للمشاركة مع أي زائر - نفس الرابط لكل الطلاب والزوار
 Route::get('/announcements', [App\Http\Controllers\GuestAnnouncementController::class, 'index'])->name('guest.announcements.index');
@@ -165,6 +166,11 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // admin/scholarships/{scholarship})، وإلا Laravel رح يفسّر "create" كقيمة
     // {scholarship} لأن الراوت الديناميكي سُجّل أولاً، فتطلع 404.
     Route::middleware(['check.permission:scholarships'])->group(function () {
+        Route::get('scholarships-trash', [AdminScholarshipController::class, 'trash'])->name('scholarships.trash');
+        Route::post('scholarships-trash/expired', [AdminScholarshipController::class, 'deleteExpired'])->name('scholarships.trash.expired');
+        Route::delete('scholarships-trash/empty', [AdminScholarshipController::class, 'emptyTrash'])->name('scholarships.trash.empty');
+        Route::patch('scholarships-trash/{id}/restore', [AdminScholarshipController::class, 'restore'])->name('scholarships.trash.restore');
+        Route::delete('scholarships-trash/{id}', [AdminScholarshipController::class, 'forceDelete'])->name('scholarships.trash.force-delete');
         Route::resource('scholarships', AdminScholarshipController::class)->except(['index', 'show']);
         Route::post('/scholarships/generate-sections', [AdminScholarshipController::class, 'generateAllSections'])->name('scholarships.generate-sections');
         Route::post('/scholarships/ai-autofill-text', [AdminScholarshipController::class, 'aiAutofillFromText'])->name('scholarships.ai-autofill-text');
@@ -180,6 +186,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
         Route::resource('students', AdminStudentController::class);
         Route::patch('students/{user}/toggle', [AdminStudentController::class, 'toggleStatus'])->name('students.toggle');
         Route::post('students/{id}/verify-email', [AdminStudentController::class, 'verifyEmail'])->name('students.verify-email');
+        Route::patch('students/{student}/profile-completion', [AdminStudentController::class, 'updateProfileCompletion'])->name('students.profile-completion');
 
         // رفع وإدارة مستندات الطلاب - صلاحية إضافية منفصلة فوق صلاحية "students"
         // الأساسية، حتى ما يقدر أي أدمن عنده وصول عام للطلاب يرفع/يحذف مستندات
@@ -227,6 +234,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
 
         Route::get('contact-messages', [\App\Http\Controllers\Admin\AdminContactMessageController::class, 'index'])->name('contact-messages.index');
         Route::patch('contact-messages/{contactMessage}/status', [\App\Http\Controllers\Admin\AdminContactMessageController::class, 'updateStatus'])->name('contact-messages.status');
+        Route::delete('contact-messages', [\App\Http\Controllers\Admin\AdminContactMessageController::class, 'destroyAll'])->name('contact-messages.destroy-all');
         Route::delete('contact-messages/{contactMessage}', [\App\Http\Controllers\Admin\AdminContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
     });
 
@@ -467,6 +475,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('tasks/{task}/start', [StaffTaskController::class, 'startWork'])->name('tasks.start');
         Route::post('tasks/{task}/move', [StaffTaskController::class, 'move'])->name('tasks.move');
         Route::post('tasks/{task}/submit', [StaffTaskController::class, 'submit'])->name('tasks.submit');
+        Route::delete('tasks/{task}/submission-file', [StaffTaskController::class, 'deleteSubmissionFile'])->name('tasks.submission-file.delete');
         Route::post('tasks/{task}/comments', [StaffTaskController::class, 'addComment'])->name('tasks.comments.store');
 
         Route::get('notifications/latest', [\App\Http\Controllers\Staff\StaffNotificationController::class, 'latest'])->name('notifications.latest');
@@ -511,6 +520,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::put('manage/{task}', [StaffManageController::class, 'update'])->name('manage.update');
             Route::post('manage/{task}/approve', [StaffManageController::class, 'approve'])->name('manage.approve');
             Route::post('manage/{task}/reject', [StaffManageController::class, 'reject'])->name('manage.reject');
+            Route::post('manage/{task}/remind', [StaffManageController::class, 'remind'])->name('manage.remind');
             Route::delete('manage/{task}', [StaffManageController::class, 'destroy'])->name('manage.destroy');
             Route::post('manage/purge-files', [StaffManageController::class, 'purgeAllFiles'])->name('manage.purge-files');
 

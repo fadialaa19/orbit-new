@@ -30,7 +30,9 @@
         </div>
 
         @if($canEditScholarships)
-        <div class="flex items-center gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-100 w-full lg:w-auto">
+        <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-100 w-full lg:w-auto">
+            <form action="{{ route('admin.scholarships.trash.expired') }}" method="POST" onsubmit="return confirm('نقل المنح التي انتهى موعدها فقط إلى السلة؟')">@csrf<button class="px-4 py-2.5 rounded-xl text-xs font-black text-rose-600 hover:bg-rose-50">حذف المنح المنتهية</button></form>
+            <a href="{{ route('admin.scholarships.trash') }}" class="px-4 py-2.5 rounded-xl text-xs font-black text-slate-500 hover:bg-white">🗑 سلة المحذوفات</a>
             <button @click="activeTab = 'list'" :class="activeTab === 'list' ? 'bg-white text-gold-600 shadow-sm font-black' : 'text-slate-400 font-bold hover:text-slate-600'" class="flex-1 lg:flex-none px-6 py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
                 📋 قائمة المنح الحالية
             </button>
@@ -221,6 +223,8 @@
                             <div>
                                 <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">الجامعة المانحة</label>
                                 <input type="text" name="university" id="university" required placeholder="جامعة أكسفورد - Oxford" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 mt-4 block tracking-widest">رابط موقع الجامعة (اختياري)</label>
+                                <input type="url" name="university_url" placeholder="https://www.university.edu" dir="ltr" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-orange-300 outline-none text-left">
                             </div>
                         </div>
 

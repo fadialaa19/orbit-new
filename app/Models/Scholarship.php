@@ -79,7 +79,13 @@ class Scholarship extends Model
     {
         $labels = app()->getLocale() === 'en' ? self::CATEGORY_LABELS_EN : self::CATEGORY_LABELS;
 
-        return $labels[$category] ?? $category;
+        if (isset($labels[$category])) {
+            return $labels[$category];
+        }
+
+        return app()->getLocale() === 'en'
+            ? app(TranslationService::class)->translate($category)
+            : $category;
     }
 
     /**
@@ -212,4 +218,3 @@ public function getFormattedDeadlineAttribute()
         return $this->belongsToMany(User::class, 'scholarship_favorites');
     }
 }
-

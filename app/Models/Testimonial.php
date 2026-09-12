@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TranslationService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -30,6 +31,15 @@ class Testimonial extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function localized(string $field): mixed
+    {
+        $value = $this->getAttribute($field);
+
+        return app()->getLocale() === 'en' && is_string($value) && filled($value)
+            ? app(TranslationService::class)->translate($value)
+            : $value;
     }
 
     public function scopeActive($query)

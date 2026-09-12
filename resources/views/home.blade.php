@@ -742,15 +742,15 @@
 
                     <div>
 
-                        <h4 class="font-black text-slate-900 dark:text-navy-100">{{ $localizePublic($testimonial->name) }}</h4>
+                        <h4 class="font-black text-slate-900 dark:text-navy-100">{{ $testimonial->localized('name') }}</h4>
 
                         @if($testimonial->university_url)
 
-                            <a href="{{ $testimonial->university_url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-orange-500 font-bold hover:underline">{{ $localizePublic($testimonial->university) }} ↗</a>
+                            <a href="{{ $testimonial->university_url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-orange-500 font-bold hover:underline">{{ $testimonial->localized('university') }} ↗</a>
 
                         @else
 
-                            <span class="text-xs text-orange-500 font-bold">{{ $localizePublic($testimonial->university) }}</span>
+                            <span class="text-xs text-orange-500 font-bold">{{ $testimonial->localized('university') }}</span>
 
                         @endif
 
@@ -760,7 +760,7 @@
 
                 <div class="text-amber-400 tracking-widest mb-4 text-sm">@for($i = 0; $i < $testimonial->rating; $i++)★@endfor</div>
 
-                <p class="text-slate-600 dark:text-navy-300 leading-8 text-sm">“{{ $localizePublic($testimonial->content) }}”</p>
+                <p class="text-slate-600 dark:text-navy-300 leading-8 text-sm">“{{ $testimonial->localized('content') }}”</p>
 
             </article>
 

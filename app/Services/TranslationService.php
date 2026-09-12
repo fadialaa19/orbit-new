@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
  */
 class TranslationService
 {
-    private const CACHE_PREFIX = 'ai_translate_v1_';
+    private const CACHE_PREFIX = 'ai_translate_v2_';
 
     private AiCompletionService $ai;
 
@@ -41,9 +41,21 @@ class TranslationService
 
         $cacheKey = self::CACHE_PREFIX . $target . '_' . md5($text);
 
-        return Cache::rememberForever($cacheKey, function () use ($text, $target) {
-            return $this->callAi($text, $target) ?? $text;
-        });
+        if (Cache::has($cacheKey)) {
+            return Cache::get($cacheKey);
+        }
+
+        $translated = $this->callAi($text, $target);
+
+        // A temporary provider failure must not permanently cache Arabic as the
+        // English result. Return the original safely and retry on the next view.
+        if ($translated === null) {
+            return $text;
+        }
+
+        Cache::forever($cacheKey, $translated);
+
+        return $translated;
     }
 
     /**
@@ -70,25 +82,33 @@ class TranslationService
 
         $cacheKey = self::CACHE_PREFIX . $target . '_list_' . md5(implode('|', $items));
 
-        return Cache::rememberForever($cacheKey, function () use ($items, $target) {
-            $joined = implode("\n", array_map(fn ($i, $idx) => ($idx + 1) . '. ' . $i, $items, array_keys($items)));
-            $translated = $this->callAi($joined, $target, isList: true);
+        if (Cache::has($cacheKey)) {
+            return Cache::get($cacheKey);
+        }
 
-            if (!$translated) {
-                return $items;
+        $joined = implode("\n", array_map(fn ($i, $idx) => ($idx + 1) . '. ' . $i, $items, array_keys($items)));
+        $translated = $this->callAi($joined, $target, isList: true);
+
+        if (!$translated) {
+            return $items;
+        }
+
+        $lines = preg_split('/\r?\n/', trim($translated));
+        $result = [];
+        foreach ($lines as $line) {
+            $clean = preg_replace('/^\s*\d+[\.\)]\s*/', '', $line);
+            if ($clean !== '') {
+                $result[] = trim($clean);
             }
+        }
 
-            $lines = preg_split('/\r?\n/', trim($translated));
-            $result = [];
-            foreach ($lines as $line) {
-                $clean = preg_replace('/^\s*\d+[\.\)]\s*/', '', $line);
-                if ($clean !== '') {
-                    $result[] = trim($clean);
-                }
-            }
+        if (count($result) !== count($items)) {
+            return $items;
+        }
 
-            return count($result) === count($items) ? $result : $items;
-        });
+        Cache::forever($cacheKey, $result);
+
+        return $result;
     }
 
     private function callAi(string $text, string $target, bool $isList = false): ?string

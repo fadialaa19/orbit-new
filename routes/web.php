@@ -274,6 +274,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // 6️⃣.7 إدارة طلبات استبدال نقاط XP (متجر الخدمات)
     Route::middleware(['check.permission:xp-requests'])->group(function () {
         Route::get('xp-redemptions', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'index'])->name('xp-redemptions.index');
+        Route::get('xp-redemptions/{redemptionRequest}', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'show'])->name('xp-redemptions.show');
         Route::patch('xp-redemptions/{redemptionRequest}', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'updateStatus'])->name('xp-redemptions.update-status');
         Route::post('xp-redemptions/services', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'storeService'])->name('xp-redemptions.services.store');
         Route::patch('xp-redemptions/services/{service}', [\App\Http\Controllers\Admin\AdminXpRedemptionController::class, 'updateService'])->name('xp-redemptions.services.update');
@@ -285,6 +286,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     // 6️⃣.8 تذاكر خدمات الطلاب (تقديمات/سيرة ذاتية/خطابات تُنجَز يدوياً من الفريق)
     Route::middleware(['check.permission:service-tickets'])->group(function () {
         Route::get('service-tickets', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'index'])->name('service-tickets.index');
+        Route::get('service-tickets/{ticket}', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'show'])->name('service-tickets.show');
         Route::post('service-tickets', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'store'])->name('service-tickets.store');
         Route::patch('service-tickets/{ticket}/assign', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'assign'])->name('service-tickets.assign');
         Route::post('service-tickets/{ticket}/approve', [\App\Http\Controllers\Admin\AdminServiceTicketController::class, 'approve'])->name('service-tickets.approve');
@@ -356,6 +358,7 @@ Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.stude
     Route::post('/xp-heartbeat', [StudentDashboardController::class, 'xpHeartbeat'])->middleware('throttle:xp-heartbeat')->name('xp-heartbeat');
     Route::get('/xp', [StudentDashboardController::class, 'xp'])->name('xp');
     Route::post('/xp/redeem', [StudentDashboardController::class, 'redeemXp'])->name('xp.redeem');
+    Route::get('/xp/redemptions/{redemptionRequest}', [StudentDashboardController::class, 'xpRedemptionShow'])->name('xp-redemptions.show');
     Route::post('/xp/redemptions/{redemptionRequest}/messages', [StudentDashboardController::class, 'xpRedemptionMessage'])->name('xp-redemptions.messages.store');
     Route::post('/meets/{meet}/reserve', [\App\Http\Controllers\MeetController::class, 'reserve'])->name('meets.reserve');
     Route::delete('/meets/{meet}/reserve', [\App\Http\Controllers\MeetController::class, 'cancelReservation'])->name('meets.cancel');
@@ -551,6 +554,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         // الطلبات المتوفرة حالياً (تذاكر الخدمات) - الوصول محكوم من داخل
         // الكونترولر (canViewTickets/canClaimTickets)، نفس نمط الأرشيف
         Route::get('tickets', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'index'])->name('tickets.index');
+        Route::get('tickets/{ticket}', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'show'])->name('tickets.show');
         Route::post('tickets/{ticket}/claim', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'claim'])->name('tickets.claim');
         Route::post('tickets/{ticket}/release', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'release'])->name('tickets.release');
         Route::post('tickets/{ticket}/submit', [\App\Http\Controllers\Staff\StaffServiceTicketController::class, 'submit'])->name('tickets.submit');

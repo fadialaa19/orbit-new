@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $meet->title . ' - Orbit')
-@section('meta_description', $meet->description ?: 'لقاء إرشادي مباشر مع طلاب سافروا وحققوا حلمهم الدراسي.')
+@section('meta_description', $meet->description ?: __('لقاء إرشادي مباشر مع طلاب سافروا وحققوا حلمهم الدراسي.'))
 
 @section('content')
 <div class="bg-slate-50/70 dark:bg-navy-950 min-h-screen py-10 px-4 md:px-10">

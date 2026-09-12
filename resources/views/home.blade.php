@@ -63,7 +63,7 @@
 @endif
 
 {{-- ========================= HERO ========================= --}}
-<section dir="rtl" class="relative isolate overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="relative isolate overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900">
     <div class="absolute inset-0 hero-grid opacity-50 pointer-events-none"></div>
     <div class="absolute -top-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-orange-300/20 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-48 -right-40 h-[34rem] w-[34rem] rounded-full bg-orange-200/20 blur-3xl pointer-events-none"></div>
@@ -229,7 +229,7 @@
 @php
     $campaignButtonUrl = $setting->campaign_banner_button_url ?: route('register', $setting->campaign_banner_xp_gift ? ['campaign_gift' => 1] : []);
 @endphp
-<section dir="rtl" class="px-6 pt-12">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="px-6 pt-12">
     <div x-data="campaignBanner()" class="max-w-6xl mx-auto">
         @if($setting->campaign_banner_target_at)
         <template x-if="!expired">
@@ -237,7 +237,7 @@
                 <span class="inline-block bg-orange-100 text-orange-600 px-5 py-2 rounded-full text-sm font-black mb-4">🎓 {{ $setting->campaign_banner_headline }}</span>
                 <p class="text-slate-500 text-sm mb-6">{{ __('الوقت المتبقي حتى الإعلان') }}</p>
                 <div class="flex justify-center gap-2 sm:gap-4">
-                    @foreach([['days','يوم'],['hours','ساعة'],['minutes','دقيقة'],['seconds','ثانية']] as $unit)
+                    @foreach([['days',__('يوم')],['hours',__('ساعة')],['minutes',__('دقيقة')],['seconds',__('ثانية')]] as $unit)
                     <div class="bg-white border border-orange-100 rounded-2xl px-3 sm:px-5 py-3 min-w-[65px] sm:min-w-[82px] shadow-sm">
                         <div class="text-2xl sm:text-3xl font-black grad-text" x-text="{{ $unit[0] === 'days' ? $unit[0] : 'String(' . $unit[0] . ').padStart(2,\'0\')' }}"></div>
                         <div class="text-[10px] sm:text-xs text-slate-400 font-bold mt-1">{{ __($unit[1]) }}</div>
@@ -266,7 +266,7 @@
 @endif
 
 {{-- ========================= WHY ORBIT ========================= --}}
-<section dir="rtl" class="py-24 px-6 bg-slate-50/70 dark:bg-navy-900">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="py-24 px-6 bg-slate-50/70 dark:bg-navy-900">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-12">
             <span class="text-orange-500 font-black text-base">{{ __('لماذا Orbit؟') }}</span>
@@ -306,7 +306,7 @@
 </section>
 
 {{-- ========================= HOW IT WORKS ========================= --}}
-<section dir="rtl" class="py-24 px-6 bg-white dark:bg-navy-900">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="py-24 px-6 bg-white dark:bg-navy-900">
     <div class="max-w-6xl mx-auto">
         <div class="text-center mb-14">
             <span class="text-orange-500 font-black text-base">{{ __('بكل بساطة') }}</span>
@@ -332,7 +332,7 @@
 </section>
 
 {{-- ========================= TEAM ========================= --}}
-<section id="team" dir="rtl" class="py-24 px-6 bg-slate-50 dark:bg-navy-900 scroll-mt-20">
+<section id="team" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="py-24 px-6 bg-slate-50 dark:bg-navy-900 scroll-mt-20">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-14">
             <span class="text-orange-500 font-black text-base">{{ __('فريق Orbit') }}</span>
@@ -400,7 +400,7 @@
 </section>
 
 {{-- ========================= SUCCESS STORIES ========================= --}}
-<section dir="rtl" class="py-24 px-6 bg-white dark:bg-navy-900" x-data="{ activeStory: 0 }">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="py-24 px-6 bg-white dark:bg-navy-900" x-data="{ activeStory: 0 }">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-14">
             <span class="text-orange-500 font-black text-base">{{ __('تجارب حقيقية') }}</span>
@@ -415,7 +415,11 @@
                     <img src="{{ $testimonial->avatar ?: 'https://ui-avatars.com/api/?name=' . urlencode($testimonial->name) . '&background=f97316&color=fff&size=160' }}" class="w-14 h-14 rounded-2xl object-cover" alt="{{ $testimonial->name }}" loading="lazy">
                     <div>
                         <h4 class="font-black text-slate-900 dark:text-navy-100">{{ $testimonial->name }}</h4>
-                        <a href="{{ route('guest.scholarships', ['q' => $testimonial->university]) }}" class="text-xs text-orange-500 font-bold hover:underline">{{ $testimonial->university }}</a>
+                        @if($testimonial->university_url)
+                            <a href="{{ $testimonial->university_url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-orange-500 font-bold hover:underline">{{ $testimonial->university }} ↗</a>
+                        @else
+                            <span class="text-xs text-orange-500 font-bold">{{ $testimonial->university }}</span>
+                        @endif
                     </div>
                 </div>
                 <div class="text-amber-400 tracking-widest mb-4 text-sm">@for($i = 0; $i < $testimonial->rating; $i++)★@endfor</div>
@@ -428,12 +432,12 @@
             </div>
             @endforelse
         </div>
-        @if($testimonials->count() > 1)<div class="flex justify-center flex-wrap gap-2 mt-7" aria-label="التنقل بين قصص النجاح">@foreach($testimonials as $index => $testimonial)<button type="button" @click="activeStory = {{ $index }}" :class="activeStory === {{ $index }} ? 'w-8 bg-orange-500' : 'w-2.5 bg-orange-200 hover:bg-orange-300'" class="h-2.5 rounded-full transition-all" aria-label="قصة {{ $index + 1 }}"></button>@endforeach</div>@endif
+        @if($testimonials->count() > 1)<div class="flex justify-center flex-wrap gap-2 mt-7" aria-label="{{ __('التنقل بين قصص النجاح') }}">@foreach($testimonials as $index => $testimonial)<button type="button" @click="activeStory = {{ $index }}" :class="activeStory === {{ $index }} ? 'w-8 bg-orange-500' : 'w-2.5 bg-orange-200 hover:bg-orange-300'" class="h-2.5 rounded-full transition-all" aria-label="{{ __('قصة') }} {{ $index + 1 }}"></button>@endforeach</div>@endif
     </div>
 </section>
 
 {{-- ========================= CTA ========================= --}}
-<section dir="rtl" class="px-6 pb-24">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="px-6 pb-24">
     <div data-aos="zoom-in-up" class="max-w-6xl mx-auto rounded-[2.5rem] bg-gradient-to-l from-slate-950 via-slate-900 to-orange-950 px-7 sm:px-12 py-14 sm:py-16 text-center text-white relative overflow-hidden shadow-2xl">
         <div class="relative z-10 max-w-2xl mx-auto">
             <span class="inline-block bg-white/10 border border-white/10 px-4 py-2 rounded-full text-sm font-bold mb-5">{{ __('خطوتك الأولى تبدأ هنا') }}</span>

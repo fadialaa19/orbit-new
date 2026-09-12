@@ -29,7 +29,7 @@
             <div class="absolute top-0 right-0 w-1 h-full bg-emerald-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-2">إجمالي الإيرادات</p>
             @forelse($revenueByCurrency as $currency => $amount)
-                <span class="block text-lg font-black text-emerald-600">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                <span class="block text-lg font-black text-emerald-600">{{ number_format($amount, 2) }} ₪</span>
             @empty
                 <span class="text-sm font-bold text-slate-300">لا توجد بعد</span>
             @endforelse
@@ -38,7 +38,7 @@
             <div class="absolute top-0 right-0 w-1 h-full bg-rose-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-2">إجمالي المصاريف</p>
             @forelse($expenseByCurrency as $currency => $amount)
-                <span class="block text-lg font-black text-rose-600">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                <span class="block text-lg font-black text-rose-600">{{ number_format($amount, 2) }} ₪</span>
             @empty
                 <span class="text-sm font-bold text-slate-300">لا توجد بعد</span>
             @endforelse
@@ -47,7 +47,7 @@
             <div class="absolute top-0 right-0 w-1 h-full bg-gold-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-2">الرصيد الحالي (الصافي)</p>
             @forelse($balanceByCurrency as $currency => $amount)
-                <span class="block text-lg font-black {{ $amount >= 0 ? 'text-gold-600' : 'text-rose-600' }}">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                <span class="block text-lg font-black {{ $amount >= 0 ? 'text-gold-600' : 'text-rose-600' }}">{{ number_format($amount, 2) }} ₪</span>
             @empty
                 <span class="text-sm font-bold text-slate-300">لا يوجد</span>
             @endforelse
@@ -56,7 +56,7 @@
             <div class="absolute top-0 right-0 w-1 h-full bg-navy-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-2">ميزانية التسويق والحملات</p>
             @forelse($campaignBudgetByCurrency as $currency => $amount)
-                <span class="block text-lg font-black text-navy-700">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                <span class="block text-lg font-black text-navy-700">{{ number_format($amount, 2) }} ₪</span>
             @empty
                 <span class="text-sm font-bold text-slate-300">لا توجد بعد</span>
             @endforelse
@@ -89,20 +89,13 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">العملة</label>
-                                    <select name="currency" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                                        @foreach($currencies as $c)
-                                            <option value="{{ $c }}">{{ $c }}</option>
-                                        @endforeach
-                                    </select>
+                                    <input type="hidden" name="currency" value="ILS"><div class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-700">₪ شيكل</div>
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التصنيف</label>
-                                <select name="category" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                                    @foreach($revenueCategories as $key => $label)
-                                        <option value="{{ $key }}">{{ $label }}</option>
-                                    @endforeach
-                                </select>
+                                <input type="text" name="category" required list="revenue-categories" placeholder="اختر تصنيفاً أو اكتب تصنيفاً حراً" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                                <datalist id="revenue-categories">@foreach($revenueCategories as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</datalist>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التاريخ</label>
@@ -149,20 +142,13 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">العملة</label>
-                                    <select name="currency" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                                        @foreach($currencies as $c)
-                                            <option value="{{ $c }}">{{ $c }}</option>
-                                        @endforeach
-                                    </select>
+                                    <input type="hidden" name="currency" value="ILS"><div class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-700">₪ شيكل</div>
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التصنيف</label>
-                                <select name="category" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                                    @foreach($expenseCategories as $key => $label)
-                                        <option value="{{ $key }}">{{ $label }}</option>
-                                    @endforeach
-                                </select>
+                                <input type="text" name="category" required list="expense-categories" placeholder="اختر تصنيفاً أو اكتب تصنيفاً حراً" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
+                                <datalist id="expense-categories">@foreach($expenseCategories as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</datalist>
                             </div>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
@@ -212,7 +198,7 @@
                             <span class="text-[10px] font-black px-2 py-1 rounded-lg {{ $tx->type === 'revenue' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">{{ $tx->type === 'revenue' ? 'إيراد' : 'مصروف' }}</span>
                         </td>
                         <td class="px-6 py-4"><p class="text-xs font-bold text-slate-600">{{ $tx->category_label }}</p></td>
-                        <td class="px-6 py-4"><p class="text-xs font-black {{ $tx->type === 'revenue' ? 'text-emerald-600' : 'text-rose-600' }}">{{ number_format((float) $tx->amount, 2) }} {{ $tx->currency }}</p></td>
+                        <td class="px-6 py-4"><p class="text-xs font-black {{ $tx->type === 'revenue' ? 'text-emerald-600' : 'text-rose-600' }}">{{ number_format((float) $tx->amount, 2) }} ₪</p></td>
                         <td class="px-6 py-4"><p class="text-[11px] font-bold text-slate-400">{{ $tx->occurred_at->format('Y-m-d') }}</p></td>
                     </tr>
                     @empty

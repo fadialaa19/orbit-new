@@ -5,7 +5,7 @@
 
 @section('content')
 {{-- ========================= HERO ========================= --}}
-<section dir="rtl" class="relative isolate overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900 py-20 sm:py-24 px-6">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="relative isolate overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900 py-20 sm:py-24 px-6">
     <div class="absolute inset-0 hero-grid opacity-50 pointer-events-none"></div>
     <div class="absolute -top-40 -left-40 h-[26rem] w-[26rem] rounded-full bg-orange-300/20 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-48 -right-40 h-[30rem] w-[30rem] rounded-full bg-orange-200/20 blur-3xl pointer-events-none"></div>
@@ -29,7 +29,7 @@
 
 @if(!$serviceEnabled)
 {{-- الخدمة متوقفة مؤقتاً --}}
-<section dir="rtl" class="px-6 pb-24">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="px-6 pb-24">
     <div data-aos="zoom-in" class="max-w-2xl mx-auto text-center bg-white dark:bg-navy-800 border border-slate-100 dark:border-navy-700 rounded-3xl p-14 shadow-sm">
         <div class="text-5xl mb-6">🛠️</div>
         <h2 class="text-2xl font-black text-slate-900 dark:text-navy-100 mb-4">{{ __('الخدمة متوقفة مؤقتاً') }}</h2>
@@ -43,7 +43,7 @@
 </section>
 @else
 {{-- المستندات المتاحة --}}
-<section dir="rtl" class="py-24 px-6 bg-slate-50/70 dark:bg-navy-900">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="py-24 px-6 bg-slate-50/70 dark:bg-navy-900">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-14">
             <span class="text-orange-500 font-black text-sm">{{ __('المستندات') }}</span>
@@ -74,7 +74,7 @@
 </section>
 
 {{-- كيف تعمل الخدمة --}}
-<section dir="rtl" class="py-24 px-6 bg-white dark:bg-navy-900">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="py-24 px-6 bg-white dark:bg-navy-900">
     <div class="max-w-6xl mx-auto">
         <div class="text-center mb-14">
             <span class="text-orange-500 font-black text-sm">{{ __('بكل بساطة') }}</span>
@@ -101,7 +101,7 @@
 </section>
 
 {{-- CTA --}}
-<section dir="rtl" class="px-6 pb-24">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="px-6 pb-24">
     <div data-aos="zoom-in-up" class="max-w-6xl mx-auto rounded-[2.5rem] bg-gradient-to-l from-slate-950 via-slate-900 to-orange-950 px-7 sm:px-12 py-14 sm:py-16 text-center text-white relative overflow-hidden shadow-2xl">
         <div class="relative z-10 max-w-2xl mx-auto">
             <span class="inline-block bg-white/10 border border-white/10 px-4 py-2 rounded-full text-sm font-bold mb-5">{{ __('جاهز تبدأ؟') }}</span>

@@ -266,10 +266,10 @@
                             🎁
                         </div>
                         <div class="flex-1">
-                            <h4 class="font-black text-white text-base">ادعُ أصدقاءك واربح نقاط XP</h4>
-                            <p class="text-[11px] text-gold-50 font-bold mt-0.5">كل صديق يسجل من رابطك = <span class="font-black">+25 XP</span> فوراً لك</p>
+                            <h4 class="font-black text-white text-base">{{ __('ادعُ أصدقاءك واربح نقاط XP') }}</h4>
+                            <p class="text-[11px] text-gold-50 font-bold mt-0.5">{{ __('كل صديق يسجل من رابطك =') }} <span class="font-black">+25 XP</span> {{ __('فوراً لك') }}</p>
                         </div>
-                        <button type="button" @click="showInfo = !showInfo" title="كيف تعمل نقاط XP؟"
+                        <button type="button" @click="showInfo = !showInfo" title="{{ __('كيف تعمل نقاط XP؟') }}"
                                 class="w-7 h-7 shrink-0 rounded-full bg-white/20 hover:bg-white/30 text-white font-black text-xs flex items-center justify-center transition">؟</button>
                     </div>
 
@@ -283,32 +283,32 @@
                             "
                                 :class="copied ? 'bg-emerald-500 text-white' : 'bg-white text-gold-700 hover:bg-gold-50'"
                                 class="px-4 py-2.5 rounded-xl font-black text-xs transition duration-300 flex-shrink-0 shadow-sm">
-                            <span x-text="copied ? '✅ تم النسخ!' : 'نسخ الرابط'"></span>
+                            <span x-text="copied ? {{ Js::from('✅ ' . __('تم النسخ!')) }} : {{ Js::from(__('نسخ الرابط')) }}"></span>
                         </button>
                     </div>
 
                     <div x-show="showInfo" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
                          class="relative mt-4 bg-white/95 rounded-2xl p-4 space-y-3 text-right">
-                        <p class="text-[11px] font-black text-slate-800 mb-1">كيف تجمع نقاط XP؟</p>
+                        <p class="text-[11px] font-black text-slate-800 mb-1">{{ __('كيف تجمع نقاط XP؟') }}</p>
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-gold-100 text-gold-600 flex items-center justify-center text-sm font-black shrink-0">🤝</span>
-                            <p class="text-[11px] font-bold text-slate-600">+25 XP عن كل صديق يسجل من رابط دعوتك</p>
+                            <p class="text-[11px] font-bold text-slate-600">{{ __('+25 XP عن كل صديق يسجل من رابط دعوتك') }}</p>
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black shrink-0">⏱️</span>
-                            <p class="text-[11px] font-bold text-slate-600">+25 XP عن كل ساعة تقضيها متصفحاً الموقع</p>
+                            <p class="text-[11px] font-bold text-slate-600">{{ __('+25 XP عن كل ساعة تقضيها متصفحاً الموقع') }}</p>
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-black shrink-0">🏆</span>
-                            <p class="text-[11px] font-bold text-slate-600">كل 1000 نقطة = تقديم مجاني على منحة من فريقنا نيابةً عنك</p>
+                            <p class="text-[11px] font-bold text-slate-600">{{ __('كل 1000 نقطة = تقديم مجاني على منحة من فريقنا نيابةً عنك') }}</p>
                         </div>
-                        <p class="text-[10px] font-bold text-slate-400 pt-1 border-t border-slate-100">رصيدك الحالي: <span class="text-gold-600 font-black">{{ auth()->user()->xp }} XP</span></p>
+                        <p class="text-[10px] font-bold text-slate-400 pt-1 border-t border-slate-100">{{ __('رصيدك الحالي:') }} <span class="text-gold-600 font-black">{{ auth()->user()->xp }} XP</span></p>
                     </div>
                 </div>
 
                 <div class="bg-gradient-to-br from-gold-500 to-gold-600 p-8 rounded-[2.5rem] text-white text-center shadow-lg shadow-gold-100">
-                    <h4 class="font-black mb-4">تحتاج مساعدة؟</h4>
-                    <p class="text-xs opacity-80 mb-6 leading-relaxed">المساعد الذكي 🤖 متاح دائماً أسفل الشاشة للإجابة على استفساراتك فوراً</p>
+                    <h4 class="font-black mb-4">{{ __('تحتاج مساعدة؟') }}</h4>
+                    <p class="text-xs opacity-80 mb-6 leading-relaxed">{{ __('المساعد الذكي 🤖 متاح دائماً أسفل الشاشة للإجابة على استفساراتك فوراً') }}</p>
                 </div>
             </div>
 

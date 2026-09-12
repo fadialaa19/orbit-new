@@ -34,14 +34,22 @@ class AdminServiceTicketController extends Controller
         return view('admin.service-tickets', compact('tickets', 'staffMembers', 'status', 'counts'));
     }
 
+    public function show(ServiceTicket $ticket)
+    {
+        $ticket->load(['claimant:id,name', 'creator:id,name']);
+        return view('admin.service-tickets.show', compact('ticket'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'title' => 'required|string|max:255',
             'student_site_id' => 'required|string|max:50',
             'service_price' => 'nullable|integer|min:0|max:1000000',
             'student_data_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp,zip|max:8192',
             'extra_link' => 'nullable|url|max:500',
-            'admin_notes' => 'nullable|string|max:2000',
+            'admin_notes' => 'nullable|string|max:5000',
+            'deadline_at' => 'nullable|date',
             'assign_to' => 'nullable|exists:staff_members,id',
         ]);
 
@@ -64,11 +72,13 @@ class AdminServiceTicketController extends Controller
         }
 
         ServiceTicket::create([
+            'title' => $validated['title'],
             'student_site_id' => $validated['student_site_id'],
             'service_price' => $validated['service_price'] ?? null,
             'student_data_path' => $studentDataPath,
             'extra_link' => $validated['extra_link'] ?? null,
             'admin_notes' => $validated['admin_notes'] ?? null,
+            'deadline_at' => $validated['deadline_at'] ?? null,
             'status' => $status,
             'claimed_by' => $claimedBy,
             'created_by' => Auth::id(),
@@ -122,7 +132,8 @@ class AdminServiceTicketController extends Controller
     public function reject(Request $request, ServiceTicket $ticket)
     {
         $validated = $request->validate([
-            'admin_notes' => 'nullable|string|max:2000',
+            'admin_notes' => 'nullable|string|max:5000',
+            'deadline_at' => 'nullable|date',
         ]);
 
         if ($ticket->status !== 'submitted') {
@@ -140,10 +151,12 @@ class AdminServiceTicketController extends Controller
     public function update(Request $request, ServiceTicket $ticket)
     {
         $validated = $request->validate([
+            'title' => 'required|string|max:255',
             'student_site_id' => 'required|string|max:50',
             'service_price' => 'nullable|integer|min:0|max:1000000',
             'extra_link' => 'nullable|url|max:500',
-            'admin_notes' => 'nullable|string|max:2000',
+            'admin_notes' => 'nullable|string|max:5000',
+            'deadline_at' => 'nullable|date',
         ]);
 
         $ticket->update($validated);

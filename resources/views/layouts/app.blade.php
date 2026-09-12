@@ -14,14 +14,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" type="image/png">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Orbit - منصتك للحصول على منح دراسية حول العالم')</title>
+    <title>@yield('title', app()->getLocale() === 'en' ? 'Orbit - Your scholarship platform' : 'Orbit - منصتك للحصول على منح دراسية حول العالم')</title>
 
-    <meta name="description" content="@yield('meta_description', 'Orbit منصة عربية تساعد الطلاب على اكتشاف المنح الدراسية حول العالم والتقديم عليها بسهولة، بدعم من الذكاء الاصطناعي.')">
+    <meta name="description" content="@yield('meta_description', app()->getLocale() === 'en' ? 'Orbit helps students discover scholarships worldwide and apply with AI-powered support.' : 'Orbit منصة عربية تساعد الطلاب على اكتشاف المنح الدراسية حول العالم والتقديم عليها بسهولة، بدعم من الذكاء الاصطناعي.')">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Orbit">
-    <meta property="og:title" content="@yield('title', 'Orbit - منصتك للحصول على منح دراسية حول العالم')">
-    <meta property="og:description" content="@yield('meta_description', 'Orbit منصة عربية تساعد الطلاب على اكتشاف المنح الدراسية حول العالم والتقديم عليها بسهولة، بدعم من الذكاء الاصطناعي.')">
+    <meta property="og:title" content="@yield('title', app()->getLocale() === 'en' ? 'Orbit - Your scholarship platform' : 'Orbit - منصتك للحصول على منح دراسية حول العالم')">
+    <meta property="og:description" content="@yield('meta_description', app()->getLocale() === 'en' ? 'Orbit helps students discover scholarships worldwide and apply with AI-powered support.' : 'Orbit منصة عربية تساعد الطلاب على اكتشاف المنح الدراسية حول العالم والتقديم عليها بسهولة، بدعم من الذكاء الاصطناعي.')">
     <meta property="og:image" content="{{ asset('assets/images/logo.png') . '?v=3' }}">
     <meta property="og:url" content="{{ url()->current() }}">
 
@@ -126,7 +126,7 @@
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
             <div class="h-[76px] flex items-center justify-between gap-6">
 
-                <a href="/" class="group flex items-center gap-3 shrink-0" aria-label="Orbit - الرئيسية">
+                <a href="/" class="group flex items-center gap-3 shrink-0" aria-label="Orbit - {{ __('الرئيسية') }}">
                     <div class="relative">
                         <div class="absolute inset-0 rounded-2xl bg-orange-500/20 blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
                         <img src="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" alt="Orbit Logo"
@@ -134,7 +134,7 @@
                     </div>
                     <div class="hidden sm:block leading-none">
                         <span class="block text-xl font-black tracking-tight text-slate-900 dark:text-white">Orbit</span>
-                        <span class="block mt-1 text-[9px] font-bold text-orange-500">منصتك للمنح الدراسية</span>
+                        <span class="block mt-1 text-[9px] font-bold text-orange-500">{{ __('منصتك للمنح الدراسية') }}</span>
                     </div>
                 </a>
 
@@ -300,7 +300,7 @@
         @yield('content')
     </main>
 
-    <footer dir="rtl" class="relative overflow-hidden bg-slate-950 text-white mt-20">
+    <footer dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="relative overflow-hidden bg-slate-950 text-white mt-20">
     <div class="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-orange-500/10 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-orange-400/10 blur-3xl pointer-events-none"></div>
 
@@ -362,7 +362,7 @@
                         <li><a href="{{ route('guest.announcements.index') }}" class="hover:text-orange-400 transition">{{ __('الإعلانات') }}</a></li>
                     @endif
                     <li><a href="{{ route('guest.contact') }}" class="hover:text-orange-400 transition">{{ __('تواصل معنا') }}</a></li>
-                    <li><a href="{{ route('guest.privacy-policy') }}" class="hover:text-orange-400 transition">سياسة الخصوصية وشروط الاستخدام</a></li>
+                    <li><a href="{{ route('guest.privacy-policy') }}" class="hover:text-orange-400 transition">{{ __('سياسة الخصوصية وشروط الاستخدام') }}</a></li>
                     <li><a href="{{ route('login') }}" class="hover:text-orange-400 transition">{{ __('تسجيل الدخول') }}</a></li>
                     <li><a href="{{ route('register') }}" class="hover:text-orange-400 transition">{{ __('إنشاء حساب') }}</a></li>
                 </ul>

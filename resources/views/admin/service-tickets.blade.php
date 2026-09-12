@@ -9,7 +9,7 @@
     assignOpen: false,
     assignTarget: { id: null, studentId: '', assignTo: '' },
     editOpen: false,
-    editTarget: { id: null, studentSiteId: '', servicePrice: '', extraLink: '', adminNotes: '' }
+    editTarget: { id: null, title: '', deadlineAt: '', studentSiteId: '', servicePrice: '', extraLink: '', adminNotes: '' }
 }" class="max-w-full mx-auto space-y-8">
 
     @if(session('success'))
@@ -78,7 +78,7 @@
                         [$sLabel, $sColor] = $statusMap[$ticket->status] ?? ['غير معروف', 'slate'];
                     @endphp
                     <tr class="hover:bg-slate-50/50 transition">
-                        <td class="p-5 font-black text-xs text-gold-600">{{ $ticket->reference }}</td>
+                        <td class="p-5"><a href="{{ route('admin.service-tickets.show', $ticket) }}" class="font-black text-xs text-gold-600 hover:underline">{{ $ticket->reference }}</a><p class="text-xs font-bold text-slate-700 mt-1">{{ $ticket->title }}</p>@if($ticket->deadline_at)<p class="text-[10px] mt-1 {{ $ticket->deadline_at->isPast() && !in_array($ticket->status, ['completed']) ? 'text-rose-600' : 'text-slate-400' }}">الموعد: {{ $ticket->deadline_at->format('Y-m-d H:i') }}</p>@endif</td>
                         <td class="p-5 font-black text-sm text-slate-800">#{{ $ticket->student_site_id }}</td>
                         <td class="p-5 text-xs font-bold text-slate-600">{{ $ticket->service_price ? $ticket->service_price . ' شيكل' : '-' }}</td>
                         <td class="p-5">
@@ -105,7 +105,7 @@
                                     تعيين موظف
                                 </button>
                                 <button type="button" title="تعديل"
-                                        @click="editOpen = true; editTarget = { id: {{ $ticket->id }}, studentSiteId: @js($ticket->student_site_id), servicePrice: {{ $ticket->service_price ?? 'null' }}, extraLink: @js($ticket->extra_link), adminNotes: @js($ticket->admin_notes) }"
+                                        @click="editOpen = true; editTarget = { id: {{ $ticket->id }}, title: @js($ticket->title), deadlineAt: @js(optional($ticket->deadline_at)->format('Y-m-d\TH:i')), studentSiteId: @js($ticket->student_site_id), servicePrice: {{ $ticket->service_price ?? 'null' }}, extraLink: @js($ticket->extra_link), adminNotes: @js($ticket->admin_notes) }"
                                         class="p-2 bg-slate-50 text-slate-500 rounded-xl hover:bg-slate-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </button>
@@ -141,6 +141,10 @@
                 </div>
                 <form action="{{ route('admin.service-tickets.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                     @csrf
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">عنوان التذكرة *</label><input type="text" name="title" required maxlength="255" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 outline-none"></div>
+                        <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">آخر موعد</label><input type="datetime-local" name="deadline_at" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 outline-none" dir="ltr"></div>
+                    </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رقم هوية الطالب بالموقع (إجباري) *</label>
                         <input type="text" name="student_site_id" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
@@ -214,6 +218,10 @@
                 </div>
                 <form :action="'{{ url('/admin/service-tickets') }}/' + editTarget.id" method="POST" class="p-6 space-y-4">
                     @csrf @method('PATCH')
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">عنوان التذكرة *</label><input type="text" name="title" x-model="editTarget.title" required maxlength="255" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 outline-none"></div>
+                        <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">آخر موعد</label><input type="datetime-local" name="deadline_at" x-model="editTarget.deadlineAt" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 outline-none" dir="ltr"></div>
+                    </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رقم هوية الطالب بالموقع *</label>
                         <input type="text" name="student_site_id" x-model="editTarget.studentSiteId" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">

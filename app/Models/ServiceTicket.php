@@ -12,14 +12,17 @@ class ServiceTicket extends Model
     use HasFactory;
 
     protected $fillable = [
+        'title',
         'student_site_id',
         'service_price',
         'student_data_path',
         'extra_link',
         'admin_notes',
+        'deadline_at',
         'status',
         'claimed_by',
         'deliverable_paths',
+        'submission_note',
         'created_by',
     ];
 
@@ -28,6 +31,7 @@ class ServiceTicket extends Model
         return [
             'service_price' => 'integer',
             'deliverable_paths' => 'array',
+            'deadline_at' => 'datetime',
         ];
     }
 

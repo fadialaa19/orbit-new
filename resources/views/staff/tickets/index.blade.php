@@ -49,7 +49,9 @@
                 @forelse($columns[$statusKey] as $ticket)
                     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition p-4"
                          x-data="{ submitOpen: false }">
-                        <p class="text-[10px] text-gold-600 font-black mb-0.5">🎫 {{ $ticket->reference }}</p>
+                        <a href="{{ route('staff.tickets.show', $ticket) }}" class="text-[10px] text-gold-600 font-black mb-0.5 hover:underline">🎫 {{ $ticket->reference }} — عرض كامل</a>
+                        <p class="font-black text-slate-800 text-sm mt-1">{{ $ticket->title }}</p>
+                        @if($ticket->deadline_at)<p class="text-[10px] font-bold {{ $ticket->deadline_at->isPast() && $ticket->status !== 'completed' ? 'text-rose-600' : 'text-slate-400' }}">⏰ {{ $ticket->deadline_at->format('Y-m-d H:i') }}</p>@endif
                         <p class="font-black text-slate-800 text-sm mb-1">طالب #{{ $ticket->student_site_id }}</p>
                         @if($ticket->service_price)
                             <p class="text-[11px] text-gold-600 font-black mb-1">💰 {{ $ticket->service_price }} شيكل</p>
@@ -66,7 +68,7 @@
                             @endif
                         </div>
                         @if($ticket->admin_notes)
-                            <p class="text-[10px] text-slate-500 font-bold mb-3 leading-relaxed">{{ $ticket->admin_notes }}</p>
+                            <p class="text-[10px] text-slate-500 font-bold mb-3 leading-relaxed whitespace-pre-wrap">{{ $ticket->admin_notes }}</p>
                         @endif
 
                         @if($statusKey === 'pending' && $member->canClaimTickets() && !$myActiveTicket)
@@ -85,6 +87,7 @@
                                 </form>
                                 <form x-show="submitOpen" x-cloak action="{{ route('staff.tickets.submit', $ticket) }}" method="POST" enctype="multipart/form-data" class="space-y-2 pt-2 border-t border-slate-100">
                                     @csrf
+                                    <textarea name="submission_note" rows="3" placeholder="ملاحظات التسليم" class="w-full bg-slate-50 border border-slate-100 rounded-xl p-2 text-xs font-bold whitespace-pre-wrap"></textarea>
                                     <input type="file" name="deliverables[]" multiple required class="w-full text-[10px] font-bold">
                                     <button type="submit" class="w-full bg-navy-900 text-white py-2 rounded-xl font-black text-xs hover:bg-navy-800 transition">تأكيد التسليم</button>
                                 </form>

@@ -38,12 +38,14 @@ class AdminAnnouncementController extends Controller
             'link_url' => 'nullable|url|max:2000',
             'link_label' => 'nullable|string|max:60',
             'registration_deadline' => 'nullable|date',
+            'show_in_banner' => 'nullable|boolean',
             'type' => 'required|in:info,warning,urgent',
             'sort_order' => 'nullable|integer|min:0',
         ], $this->imageValidationMessages());
 
         $validated['icon'] = $validated['icon'] ?: '📢';
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
+        $validated['show_in_banner'] = $request->boolean('show_in_banner');
 
         if ($request->hasFile('image')) {
             $validated['image'] = ImageOptimizer::store($request->file('image'), 'announcements', 1600);
@@ -67,6 +69,7 @@ class AdminAnnouncementController extends Controller
             'link_url' => 'nullable|url|max:2000',
             'link_label' => 'nullable|string|max:60',
             'registration_deadline' => 'nullable|date',
+            'show_in_banner' => 'nullable|boolean',
             'type' => 'required|in:info,warning,urgent',
             'sort_order' => 'nullable|integer|min:0',
             'remove_image' => 'nullable|boolean',
@@ -74,6 +77,7 @@ class AdminAnnouncementController extends Controller
 
         $validated['icon'] = $validated['icon'] ?: '📢';
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
+        $validated['show_in_banner'] = $request->boolean('show_in_banner');
 
         if ($request->hasFile('image')) {
             $validated['image'] = ImageOptimizer::store($request->file('image'), 'announcements', 1600);

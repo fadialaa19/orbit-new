@@ -27,6 +27,7 @@ class AdminTestimonialController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'university' => 'required|string|max:255',
+            'university_url' => 'nullable|url|max:2000',
             'content' => 'required|string',
             'rating' => 'required|integer|min:1|max:5',
             'avatar' => 'nullable|url',
@@ -49,6 +50,7 @@ class AdminTestimonialController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'university' => 'required|string|max:255',
+            'university_url' => 'nullable|url|max:2000',
             'content' => 'required|string',
             'rating' => 'required|integer|min:1|max:5',
             'avatar' => 'nullable|url',

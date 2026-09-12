@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'اللقاءات الإرشادية - Orbit')
-@section('meta_description', 'لقاءات مباشرة مع طلاب سافروا وحققوا حلمهم الدراسي، يشاركون تجربتهم ويرشدونك خطوة بخطوة.')
+@section('title', __('اللقاءات الإرشادية - Orbit'))
+@section('meta_description', __('لقاءات مباشرة مع طلاب سافروا وحققوا حلمهم الدراسي، يشاركون تجربتهم ويرشدونك خطوة بخطوة.'))
 
 @section('content')
 {{-- ========================= HERO ========================= --}}
-<section dir="rtl" class="relative isolate overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900 py-20 sm:py-24 px-6">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="relative isolate overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900 py-20 sm:py-24 px-6">
     <div class="absolute inset-0 hero-grid opacity-50 pointer-events-none"></div>
     <div class="absolute -top-40 -left-40 h-[26rem] w-[26rem] rounded-full bg-orange-300/20 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-48 -right-40 h-[30rem] w-[30rem] rounded-full bg-orange-200/20 blur-3xl pointer-events-none"></div>
@@ -28,7 +28,7 @@
 </section>
 
 {{-- ========================= LIST ========================= --}}
-<section dir="rtl" class="px-6 pb-24 -mt-6 sm:-mt-10 relative z-10">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="px-6 pb-24 -mt-6 sm:-mt-10 relative z-10">
     <div class="max-w-5xl mx-auto">
         @if($meets->isEmpty())
             <div class="bg-white dark:bg-navy-800 border border-slate-100 dark:border-navy-700 rounded-3xl p-16 text-center shadow-sm">

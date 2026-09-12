@@ -13,6 +13,7 @@ class Testimonial extends Model
         'user_id',
         'name',
         'university',
+        'university_url',
         'content',
         'rating',
         'avatar',

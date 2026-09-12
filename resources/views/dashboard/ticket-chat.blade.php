@@ -1,6 +1,6 @@
 ﻿@extends('layouts.dashboard')
 
-@section('title', 'محادثة الدعم')
+@section('title', __('محادثة الدعم'))
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-4" x-data="studentChat()" x-init="init()" x-cloak>
@@ -18,12 +18,12 @@
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="isClosed ? 'bg-slate-400' : 'bg-emerald-400'"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2" :class="isClosed ? 'bg-slate-500' : 'bg-emerald-500'"></span>
                     </span>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider" x-text="isClosed ? 'تذكرة مغلقة' : 'محادثة نشطة'"></p>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider" x-text="isClosed ? {{ Js::from(__('تذكرة مغلقة')) }} : {{ Js::from(__('محادثة نشطة')) }}"></p>
                 </div>
             </div>
         </div>
         <a href="{{ route('dashboard.tickets') }}" class="px-4 py-2 bg-slate-50 hover:bg-slate-100 rounded-xl text-xs font-bold text-slate-500 transition-all flex items-center gap-2">
-            <span>&#8594;</span> رجوع
+            <span>&#8594;</span> {{ __('رجوع') }}
         </a>
     </div>
 
@@ -54,7 +54,7 @@
                                    class="flex items-center gap-2 text-[10px] hover:underline"
                                    :class="msg.sender_type === 'user' ? 'text-gold-100' : 'text-gold-600'">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-                                    مرفق خارجي
+                                    {{ __('مرفق خارجي') }}
                                 </a>
                             </div>
                         </template>
@@ -71,7 +71,7 @@
 
         <div x-show="messages.length === 0 && !loading" class="flex flex-col items-center justify-center py-20 text-slate-400">
             <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 text-2xl">💬</div>
-            <p class="text-sm font-bold">ابدأ المحادثة الآن، نحن هنا للمساعدة</p>
+            <p class="text-sm font-bold">{{ __('ابدأ المحادثة الآن، نحن هنا للمساعدة') }}</p>
         </div>
     </div>
 
@@ -89,7 +89,7 @@
                 <textarea x-model="replyText" 
                           rows="1"
                           @input="$el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px'"
-                          placeholder="اكتب رسالتك هنا..."
+                          placeholder="{{ __('اكتب رسالتك هنا...') }}"
                           class="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none focus:border-gold-500 focus:bg-white transition-all resize-none max-h-32"
                           @keydown.enter.prevent="if(!loading && replyText.trim()) sendReply()"></textarea>
 
@@ -111,8 +111,8 @@
     <div x-show="isClosed" class="space-y-4">
         <div class="bg-rose-50 border border-rose-100 rounded-3xl p-6 text-center">
             <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">🔒</div>
-            <h3 class="text-sm font-black text-rose-900 mb-1">هذه التذكرة مغلقة</h3>
-            <p class="text-xs text-rose-600 font-bold">تم حل المشكلة أو إغلاق الطلب، يمكنك الاستعانة بالذكاء الاصطناعي للمساعدة الفورية.</p>
+            <h3 class="text-sm font-black text-rose-900 mb-1">{{ __('هذه التذكرة مغلقة') }}</h3>
+            <p class="text-xs text-rose-600 font-bold">{{ __('تم حل المشكلة أو إغلاق الطلب، يمكنك الاستعانة بالذكاء الاصطناعي للمساعدة الفورية.') }}</p>
         </div>
         
         <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 p-2">
@@ -222,7 +222,7 @@ init() {
                 } else {
                     alert(data.message);
                 }
-            } catch (e) { alert('خطأ في الإرسال'); }
+            } catch (e) { alert({{ Js::from(__('خطأ في الإرسال')) }}); }
             this.loading = false;
         },
 

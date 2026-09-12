@@ -35,6 +35,14 @@ class StaffServiceTicketController extends Controller
      * حتى يضطر يسلّم أو يفرّغ (release) قبل ما ياخد وحدة جديدة، عشان يحفّزه
      * على السرعة زي ما طلب صاحب المشروع بالضبط.
      */
+    public function show(ServiceTicket $ticket)
+    {
+        $member = Auth::guard('staff')->user();
+        abort_unless($member->canViewTickets(), 403);
+        $ticket->load('claimant:id,name');
+        return view('staff.tickets.show', compact('ticket', 'member'));
+    }
+
     public function claim(ServiceTicket $ticket)
     {
         $member = Auth::guard('staff')->user();
@@ -76,6 +84,7 @@ class StaffServiceTicketController extends Controller
         $validated = $request->validate([
             'deliverables' => 'required|array|min:1',
             'deliverables.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png,webp,zip|max:8192',
+            'submission_note' => 'nullable|string|max:5000',
         ]);
 
         $paths = $ticket->deliverable_paths ?? [];
@@ -83,7 +92,7 @@ class StaffServiceTicketController extends Controller
             $paths[] = $file->store('service-tickets/deliverables', 'public');
         }
 
-        $ticket->update(['status' => 'submitted', 'deliverable_paths' => $paths]);
+        $ticket->update(['status' => 'submitted', 'deliverable_paths' => $paths, 'submission_note' => $validated['submission_note'] ?? null]);
 
         return back()->with('success', 'تم تسليم التذكرة! بتنتظر اعتماد الإدارة.');
     }

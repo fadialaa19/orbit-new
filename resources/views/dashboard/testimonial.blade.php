@@ -67,6 +67,9 @@
                         class="w-full bg-slate-50 dark:bg-navy-900 border-2 border-slate-100 dark:border-navy-700 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-navy-100 focus:border-gold-500 focus:bg-white dark:focus:bg-navy-900 outline-none transition mb-6"
                         placeholder="{{ __('احكيلنا كيف كانت رحلتك معنا...') }}">{{ old('content', $testimonial->content) }}</textarea>
 
+
+                    <label class="block text-xs font-black text-slate-400 dark:text-navy-300 uppercase tracking-widest mb-2">{{ __('رابط موقع الجامعة (اختياري)') }}</label>
+                    <input type="url" name="university_url" value="{{ old('university_url', $testimonial->university_url) }}" placeholder="https://university.edu" dir="ltr" class="w-full bg-slate-50 dark:bg-navy-900 border-2 border-slate-100 dark:border-navy-700 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-navy-100 focus:border-gold-500 outline-none transition mb-6">
                     <button type="submit" class="bg-gold-600 text-white px-8 py-3.5 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100">
                         {{ __('حفظ التعديلات') }}
                     </button>
@@ -90,6 +93,9 @@
                         class="w-full bg-slate-50 dark:bg-navy-900 border-2 border-slate-100 dark:border-navy-700 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-navy-100 focus:border-gold-500 focus:bg-white dark:focus:bg-navy-900 outline-none transition mb-6"
                         placeholder="{{ __('احكيلنا كيف ساعدتك أوربيت في رحلتك للحصول على المنحة...') }}">{{ old('content') }}</textarea>
 
+
+                    <label class="block text-xs font-black text-slate-400 dark:text-navy-300 uppercase tracking-widest mb-2">{{ __('رابط موقع الجامعة (اختياري)') }}</label>
+                    <input type="url" name="university_url" value="{{ old('university_url') }}" placeholder="https://university.edu" dir="ltr" class="w-full bg-slate-50 dark:bg-navy-900 border-2 border-slate-100 dark:border-navy-700 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-navy-100 focus:border-gold-500 outline-none transition mb-6">
                     <button type="submit" class="bg-gold-600 text-white px-8 py-3.5 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100">
                         {{ __('إرسال تجربتي') }}
                     </button>

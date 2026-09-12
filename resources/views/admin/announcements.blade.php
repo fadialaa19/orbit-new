@@ -9,7 +9,7 @@
 <div x-data="{
     showModal: false,
     editMode: false,
-    currentAnnouncement: { icon: '', title: '', body: '', content: '', image: '', link_url: '', link_label: '', registration_deadline: '', type: 'info', sort_order: 0 },
+    currentAnnouncement: { icon: '', title: '', body: '', content: '', image: '', link_url: '', link_label: '', registration_deadline: '', type: 'info', sort_order: 0, show_in_banner: true },
     storeUrl: '{{ route('admin.announcements.store') }}',
     updateUrl() {
         return this.currentAnnouncement ? '{{ url('/admin/announcements') }}/' + this.currentAnnouncement.id : '';
@@ -29,7 +29,7 @@
             <h1 class="text-2xl font-black text-slate-900">لوحة الإعلانات</h1>
             <p class="text-xs font-bold text-slate-400 mt-1">إعلانات تظهر بشكل بارز أعلى لوحة تحكم الطالب (نتائج، مواعيد، تنبيهات رسمية...)</p>
         </div>
-        <button @click="showModal = true; editMode = false; currentAnnouncement = { icon: '', title: '', body: '', content: '', image: '', link_url: '', link_label: '', registration_deadline: '', type: 'info', sort_order: 0 }; $nextTick(() => setAnnouncementQuillHtml(''));"
+        <button @click="showModal = true; editMode = false; currentAnnouncement = { icon: '', title: '', body: '', content: '', image: '', link_url: '', link_label: '', registration_deadline: '', type: 'info', sort_order: 0, show_in_banner: true }; $nextTick(() => setAnnouncementQuillHtml(''));"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             إضافة إعلان جديد
@@ -93,7 +93,7 @@
                         </td>
                         <td class="p-6">
                             <div class="flex items-center gap-2">
-                                <button @click="showModal = true; editMode = true; currentAnnouncement = {{ json_encode(array_merge($announcement->only(['id','icon','title','body','content','link_url','link_label','type','sort_order']), ['registration_deadline' => optional($announcement->registration_deadline)->format('Y-m-d\TH:i'), 'image' => $announcement->image]), JSON_UNESCAPED_UNICODE) }}; $nextTick(() => setAnnouncementQuillHtml(currentAnnouncement.content || ''));"
+                                <button @click="showModal = true; editMode = true; currentAnnouncement = {{ json_encode(array_merge($announcement->only(['id','icon','title','body','content','link_url','link_label','type','sort_order','show_in_banner']), ['registration_deadline' => optional($announcement->registration_deadline)->format('Y-m-d\TH:i'), 'image' => $announcement->image]), JSON_UNESCAPED_UNICODE) }}; $nextTick(() => setAnnouncementQuillHtml(currentAnnouncement.content || ''));"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </button>
@@ -208,6 +208,11 @@
                             <input type="number" name="sort_order" x-model="currentAnnouncement.sort_order" min="0"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
+
+                        <label class="flex items-center gap-3 rounded-2xl border-2 border-slate-100 bg-slate-50 p-4 cursor-pointer">
+                            <input type="checkbox" name="show_in_banner" value="1" x-model="currentAnnouncement.show_in_banner" class="w-5 h-5 rounded text-gold-600 focus:ring-gold-500">
+                            <span><strong class="block text-sm text-slate-800">إظهار في بانر لوحة الطالب</strong><small class="text-slate-400">إذا ألغيت الخيار يبقى الإعلان في صفحة الإعلانات فقط.</small></span>
+                        </label>
 
                         <div class="pt-4">
                             <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">

@@ -51,7 +51,7 @@
             <div class="absolute top-0 right-0 w-1 h-full bg-emerald-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-2">إجمالي الإيرادات في الفترة</p>
             @forelse($revenueByCurrency as $currency => $amount)
-                <span class="block text-lg font-black text-emerald-600">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                <span class="block text-lg font-black text-emerald-600">{{ number_format($amount, 2) }} ₪</span>
             @empty
                 <span class="text-sm font-bold text-slate-300">لا توجد</span>
             @endforelse
@@ -60,7 +60,7 @@
             <div class="absolute top-0 right-0 w-1 h-full bg-rose-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-2">إجمالي المصاريف في الفترة</p>
             @forelse($expenseByCurrency as $currency => $amount)
-                <span class="block text-lg font-black text-rose-600">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                <span class="block text-lg font-black text-rose-600">{{ number_format($amount, 2) }} ₪</span>
             @empty
                 <span class="text-sm font-bold text-slate-300">لا توجد</span>
             @endforelse
@@ -69,7 +69,7 @@
             <div class="absolute top-0 right-0 w-1 h-full bg-gold-400"></div>
             <p class="text-[10px] font-black text-slate-400 uppercase mb-2">صافي الربح في الفترة</p>
             @forelse($netProfitByCurrency as $currency => $amount)
-                <span class="block text-lg font-black {{ $amount >= 0 ? 'text-gold-600' : 'text-rose-600' }}">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                <span class="block text-lg font-black {{ $amount >= 0 ? 'text-gold-600' : 'text-rose-600' }}">{{ number_format($amount, 2) }} ₪</span>
             @empty
                 <span class="text-sm font-bold text-slate-300">لا يوجد</span>
             @endforelse
@@ -100,7 +100,7 @@
                     <p class="text-[10px] font-black text-slate-400 uppercase mb-2">حصة المطوّر ({{ $splitPercent }}%)</p>
                     @foreach($developerShareByCurrency as $currency => $amount)
                         @if($amount > 0)
-                            <span class="block text-base font-black text-navy-800">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                            <span class="block text-base font-black text-navy-800">{{ number_format($amount, 2) }} ₪</span>
                         @endif
                     @endforeach
                 </div>
@@ -108,7 +108,7 @@
                     <p class="text-[10px] font-black text-slate-400 uppercase mb-2">حصة الشريك ({{ 100 - $splitPercent }}%)</p>
                     @foreach($partnerShareByCurrency as $currency => $amount)
                         @if($amount > 0)
-                            <span class="block text-base font-black text-navy-800">{{ number_format($amount, 2) }} {{ $currency }}</span>
+                            <span class="block text-base font-black text-navy-800">{{ number_format($amount, 2) }} ₪</span>
                         @endif
                     @endforeach
                 </div>
@@ -139,7 +139,7 @@
                             <span class="text-[10px] font-black px-2 py-1 rounded-lg {{ $tx->type === 'revenue' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">{{ $tx->type === 'revenue' ? 'إيراد' : 'مصروف' }}</span>
                         </td>
                         <td class="px-6 py-4"><p class="text-xs font-bold text-slate-600">{{ $tx->category_label }}</p></td>
-                        <td class="px-6 py-4"><p class="text-xs font-black {{ $tx->type === 'revenue' ? 'text-emerald-600' : 'text-rose-600' }}">{{ number_format((float) $tx->amount, 2) }} {{ $tx->currency }}</p></td>
+                        <td class="px-6 py-4"><p class="text-xs font-black {{ $tx->type === 'revenue' ? 'text-emerald-600' : 'text-rose-600' }}">{{ number_format((float) $tx->amount, 2) }} ₪</p></td>
                         <td class="px-6 py-4"><p class="text-[11px] font-bold text-slate-400">{{ $tx->occurred_at->format('Y-m-d') }}</p></td>
                     </tr>
                     @empty

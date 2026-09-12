@@ -76,7 +76,7 @@ class DashboardApiController extends Controller
                 'match' => isset($s->coverage) && is_array($s->coverage)
                     ? ($s->coverage['match'] ?? '85%')
                     : '85%',
-                'amount' => $s->price ? ('$' . number_format((float) $s->price, 0)) : '$50,000',
+                'amount' => $s->price ? ('₪' . number_format((float) $s->price, 0)) : '₪50,000',
                 'funding' => !empty($s->financial_value) ? (string) $s->financial_value : 'ممولة كاملة',
             ];
         })->values();

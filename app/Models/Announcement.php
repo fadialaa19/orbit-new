@@ -9,10 +9,11 @@ class Announcement extends Model
 {
     use ResolvesImageUrl;
 
-    protected $fillable = ['icon', 'image', 'title', 'body', 'content', 'link_url', 'link_label', 'registration_deadline', 'type', 'sort_order', 'views_count', 'is_active'];
+    protected $fillable = ['icon', 'image', 'title', 'body', 'content', 'link_url', 'link_label', 'registration_deadline', 'type', 'sort_order', 'views_count', 'is_active', 'show_in_banner'];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'show_in_banner' => 'boolean',
         'registration_deadline' => 'datetime',
     ];
 

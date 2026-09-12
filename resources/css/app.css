@@ -70,3 +70,15 @@ a[class*="rounded"][class*="bg-"]:active {
     height: calc(100vh - 65px);
     height: calc(100dvh - 65px);
 }
+
+
+/* Modal sizing requested across the application: comfortable on desktop, safe on mobile. */
+@media (min-width: 768px) {
+    [x-show][class*="fixed"][class*="inset-0"] [class*="max-w-"][class*="w-full"] {
+        max-width: min(80vw, 72rem) !important;
+    }
+}
+
+/* Keep translated pages visually aligned with the selected language direction. */
+html[dir="ltr"] .text-right { text-align: left !important; }
+html[dir="ltr"] .md\:text-right { text-align: left !important; }

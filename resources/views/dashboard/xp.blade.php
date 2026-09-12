@@ -104,7 +104,6 @@
                 confirmOpen: false,
                 selected: { id: null, name: '', cost: 0, icon: '' },
                 notes: '',
-                chatOpenId: null,
                 openConfirm(service) {
                     this.selected = service;
                     this.notes = '';
@@ -171,13 +170,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" @click="chatOpenId = {{ $req->id }}"
-                                        class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-500 dark:text-navy-300 hover:text-gold-600 transition flex items-center gap-1">
-                                    💬
-                                    @if($req->messages->count())
-                                        <span class="bg-gold-500 text-white rounded-full w-3.5 h-3.5 flex items-center justify-center text-[9px]">{{ $req->messages->count() }}</span>
-                                    @endif
-                                </button>
+                                <a href="{{ route('dashboard.xp-redemptions.show', $req) }}" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-500 dark:text-navy-300 hover:text-gold-600 transition flex items-center gap-1">💬 <span>{{ __('المحادثة') }}</span></a>
                                 <span class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-{{ $rColor }}-100 text-{{ $rColor }}-600">{{ $rLabel }}</span>
                             </div>
                         </div>
@@ -220,58 +213,7 @@
                 </div>
             </div>
 
-            {{-- مودالات محادثة كل طلب استبدال --}}
-            @foreach($redemptionRequests as $req)
-            <div x-show="chatOpenId === {{ $req->id }}" x-cloak class="fixed inset-0 z-[100]">
-                <div @click="chatOpenId = null" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
-                <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none overflow-y-auto">
-                    <div x-show="chatOpenId === {{ $req->id }}" class="bg-white dark:bg-navy-800 rounded-[2rem] shadow-2xl w-full max-w-lg pointer-events-auto my-8 flex flex-col max-h-[85vh]">
-                        <div class="p-6 border-b border-slate-100 dark:border-navy-700 flex items-center justify-between shrink-0">
-                            <div>
-                                <h3 class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $req->title ?: $req->service_name_snapshot }}</h3>
-                                <p class="text-xs font-bold text-slate-400 mt-1">{{ $req->reference }}</p>
-                            </div>
-                            <button @click="chatOpenId = null" class="p-2 hover:bg-slate-50 dark:hover:bg-navy-700 rounded-xl transition">
-                                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            </button>
-                        </div>
-
-                        <div class="flex-1 overflow-y-auto px-6 py-4 space-y-3">
-                            @forelse($req->messages as $msg)
-                                @php $fromMe = $msg->sender_type === 'user'; @endphp
-                                <div class="flex flex-col {{ $fromMe ? 'items-end' : 'items-start' }}">
-                                    <div class="max-w-[80%] rounded-2xl px-4 py-2.5 {{ $fromMe ? 'bg-gold-600 text-white rounded-br-sm' : 'bg-slate-100 dark:bg-navy-900 text-slate-800 dark:text-navy-100 rounded-bl-sm' }}">
-                                        @if($msg->message_text)
-                                            <p class="text-xs font-bold leading-relaxed">{{ $msg->message_text }}</p>
-                                        @endif
-                                        @if($msg->file_path)
-                                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($msg->file_path) }}" target="_blank" rel="noopener noreferrer"
-                                               class="inline-flex items-center gap-1.5 text-[11px] font-black {{ $fromMe ? 'text-white' : 'text-gold-600' }} mt-1 hover:underline">
-                                                📎 {{ __('عرض الملف المرفق') }}
-                                            </a>
-                                        @endif
-                                    </div>
-                                    <span class="text-[10px] font-bold text-slate-400 mt-1 px-1">{{ $fromMe ? __('أنت') : __('فريق Orbit') }} · {{ $msg->created_at->diffForHumans() }}</span>
-                                </div>
-                            @empty
-                                <p class="text-center text-xs font-bold text-slate-400 py-8">{{ __('لا توجد رسائل بعد - فريقنا رح يتواصل معك هون قريباً.') }}</p>
-                            @endforelse
-                        </div>
-
-                        <form action="{{ route('dashboard.xp-redemptions.messages.store', $req) }}" method="POST" enctype="multipart/form-data" class="p-6 border-t border-slate-100 dark:border-navy-700 shrink-0 space-y-2">
-                            @csrf
-                            <textarea name="message_text" rows="2" placeholder="{{ __('اكتب رسالتك...') }}"
-                                      class="w-full bg-slate-50 dark:bg-navy-900 border-2 border-slate-100 dark:border-navy-700 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-navy-100 focus:border-gold-500 outline-none transition"></textarea>
-                            <div class="flex items-center gap-2">
-                                <input type="file" name="file" class="flex-1 text-[11px] font-bold dark:text-navy-300">
-                                <button type="submit" class="px-5 py-2.5 bg-gold-600 text-white rounded-xl text-xs font-black hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all shrink-0">{{ __('إرسال') }}</button>
-                            </div>
-                        </form>
                     </div>
-                </div>
-            </div>
-            @endforeach
-        </div>
 
         {{-- رابط الدعوة --}}
         <div class="relative overflow-hidden bg-gradient-to-br from-gold-500 via-gold-600 to-amber-600 p-8 rounded-[2.5rem] shadow-xl shadow-gold-200/50 mb-8">

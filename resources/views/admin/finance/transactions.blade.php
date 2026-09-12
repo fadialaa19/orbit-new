@@ -48,12 +48,7 @@
                 @endforeach
             </optgroup>
         </select>
-        <select name="currency" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
-            <option value="">كل العملات</option>
-            @foreach($currencies as $c)
-                <option value="{{ $c }}" {{ request('currency') === $c ? 'selected' : '' }}>{{ $c }}</option>
-            @endforeach
-        </select>
+        <input type="hidden" name="currency" value="ILS"><div class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-700">₪ شيكل</div>
         <input type="date" name="from" value="{{ request('from') }}" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
         <input type="date" name="to" value="{{ request('to') }}" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
         <button type="submit" class="bg-navy-900 hover:bg-navy-800 text-white rounded-xl px-5 py-2.5 text-xs font-black transition-all">تصفية</button>
@@ -83,7 +78,7 @@
                             <span class="text-[10px] font-black px-2 py-1 rounded-lg {{ $tx->type === 'revenue' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">{{ $tx->type === 'revenue' ? 'إيراد' : 'مصروف' }}</span>
                         </td>
                         <td class="px-6 py-4"><p class="text-xs font-bold text-slate-600">{{ $tx->category_label }}</p></td>
-                        <td class="px-6 py-4"><p class="text-xs font-black {{ $tx->type === 'revenue' ? 'text-emerald-600' : 'text-rose-600' }}">{{ number_format((float) $tx->amount, 2) }} {{ $tx->currency }}</p></td>
+                        <td class="px-6 py-4"><p class="text-xs font-black {{ $tx->type === 'revenue' ? 'text-emerald-600' : 'text-rose-600' }}">{{ number_format((float) $tx->amount, 2) }} ₪</p></td>
                         <td class="px-6 py-4">
                             <p class="text-[11px] font-bold text-slate-500">{{ $tx->reference_number ?: $tx->recipient ?: '—' }}</p>
                             @if($tx->attachment_url)
@@ -145,27 +140,12 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">العملة</label>
-                            <select name="currency" x-model="current.currency" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                                @foreach($currencies as $c)
-                                    <option value="{{ $c }}">{{ $c }}</option>
-                                @endforeach
-                            </select>
+                            <input type="hidden" name="currency" value="ILS"><div class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-700">₪ شيكل</div>
                         </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التصنيف</label>
-                        <select name="category" x-model="current.category" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
-                            <template x-if="current.type === 'revenue'">
-                                <template x-for="(label, key) in @js($revenueCategories)" :key="key">
-                                    <option :value="key" x-text="label"></option>
-                                </template>
-                            </template>
-                            <template x-if="current.type === 'expense'">
-                                <template x-for="(label, key) in @js($expenseCategories)" :key="key">
-                                    <option :value="key" x-text="label"></option>
-                                </template>
-                            </template>
-                        </select>
+                        <input type="text" name="category" x-model="current.category" required list="all-finance-categories" placeholder="اختر أو اكتب تصنيفاً حراً" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition"><datalist id="all-finance-categories">@foreach(array_merge($revenueCategories, $expenseCategories) as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</datalist>
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>

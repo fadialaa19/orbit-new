@@ -35,6 +35,12 @@ class AdminXpRedemptionController extends Controller
         return view('admin.xp-redemptions', compact('requests', 'services', 'status', 'counts'));
     }
 
+    public function show(XpRedemptionRequest $redemptionRequest)
+    {
+        $redemptionRequest->load(['user:id,name,email', 'handler:id,name', 'messages.sender:id,name']);
+        return view('admin.xp-redemptions.show', compact('redemptionRequest'));
+    }
+
     public function updateStatus(Request $request, XpRedemptionRequest $redemptionRequest, XpService $xpService)
     {
         $validated = $request->validate([
@@ -57,7 +63,23 @@ class AdminXpRedemptionController extends Controller
         $redemptionRequest->handled_by = Auth::id();
         $redemptionRequest->save();
 
+        if ($validated['status'] === 'completed') {
+            $this->purgeAttachedFiles($redemptionRequest);
+        }
+
         return back()->with('success', 'تم تحديث حالة الطلب بنجاح');
+    }
+
+    private function purgeAttachedFiles(XpRedemptionRequest $redemptionRequest): void
+    {
+        Message::query()
+            ->where('messageable_type', XpRedemptionRequest::class)
+            ->where('messageable_id', $redemptionRequest->id)
+            ->whereNotNull('file_path')
+            ->each(function (Message $message) {
+                Storage::disk('public')->delete($message->file_path);
+                $message->update(['file_path' => null]);
+            });
     }
 
     public function storeService(Request $request)
@@ -151,6 +173,10 @@ class AdminXpRedemptionController extends Controller
 
     public function storeMessage(Request $request, XpRedemptionRequest $redemptionRequest)
     {
+        if ($redemptionRequest->status === 'completed') {
+            return back()->with('error', 'لا يمكن إضافة مرفقات أو رسائل إلى طلب مكتمل.');
+        }
+
         $validated = $request->validate([
             'message_text' => 'nullable|string|max:2000',
             'file' => 'nullable|file|max:8192',

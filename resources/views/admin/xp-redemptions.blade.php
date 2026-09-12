@@ -10,7 +10,6 @@
     serviceModalOpen: false,
     addServiceModalOpen: false,
     editingService: { id: null, name: '', description: '', xp_cost: 0, icon: '', icon_image: null, sort_order: 0, is_active: true },
-    chatOpenId: null,
     openStatusFor(id, name, service, cost, notes, status) {
         this.target = { id, name, service, cost, notes: notes || '', status };
         this.statusModalOpen = true;
@@ -118,13 +117,7 @@
                                         class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-black hover:bg-navy-800 transition">
                                     تحديث الحالة
                                 </button>
-                                <button type="button" @click="chatOpenId = {{ $req->id }}"
-                                        class="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl text-xs font-black hover:bg-slate-100 transition flex items-center gap-1.5">
-                                    💬 محادثة
-                                    @if($req->messages->count())
-                                        <span class="text-[10px] bg-navy-900 text-white rounded-full w-4 h-4 flex items-center justify-center">{{ $req->messages->count() }}</span>
-                                    @endif
-                                </button>
+                                <a href="{{ route('admin.xp-redemptions.show', $req) }}" class="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl text-xs font-black hover:bg-slate-100 transition flex items-center gap-1.5">💬 المحادثة الكاملة</a>
                             </div>
                         </td>
                     </tr>
@@ -322,73 +315,5 @@
         </div>
     </div>
 
-    {{-- مودالات محادثة كل طلب - واحد لكل طلب بالصفحة الحالية، بيتفتح لما
-         chatOpenId يساوي id الطلب --}}
-    @foreach($requests as $req)
-    <div x-show="chatOpenId === {{ $req->id }}" x-cloak class="fixed inset-0 z-[100]">
-        <div @click="chatOpenId = null" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-0"></div>
-        <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none overflow-y-auto">
-            <div x-show="chatOpenId === {{ $req->id }}" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg pointer-events-auto my-8 flex flex-col max-h-[85vh]">
-                <div class="p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
-                    <div>
-                        <h3 class="font-black text-lg text-slate-900">{{ $req->reference }}</h3>
-                        <p class="text-xs font-bold text-slate-400 mt-1">{{ $req->user->name ?? 'طالب محذوف' }} · {{ $req->service_name_snapshot }}</p>
-                    </div>
-                    <button @click="chatOpenId = null" class="p-2 hover:bg-slate-50 rounded-xl transition">
-                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </button>
-                </div>
-
-                {{-- تسمية المحادثة --}}
-                <form action="{{ route('admin.xp-redemptions.title', $req) }}" method="POST" class="px-6 pt-4 flex gap-2 shrink-0">
-                    @csrf @method('PATCH')
-                    <input type="text" name="title" value="{{ $req->title }}" placeholder="اسم مخصص للمحادثة (اختياري)"
-                           class="flex-1 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
-                    <button type="submit" class="px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl text-xs font-black hover:bg-slate-200 transition">حفظ الاسم</button>
-                </form>
-
-                {{-- قائمة الرسائل --}}
-                <div class="flex-1 overflow-y-auto px-6 py-4 space-y-3">
-                    @forelse($req->messages as $msg)
-                        @php $fromAdmin = $msg->sender_type === 'admin'; @endphp
-                        <div class="flex flex-col {{ $fromAdmin ? 'items-start' : 'items-end' }}">
-                            <div class="max-w-[80%] rounded-2xl px-4 py-2.5 {{ $fromAdmin ? 'bg-navy-900 text-white rounded-bl-sm' : 'bg-slate-100 text-slate-800 rounded-br-sm' }}">
-                                @if($msg->message_text)
-                                    <p class="text-xs font-bold leading-relaxed">{{ $msg->message_text }}</p>
-                                @endif
-                                @if($msg->file_path)
-                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($msg->file_path) }}" target="_blank" rel="noopener noreferrer"
-                                       class="inline-flex items-center gap-1.5 text-[11px] font-black {{ $fromAdmin ? 'text-orange-300' : 'text-orange-600' }} mt-1 hover:underline">
-                                        📎 عرض الملف المرفق
-                                    </a>
-                                @endif
-                            </div>
-                            <div class="flex items-center gap-2 mt-1 px-1">
-                                <span class="text-[10px] font-bold text-slate-400">{{ $msg->sender->name ?? ($fromAdmin ? 'الإدارة' : 'الطالب') }} · {{ $msg->created_at->diffForHumans() }}</span>
-                                <form action="{{ route('admin.xp-redemptions.messages.destroy', $msg) }}" method="POST" onsubmit="return confirm('حذف هذه الرسالة نهائياً؟')">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="text-[10px] font-black text-rose-400 hover:text-rose-600 transition">حذف</button>
-                                </form>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-center text-xs font-bold text-slate-400 py-8">لا توجد رسائل بعد - ابدأ المحادثة مع الطالب.</p>
-                    @endforelse
-                </div>
-
-                {{-- إرسال رسالة جديدة --}}
-                <form action="{{ route('admin.xp-redemptions.messages.store', $req) }}" method="POST" enctype="multipart/form-data" class="p-6 border-t border-slate-100 shrink-0 space-y-2">
-                    @csrf
-                    <textarea name="message_text" rows="2" placeholder="اكتب رسالتك للطالب..."
-                              class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
-                    <div class="flex items-center gap-2">
-                        <input type="file" name="file" class="flex-1 text-[11px] font-bold">
-                        <button type="submit" class="px-5 py-2.5 bg-gold-600 text-white rounded-xl text-xs font-black hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all shrink-0">إرسال</button>
-                    </div>
-                </form>
-            </div>
-        </div>
     </div>
-    @endforeach
-</div>
 @endsection

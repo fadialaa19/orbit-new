@@ -19,7 +19,7 @@ class StudentDashboardController extends Controller
         $student = Auth::user();
 
         $announcements = \App\Models\Setting::get('announcements_enabled', true)
-            ? Announcement::active()->ordered()->get()
+            ? Announcement::active()->where('show_in_banner', true)->ordered()->get()
             : collect();
 
         $profileCompletion = $student->calculateProfileCompletion();
@@ -295,9 +295,20 @@ class StudentDashboardController extends Controller
      * رسالة الطالب بمحادثة طلب استبدال نقاط معيّن - محمية بالتحقق إنه الطلب
      * فعلاً إله (منعاً إنه يكتب بمحادثة طلب طالب تاني عبر تخمين الـ id).
      */
+    public function xpRedemptionShow(\App\Models\XpRedemptionRequest $redemptionRequest)
+    {
+        abort_unless($redemptionRequest->user_id === Auth::id(), 403);
+        $redemptionRequest->load(['messages.sender:id,name']);
+        return view('dashboard.xp-redemption-show', compact('redemptionRequest'));
+    }
+
     public function xpRedemptionMessage(Request $request, \App\Models\XpRedemptionRequest $redemptionRequest)
     {
         abort_unless($redemptionRequest->user_id === Auth::id(), 403);
+
+        if ($redemptionRequest->status === 'completed') {
+            return back()->with('error', __('لا يمكن إضافة مرفقات أو رسائل إلى طلب مكتمل.'));
+        }
 
         $validated = $request->validate([
             'message_text' => 'nullable|string|max:2000',
@@ -719,11 +730,13 @@ class StudentDashboardController extends Controller
         $validated = $request->validate([
             'content' => 'required|string|max:2000',
             'rating' => 'required|integer|min:1|max:5',
+            'university_url' => 'nullable|url|max:2000',
         ]);
 
         \App\Models\Testimonial::create([
             'user_id' => $student->id,
             'name' => $student->name,
+            'university_url' => $validated['university_url'] ?? null,
             'university' => $student->university ?: ($student->bachelor_university ?: 'طالب أوربيت'),
             'content' => $validated['content'],
             'rating' => $validated['rating'],
@@ -743,6 +756,7 @@ class StudentDashboardController extends Controller
         $validated = $request->validate([
             'content' => 'required|string|max:2000',
             'rating' => 'required|integer|min:1|max:5',
+            'university_url' => 'nullable|url|max:2000',
         ]);
 
         // أي تعديل على المحتوى - سواء بعد الرفض أو حتى بعد الموافقة - بيرجعها
@@ -750,6 +764,7 @@ class StudentDashboardController extends Controller
         $testimonial->update([
             'content' => $validated['content'],
             'rating' => $validated['rating'],
+            'university_url' => $validated['university_url'] ?? null,
             'status' => 'pending',
             'is_active' => false,
             'admin_note' => null,

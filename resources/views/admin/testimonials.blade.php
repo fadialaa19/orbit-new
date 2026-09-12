@@ -8,7 +8,7 @@
     showModal: false,
     editMode: false,
     activeFilter: 'all',
-    currentTestimonial: { name: '', university: '', content: '', rating: 5, avatar: '', user_id: '', is_active: true },
+    currentTestimonial: { name: '', university: '', university_url: '', content: '', rating: 5, avatar: '', user_id: '', is_active: true },
     storeUrl: '{{ route('admin.testimonials.store') }}',
     updateUrl() {
         return this.currentTestimonial ? '{{ url('/admin/testimonials') }}/' + this.currentTestimonial.id : '';
@@ -39,7 +39,7 @@
             <h1 class="text-2xl font-black text-slate-900">تجارب الطلاب</h1>
             <p class="text-xs font-bold text-slate-400 mt-1">إدارة تجارب الطلاب المعروضة في صفحة الخدمات</p>
         </div>
-        <button @click="showModal = true; editMode = false; currentTestimonial = { name: '', university: '', content: '', rating: 5, avatar: '', user_id: '', is_active: true };"
+        <button @click="showModal = true; editMode = false; currentTestimonial = { name: '', university: '', university_url: '', content: '', rating: 5, avatar: '', user_id: '', is_active: true };"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             إضافة تجربة جديدة
@@ -91,7 +91,11 @@
                                 </div>
                         </td>
                         <td class="p-6">
-                            <p class="font-bold text-sm text-slate-700">{{ $testimonial->university }}</p>
+                            @if($testimonial->university_url)
+                                <a href="{{ $testimonial->university_url }}" target="_blank" rel="noopener" class="font-bold text-sm text-gold-600 hover:underline">{{ $testimonial->university }} ↗</a>
+                            @else
+                                <p class="font-bold text-sm text-slate-700">{{ $testimonial->university }}</p>
+                            @endif
                         </td>
                         <td class="p-6">
                             <div class="text-amber-400 text-lg">
@@ -197,6 +201,11 @@
                         <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الجامعة</label>
                         <input type="text" name="university" x-model="currentTestimonial.university" required
                                class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رابط موقع الجامعة (اختياري)</label>
+                        <input type="url" name="university_url" x-model="currentTestimonial.university_url" placeholder="https://university.edu" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
 
                     <div>

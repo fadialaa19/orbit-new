@@ -29,14 +29,7 @@ class AdminFinanceController extends Controller
             'currencies' => FinancialTransaction::CURRENCIES,
         ]);
     }
-
-    /**
-     * لازم نجمع كل عملة لحالها - المبالغ بعملات مختلفة (دولار/شيكل/يورو...)
-     * ما بينجمعوا مع بعض كأرقام عادية، هاد بالضبط السبب إنه الأرقام
-     * الإجمالية كانت غلط قبل هيك (كانت بتجمع كل شي كأنه نفس العملة).
-     *
-     * @return \Illuminate\Support\Collection<string, float>
-     */
+    /** Sum all entries in the single supported currency (ILS). */
     private function sumByCurrency($query)
     {
         return $query->selectRaw('currency, SUM(amount) as total')
@@ -95,19 +88,18 @@ class AdminFinanceController extends Controller
 
     public function store(Request $request)
     {
-        $isRevenue = $request->type === 'revenue';
-        $validCategories = array_keys($isRevenue ? FinancialTransaction::REVENUE_CATEGORIES : FinancialTransaction::EXPENSE_CATEGORIES);
-
         $validated = $request->validate([
             'type' => 'required|in:revenue,expense',
             'amount' => 'required|numeric|min:0.01|max:999999999.99',
-            'currency' => 'required|in:' . implode(',', FinancialTransaction::CURRENCIES),
-            'category' => 'required|in:' . implode(',', $validCategories),
+            'currency' => 'nullable|in:ILS',
+            'category' => 'required|string|max:100',
             'recipient' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:2000',
             'occurred_at' => 'required|date',
             'attachment' => 'nullable|file|max:10240|mimes:pdf,jpg,jpeg,png,webp',
         ]);
+
+        $validated['currency'] = 'ILS';
 
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
@@ -135,17 +127,17 @@ class AdminFinanceController extends Controller
     public function update(Request $request, FinancialTransaction $transaction)
     {
         $isRevenue = $transaction->type === 'revenue';
-        $validCategories = array_keys($isRevenue ? FinancialTransaction::REVENUE_CATEGORIES : FinancialTransaction::EXPENSE_CATEGORIES);
-
         $validated = $request->validate([
             'amount' => 'required|numeric|min:0.01|max:999999999.99',
-            'currency' => 'required|in:' . implode(',', FinancialTransaction::CURRENCIES),
-            'category' => 'required|in:' . implode(',', $validCategories),
+            'currency' => 'nullable|in:ILS',
+            'category' => 'required|string|max:100',
             'recipient' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:2000',
             'occurred_at' => 'required|date',
             'attachment' => 'nullable|file|max:10240|mimes:pdf,jpg,jpeg,png,webp',
         ]);
+
+        $validated['currency'] = 'ILS';
 
         if ($request->hasFile('attachment')) {
             if ($transaction->attachment_path) {

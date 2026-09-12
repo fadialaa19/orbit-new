@@ -26,7 +26,7 @@ class FinancialTransaction extends Model
         'other_expense' => 'مصاريف أخرى',
     ];
 
-    public const CURRENCIES = ['USD', 'EUR', 'ILS', 'SAR'];
+    public const CURRENCIES = ['ILS'];
 
     protected $fillable = [
         'type',

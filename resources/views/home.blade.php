@@ -140,7 +140,7 @@
 
             <img
 
-                src="{{ asset(app()->getLocale() === 'en' ? 'assets/images/orbit-home-hero-eng.png' : 'assets/images/orbit-home-hero.jpg') }}"
+                src="{{ asset(app()->getLocale() === 'en' ? 'assets/images/orbit-home-hero-eng.png' : 'assets/images/orbit-home-hero.png') }}"
 
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
 
@@ -773,7 +773,19 @@
 
         </div>
 
-        @if($testimonials->count() > 1)<div class="flex justify-center flex-wrap gap-2 mt-7" aria-label="{{ __('التنقل بين قصص النجاح') }}">@foreach($testimonials as $index => $testimonial)<button type="button" @click*="activeStory* *=* {{ $index }}*"* :class="activeStory === {{ $index }} ? 'w-8 bg-orange-500' : 'w-2.5 bg-orange-200 hover:bg-orange-300'" class="h-2.5 rounded-full transition-all" aria-label="{{ __('قصة') }} {{ $index + 1 }}"></button>@endforeach</div>@endif
+        @if($testimonials->count() > 1)
+            <div class="flex justify-center flex-wrap gap-2 mt-7" aria-label="{{ __('التنقل بين قصص النجاح') }}">
+                @foreach($testimonials as $index => $testimonial)
+                    <button
+                        type="button"
+                        x-on:click="activeStory = {{ $index }}"
+                        :class="activeStory === {{ $index }} ? 'w-8 bg-orange-500' : 'w-2.5 bg-orange-200 hover:bg-orange-300'"
+                        class="h-2.5 rounded-full transition-all"
+                        aria-label="{{ __('قصة') }} {{ $index + 1 }}"
+                    ></button>
+                @endforeach
+            </div>
+        @endif
 
     </div>
 

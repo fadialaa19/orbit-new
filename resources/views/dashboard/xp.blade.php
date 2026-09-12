@@ -125,13 +125,13 @@
                         @else
                             <span class="text-3xl">{{ $service->icon }}</span>
                         @endif
-                        <p class="font-black text-slate-800 dark:text-navy-100 text-sm mt-3 mb-1">{{ $service->name }}</p>
-                        <p class="text-[11px] font-bold text-slate-500 dark:text-navy-300 leading-relaxed mb-4 min-h-[2.5rem]">{{ $service->description }}</p>
+                        <p class="font-black text-slate-800 dark:text-navy-100 text-sm mt-3 mb-1">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($service->name) : $service->name }}</p>
+                        <p class="text-[11px] font-bold text-slate-500 dark:text-navy-300 leading-relaxed mb-4 min-h-[2.5rem]">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($service->description) : $service->description }}</p>
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-xs font-black {{ $unlocked ? 'text-gold-600' : 'text-slate-400' }}">⚡ {{ $service->xp_cost }} XP</span>
                         </div>
                         @if($unlocked)
-                            <button type="button" @click="openConfirm({ id: {{ $service->id }}, name: @js($service->name), cost: {{ $service->xp_cost }}, icon: @js($service->icon) })"
+                            <button type="button" @click="openConfirm({ id: {{ $service->id }}, name: @js(app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($service->name) : $service->name), cost: {{ $service->xp_cost }}, icon: @js($service->icon) })"
                                     class="w-full bg-gold-600 text-white py-2.5 rounded-xl font-black text-xs hover:bg-gold-700 transition-all">
                                 {{ __('استبدال الآن') }}
                             </button>
@@ -165,7 +165,7 @@
                                 <span class="text-lg shrink-0">{{ $req->service?->icon ?? '🎁' }}</span>
                                 <div class="min-w-0">
                                     <p class="text-[9px] font-black text-slate-400 dark:text-navy-400">{{ $req->reference }}</p>
-                                    <p class="text-xs font-black text-slate-700 dark:text-navy-100 truncate">{{ $req->title ?: $req->service_name_snapshot }}</p>
+                                    <p class="text-xs font-black text-slate-700 dark:text-navy-100 truncate">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($req->title ?: $req->service_name_snapshot) : ($req->title ?: $req->service_name_snapshot) }}</p>
                                     <p class="text-[10px] text-slate-400 dark:text-navy-300 font-bold">{{ $req->created_at->diffForHumans() }}</p>
                                 </div>
                             </div>

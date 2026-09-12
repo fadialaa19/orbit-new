@@ -55,8 +55,8 @@
             $announcementsJson = $announcements->map(fn ($a) => [
                 'id' => $a->id,
                 'icon' => $a->icon,
-                'title' => $a->title,
-                'body' => $a->body,
+                'title' => $a->localized('title'),
+                'body' => $a->localized('body'),
                 'link_url' => $a->link_url,
                 'detail_url' => route('guest.announcements.show', $a),
                 'type' => $a->type,

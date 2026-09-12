@@ -6,7 +6,7 @@
 <div class="max-w-6xl mx-auto space-y-6" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
     <div>
         <a href="{{ route('dashboard.xp') }}" class="text-xs font-black text-orange-600">{{ __('العودة إلى نقاط XP') }} ←</a>
-        <h1 class="text-2xl font-black text-slate-900 dark:text-white mt-2">{{ $redemptionRequest->title ?: $redemptionRequest->service_name_snapshot }}</h1>
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white mt-2">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($redemptionRequest->title ?: $redemptionRequest->service_name_snapshot) : ($redemptionRequest->title ?: $redemptionRequest->service_name_snapshot) }}</h1>
         <p class="text-xs font-bold text-slate-400 mt-1">{{ $redemptionRequest->reference }} · {{ $redemptionRequest->xp_cost_snapshot }} XP</p>
     </div>
 

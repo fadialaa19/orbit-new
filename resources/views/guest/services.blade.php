@@ -107,12 +107,12 @@
                 <div class="flex items-center gap-4 mb-5">
                     <img src="{{ $testimonial->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($testimonial->name) . '&background=f97316&color=fff&size=160' }}" class="w-14 h-14 rounded-2xl object-cover" alt="{{ $testimonial->name }}" loading="lazy">
                     <div>
-                        <h4 class="font-black text-slate-900 dark:text-navy-100">{{ $testimonial->name }}</h4>
-                        <a href="{{ route('guest.scholarships', ['q' => $testimonial->university]) }}" class="text-xs text-orange-500 font-bold hover:underline">{{ $testimonial->university }}</a>
+                        <h4 class="font-black text-slate-900 dark:text-navy-100">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($testimonial->name) : $testimonial->name }}</h4>
+                        <a href="{{ route('guest.scholarships', ['q' => $testimonial->university]) }}" class="text-xs text-orange-500 font-bold hover:underline">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($testimonial->university) : $testimonial->university }}</a>
                     </div>
                 </div>
                 <div class="text-amber-400 tracking-widest mb-4 text-sm">@for($i = 0; $i < $testimonial->rating; $i++)★@endfor</div>
-                <p class="text-slate-600 dark:text-navy-300 leading-8 text-sm">“{{ $testimonial->content }}”</p>
+                <p class="text-slate-600 dark:text-navy-300 leading-8 text-sm">“{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($testimonial->content) : $testimonial->content }}”</p>
             </article>
             @empty
             <div class="col-span-full text-center py-12">

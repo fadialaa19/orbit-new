@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $meet->title . ' - Orbit')
-@section('meta_description', $meet->description ?: __('لقاء إرشادي مباشر مع طلاب سافروا وحققوا حلمهم الدراسي.'))
+@section('title', (app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($meet->title) : $meet->title) . ' - Orbit')
+@section('meta_description', $meet->description ? (app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($meet->description) : $meet->description) : __('لقاء إرشادي مباشر مع طلاب سافروا وحققوا حلمهم الدراسي.'))
 
 @section('content')
 <div class="bg-slate-50/70 dark:bg-navy-950 min-h-screen py-10 px-4 md:px-10">
@@ -35,10 +35,10 @@
                     <span class="text-xs font-bold text-slate-400">👥 {{ $meet->reservations_count }} {{ __('حجزوا مقعدهم') }}</span>
                 </div>
 
-                <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-navy-100 mb-4">{{ $meet->title }}</h1>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-navy-100 mb-4">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($meet->title) : $meet->title }}</h1>
 
                 @if($meet->description)
-                    <p class="text-slate-600 dark:text-navy-300 leading-8 whitespace-pre-line mb-8">{{ $meet->description }}</p>
+                    <p class="text-slate-600 dark:text-navy-300 leading-8 whitespace-pre-line mb-8">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($meet->description) : $meet->description }}</p>
                 @endif
 
                 <div class="bg-slate-50 dark:bg-navy-900 border border-slate-100 dark:border-navy-700 rounded-2xl p-6">

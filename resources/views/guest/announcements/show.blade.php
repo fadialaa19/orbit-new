@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', $announcement->title . ' - Orbit')
+@section('title', $announcement->localized('title') . ' - Orbit')
 @php
-    $metaExcerpt = strip_tags($announcement->content ?: $announcement->body);
+    $metaExcerpt = strip_tags($announcement->content ? $announcement->localized('content') : $announcement->localized('body'));
     $metaExcerpt = mb_strlen($metaExcerpt) > 160 ? mb_substr($metaExcerpt, 0, 160) . '…' : $metaExcerpt;
 @endphp
 @section('meta_description', $metaExcerpt)
@@ -33,7 +33,7 @@
                 </div>
 
                 <h1 class="text-2xl md:text-4xl font-black text-slate-900 dark:text-navy-100 leading-snug mb-2">
-                    {{ $announcement->title }}
+                    {{ $announcement->localized('title') }}
                 </h1>
                 <p class="text-xs font-bold text-slate-400 mb-6">Orbit &middot; {{ __('فريق المنصة') }}</p>
             </div>
@@ -41,18 +41,18 @@
             @if($announcement->image)
                 <div class="w-full aspect-[16/9] md:aspect-[21/9] relative overflow-hidden bg-gradient-to-br {{ $style['grad'] }}">
                     <img src="{{ $announcement->image }}" alt="" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60" aria-hidden="true">
-                    <img src="{{ $announcement->image }}" alt="{{ $announcement->title }}" class="absolute inset-0 w-full h-full object-contain">
+                    <img src="{{ $announcement->image }}" alt="{{ $announcement->localized('title') }}" class="absolute inset-0 w-full h-full object-contain">
                 </div>
             @endif
 
             <div class="p-8 md:p-10">
                 @if($announcement->content)
                     <div class="prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose">
-                        {!! $announcement->content !!}
+                        {!! $announcement->localized('content') !!}
                     </div>
                 @else
                     <div class="prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose whitespace-pre-line">
-                        {{ $announcement->body }}
+                        {{ $announcement->localized('body') }}
                     </div>
                 @endif
 
@@ -61,7 +61,7 @@
                         @if($isLoggedInStudent)
                             <a href="{{ $announcement->link_url }}" target="_blank" rel="noopener noreferrer"
                                class="btn-pulse inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-2xl font-black text-sm transition-all shadow-lg active:scale-95">
-                                {{ $announcement->link_label ?: __('التفاصيل الكاملة') }}
+                                {{ $announcement->link_label ? $announcement->localized('link_label') : __('التفاصيل الكاملة') }}
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             </a>
                         @else
@@ -98,7 +98,7 @@
                             <div class="w-12 h-12 rounded-xl bg-gradient-to-br {{ $itemStyle['grad'] }} flex items-center justify-center text-xl shrink-0 overflow-hidden">
                                 {{ $item->icon }}
                             </div>
-                            <p class="text-xs font-black text-slate-800 dark:text-navy-100 line-clamp-2 group-hover:text-orange-500 transition-colors">{{ $item->title }}</p>
+                            <p class="text-xs font-black text-slate-800 dark:text-navy-100 line-clamp-2 group-hover:text-orange-500 transition-colors">{{ $item->localized('title') }}</p>
                         </a>
                     @endforeach
                 </div>

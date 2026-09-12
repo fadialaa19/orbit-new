@@ -50,8 +50,8 @@
                             <input type="radio" name="document_type" value="{{ $doc->title }}" x-model="selected" required class="mt-1 w-5 h-5 text-gold-600 focus:ring-gold-500">
                             <div class="text-2xl shrink-0">{{ $doc->icon }}</div>
                             <div class="flex-1">
-                                <p class="font-black text-slate-800 dark:text-navy-100 text-sm leading-snug">{{ $doc->title }}</p>
-                                <p class="text-[11px] text-slate-400 dark:text-navy-300 font-bold mt-1">{{ $doc->source }}</p>
+                                <p class="font-black text-slate-800 dark:text-navy-100 text-sm leading-snug">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($doc->title) : $doc->title }}</p>
+                                <p class="text-[11px] text-slate-400 dark:text-navy-300 font-bold mt-1">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($doc->source) : $doc->source }}</p>
                                 @if($doc->show_price && $doc->price !== null)
                                     <p class="text-[11px] font-black text-gold-600 mt-1">💰 {{ rtrim(rtrim(number_format($doc->price, 2), '0'), '.') }}₪</p>
                                 @endif

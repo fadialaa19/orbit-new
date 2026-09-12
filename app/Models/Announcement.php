@@ -22,6 +22,14 @@ class Announcement extends Model
         return $this->resolveImageUrl($value);
     }
 
+    public function localized(string $field): mixed
+    {
+        $value = $this->getAttribute($field);
+        return app()->getLocale() === 'en' && is_string($value) && filled($value)
+            ? app(\App\Services\TranslationService::class)->translate($value)
+            : $value;
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true)

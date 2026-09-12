@@ -60,7 +60,7 @@
                         <span class="flex-1 min-w-0">
                             <span class="flex items-center gap-2 flex-wrap">
                                 <span class="font-black text-slate-800 dark:text-navy-100 text-sm md:text-base group-hover:text-orange-500 transition-colors">
-                                    {{ $announcement->title }}
+                                    {{ $announcement->localized('title') }}
                                 </span>
                                 @if($isNew)
                                     <span class="px-2 py-0.5 rounded-lg text-[9px] font-black bg-emerald-100 text-emerald-600">{{ __('جديد') }}</span>

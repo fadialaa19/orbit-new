@@ -57,9 +57,9 @@
                 <div class="w-14 h-14 rounded-2xl bg-orange-50 dark:bg-orange-500/10 flex items-center justify-center text-2xl mb-5">
                     {{ $doc->icon }}
                 </div>
-                <h3 class="font-black text-lg text-slate-900 dark:text-navy-100 mb-2 leading-snug">{{ $doc->title }}</h3>
-                <span class="inline-block bg-slate-100 dark:bg-navy-700 text-slate-600 dark:text-navy-200 px-3 py-1 rounded-lg text-[11px] font-black mb-4">{{ $doc->source }}</span>
-                <p class="text-sm leading-7 text-slate-500 dark:text-navy-300">{{ $doc->description }}</p>
+                <h3 class="font-black text-lg text-slate-900 dark:text-navy-100 mb-2 leading-snug">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($doc->title) : $doc->title }}</h3>
+                <span class="inline-block bg-slate-100 dark:bg-navy-700 text-slate-600 dark:text-navy-200 px-3 py-1 rounded-lg text-[11px] font-black mb-4">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($doc->source) : $doc->source }}</span>
+                <p class="text-sm leading-7 text-slate-500 dark:text-navy-300">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($doc->description) : $doc->description }}</p>
                 @if($doc->show_price && $doc->price !== null)
                     <p class="text-sm font-black text-orange-500 mt-4">💰 {{ rtrim(rtrim(number_format($doc->price, 2), '0'), '.') }}₪</p>
                 @endif

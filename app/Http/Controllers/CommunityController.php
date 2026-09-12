@@ -21,8 +21,8 @@ class CommunityController extends Controller
             $lastMessage = $community->messages()->where('is_removed', false)->latest()->first();
             return [
                 'id' => $community->id,
-                'name' => $community->name,
-                'description' => $community->description,
+                'name' => app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($community->name) : $community->name,
+                'description' => app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($community->description) : $community->description,
                 'type' => $community->type,
                 'icon' => $community->icon ?: ($community->type === 'announcement' ? '📢' : '💬'),
                 'image' => $community->image,
@@ -50,8 +50,8 @@ class CommunityController extends Controller
         return response()->json([
             'community' => [
                 'id' => $community->id,
-                'name' => $community->name,
-                'description' => $community->description,
+                'name' => app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($community->name) : $community->name,
+                'description' => app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($community->description) : $community->description,
                 'type' => $community->type,
                 'icon' => $community->icon ?: ($community->type === 'announcement' ? '📢' : '💬'),
                 'image' => $community->image,

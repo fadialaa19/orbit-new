@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $localizePublic = fn ($value) => app()->getLocale() === 'en'
+        ? app(\App\Services\TranslationService::class)->translate($value)
+        : $value;
+@endphp
 
 {{--
 
@@ -140,7 +145,7 @@
 
             <img
 
-                src="{{ asset(app()->getLocale() === 'en' ? 'assets/images/orbit-home-hero-eng.png' : 'assets/images/orbit-home-hero.png') }}"
+                src="{{ asset(app()->getLocale() === 'en' ? 'assets/images/orbit-home-hero-eng.webp' : 'assets/images/orbit-home-hero.webp') }}"
 
                 alt="{{ __('طالب يستكشف مستقبله الدراسي عبر Orbit') }}"
 
@@ -397,7 +402,7 @@
 
             <div class="rounded-3xl bg-gradient-to-l from-orange-50 to-white border border-orange-100 p-6 sm:p-8 text-center shadow-sm">
 
-                <span class="inline-block bg-orange-100 text-orange-600 px-5 py-2 rounded-full text-sm font-black mb-4">🎓 {{ $setting->campaign_banner_headline }}</span>
+                <span class="inline-block bg-orange-100 text-orange-600 px-5 py-2 rounded-full text-sm font-black mb-4">🎓 {{ $localizePublic($setting->campaign_banner_headline) }}</span>
 
                 <p class="text-slate-500 text-sm mb-6">{{ __('الوقت المتبقي حتى الإعلان') }}</p>
 
@@ -431,19 +436,19 @@
 
                     <div class="text-4xl mb-3">🎉</div>
 
-                    <h2 class="font-black text-xl sm:text-2xl text-slate-900 dark:text-navy-100">{{ $setting->campaign_banner_expired_title }}</h2>
+                    <h2 class="font-black text-xl sm:text-2xl text-slate-900 dark:text-navy-100">{{ $localizePublic($setting->campaign_banner_expired_title) }}</h2>
 
                 @endif
 
                 @if($setting->campaign_banner_expired_text)
 
-                    <p class="text-slate-500 mt-2 mb-6 max-w-xl mx-auto">{{ $setting->campaign_banner_expired_text }}</p>
+                    <p class="text-slate-500 mt-2 mb-6 max-w-xl mx-auto">{{ $localizePublic($setting->campaign_banner_expired_text) }}</p>
 
                 @endif
 
                 @if($setting->campaign_banner_button_text)
 
-                    <a href="{{ $campaignButtonUrl }}" class="inline-block bg-orange-500 hover:bg-orange-600 text-white px-8 py-3.5 rounded-2xl font-black shadow-lg transition">{{ $setting->campaign_banner_button_text }}</a>
+                    <a href="{{ $campaignButtonUrl }}" class="inline-block bg-orange-500 hover:bg-orange-600 text-white px-8 py-3.5 rounded-2xl font-black shadow-lg transition">{{ $localizePublic($setting->campaign_banner_button_text) }}</a>
 
                 @endif
 
@@ -651,11 +656,11 @@
 
                 @endif
 
-                <h4 class="font-black text-xl text-slate-900 dark:text-navy-100">{{ $member->name }}</h4>
+                <h4 class="font-black text-xl text-slate-900 dark:text-navy-100">{{ $localizePublic($member->name) }}</h4>
 
-                <p class="text-orange-500 font-black text-sm mt-1 mb-3">{{ $member->job_title ?: ($roleLabels[$member->role] ?? __('عضو فريق')) }}</p>
+                <p class="text-orange-500 font-black text-sm mt-1 mb-3">{{ $member->job_title ? $localizePublic($member->job_title) : ($roleLabels[$member->role] ?? __('عضو فريق')) }}</p>
 
-                <p class="text-slate-500 dark:text-navy-300 text-sm leading-7">{{ $member->team_bio ?: ($roleBios[$member->role] ?? __('خبير في إدارة المنح الدراسية ودعم الطلاب لتحقيق طموحاتهم الأكاديمية.')) }}</p>
+                <p class="text-slate-500 dark:text-navy-300 text-sm leading-7">{{ $member->team_bio ? $localizePublic($member->team_bio) : ($roleBios[$member->role] ?? __('خبير في إدارة المنح الدراسية ودعم الطلاب لتحقيق طموحاتهم الأكاديمية.')) }}</p>
 
                 @php
 
@@ -737,15 +742,15 @@
 
                     <div>
 
-                        <h4 class="font-black text-slate-900 dark:text-navy-100">{{ $testimonial->name }}</h4>
+                        <h4 class="font-black text-slate-900 dark:text-navy-100">{{ $localizePublic($testimonial->name) }}</h4>
 
                         @if($testimonial->university_url)
 
-                            <a href="{{ $testimonial->university_url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-orange-500 font-bold hover:underline">{{ $testimonial->university }} ↗</a>
+                            <a href="{{ $testimonial->university_url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-orange-500 font-bold hover:underline">{{ $localizePublic($testimonial->university) }} ↗</a>
 
                         @else
 
-                            <span class="text-xs text-orange-500 font-bold">{{ $testimonial->university }}</span>
+                            <span class="text-xs text-orange-500 font-bold">{{ $localizePublic($testimonial->university) }}</span>
 
                         @endif
 
@@ -755,7 +760,7 @@
 
                 <div class="text-amber-400 tracking-widest mb-4 text-sm">@for($i = 0; $i < $testimonial->rating; $i++)★@endfor</div>
 
-                <p class="text-slate-600 dark:text-navy-300 leading-8 text-sm">“{{ $testimonial->content }}”</p>
+                <p class="text-slate-600 dark:text-navy-300 leading-8 text-sm">“{{ $localizePublic($testimonial->content) }}”</p>
 
             </article>
 

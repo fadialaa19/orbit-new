@@ -52,9 +52,9 @@
                         </span>
                     </div>
                     <div class="p-6">
-                        <h3 class="font-black text-lg text-slate-900 dark:text-navy-100 mb-2 group-hover:text-orange-500 transition-colors">{{ $meet->title }}</h3>
+                        <h3 class="font-black text-lg text-slate-900 dark:text-navy-100 mb-2 group-hover:text-orange-500 transition-colors">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($meet->title) : $meet->title }}</h3>
                         @if($meet->description)
-                            <p class="text-sm leading-7 text-slate-500 dark:text-navy-300 line-clamp-2 mb-4">{{ $meet->description }}</p>
+                            <p class="text-sm leading-7 text-slate-500 dark:text-navy-300 line-clamp-2 mb-4">{{ app()->getLocale() === 'en' ? app(\App\Services\TranslationService::class)->translate($meet->description) : $meet->description }}</p>
                         @endif
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-black text-slate-400">👥 {{ $meet->reservations_count }} {{ __('حجزوا مقعدهم') }}</span>

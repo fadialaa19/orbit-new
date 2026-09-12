@@ -44,7 +44,7 @@
                             <span class="flex-1 min-w-0 flex items-center gap-3 flex-wrap">
                                 <span class="font-black text-slate-800 dark:text-navy-100 text-sm md:text-base"
                                       :class="open === {{ $announcement->id }} ? 'text-gold-600' : ''">
-                                    {{ $announcement->title }}
+                                    {{ $announcement->localized('title') }}
                                 </span>
                                 @if($isNew)
                                     <span class="px-2 py-0.5 rounded-lg text-[9px] font-black bg-emerald-100 text-emerald-600">{{ __('جديد') }}</span>
@@ -71,11 +71,11 @@
 
                                         @if($announcement->content)
                                             <div class="prose prose-sm max-w-none text-slate-600 dark:text-navy-200 text-sm font-bold leading-relaxed">
-                                                {!! $announcement->content !!}
+                                                {!! $announcement->localized('content') !!}
                                             </div>
                                         @else
                                             <p class="text-slate-600 dark:text-navy-200 text-sm font-bold leading-relaxed whitespace-pre-line">
-                                                {{ $announcement->body }}
+                                                {{ $announcement->localized('body') }}
                                             </p>
                                         @endif
 
@@ -86,7 +86,7 @@
                                             </a>
                                             @if($announcement->link_url)
                                                 <a href="{{ $announcement->link_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-black text-slate-500 hover:text-slate-700 transition-colors">
-                                                    {{ $announcement->link_label ?: __('رابط خارجي') }} ↗
+                                                    {{ $announcement->link_label ? $announcement->localized('link_label') : __('رابط خارجي') }} ↗
                                                 </a>
                                             @endif
                                         </div>

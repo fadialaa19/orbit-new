@@ -141,13 +141,14 @@ class AiCompletionService
             // Gemini can be slower than Groq even without thinking, especially over a real
             // server-to-server connection (vs local dev) - give it a more generous floor than
             // whatever timeout the caller configured for Groq's typically-fast responses.
-            $timeout = max($options['timeout'] ?? 30, 45);
+            $timeout = $options['gemini_timeout'] ?? max($options['timeout'] ?? 30, 45);
+            $attempts = $options['gemini_attempts'] ?? 2;
 
             // Gemini is our safety net for when Groq is already down, so it's worth one quick
             // retry on transient hiccups (momentary "high demand" 503s, brief timeouts) before
             // giving up and reporting total failure to the caller.
             $lastError = null;
-            for ($attempt = 1; $attempt <= 2; $attempt++) {
+            for ($attempt = 1; $attempt <= $attempts; $attempt++) {
                 try {
                     $response = Http::withHeaders(['Content-Type' => 'application/json'])
                         ->timeout($timeout)
@@ -155,7 +156,7 @@ class AiCompletionService
 
                     if (!$response->successful()) {
                         $lastError = 'Gemini: ' . $response->body();
-                        if ($attempt < 2) {
+                        if ($attempt < $attempts) {
                             sleep(1);
                             continue;
                         }
@@ -167,7 +168,7 @@ class AiCompletionService
                     if ($content === '') {
                         $finishReason = $response->json('candidates.0.finishReason');
                         $lastError = 'Gemini returned empty content (finishReason: ' . ($finishReason ?? 'unknown') . ')';
-                        if ($attempt < 2) {
+                        if ($attempt < $attempts) {
                             sleep(1);
                             continue;
                         }
@@ -183,7 +184,7 @@ class AiCompletionService
                     ];
                 } catch (\Exception $e) {
                     $lastError = 'Gemini exception: ' . $e->getMessage();
-                    if ($attempt < 2) {
+                    if ($attempt < $attempts) {
                         sleep(1);
                         continue;
                     }

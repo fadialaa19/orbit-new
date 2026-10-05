@@ -351,5 +351,6 @@
     })();
 </script>
 
+@include('layouts.partials._deferred-translations')
 </body>
 </html>

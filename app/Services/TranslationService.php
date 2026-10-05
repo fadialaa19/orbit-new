@@ -29,6 +29,10 @@ class TranslationService
         if (is_string($cached) && trim($cached) !== '' && !$this->containsArabic(strip_tags($cached))) {
             return $cached;
         }
+        if (!preg_match('/<\/?[a-z][^>]*>/i', $text) && app(DeferredTranslations::class)->shouldDefer()) {
+            app(DeferredTranslations::class)->add($text);
+            return $text;
+        }
         if (preg_match('/<\/?[a-z][^>]*>/i', $text)) {
             $translated = $this->translateHtml($text, $target);
         } elseif (mb_strlen($text) > 4000) {
@@ -63,6 +67,8 @@ class TranslationService
             $local = __($item, [], $target);
             if ($local !== $item && !$this->containsArabic($local)) {
                 $result[$index] = $local;
+            } elseif (app(DeferredTranslations::class)->shouldDefer()) {
+                app(DeferredTranslations::class)->add($item);
             } elseif (mb_strlen($item) > 4000) {
                 $translated = $this->translate($item, $target);
                 if ($translated === $item || $this->containsArabic($translated)) {
@@ -108,7 +114,13 @@ class TranslationService
                 $result[$index] = trim($match[1]);
             }
         }
+        if (array_filter($result, fn ($item) => $this->containsArabic($item))) {
+            return $result;
+        }
         Cache::forever($key, $result);
+        foreach ($items as $index => $item) {
+            Cache::forever(self::CACHE_PREFIX.$target.'_'.md5($item), $result[$index]);
+        }
         return $result;
     }
 
@@ -180,7 +192,8 @@ class TranslationService
         $result = $this->ai->complete([
             ['role' => 'system', 'content' => $prompt],
             ['role' => 'user', 'content' => $text],
-        ], ['temperature' => 0.1, 'max_tokens' => 8192, 'timeout' => 30]);
+        ], ['temperature' => 0.1, 'max_tokens' => 8192, 'timeout' => 4,
+            'gemini_timeout' => 8, 'gemini_attempts' => 1]);
         $translated = trim($result['content'] ?? '');
         if (!($result['success'] ?? false) || in_array($result['finish_reason'] ?? null, ['length', 'MAX_TOKENS'], true) || $translated === '' || $translated === trim($text)
             || $this->containsArabic($translated) || str_starts_with($translated, str_repeat(chr(96), 3))) {

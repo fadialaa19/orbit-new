@@ -404,5 +404,6 @@
 @if(\App\Models\Setting::get('ai_chat_enabled', true))
     @include('components.groq-chat')
 @endif
+@include('layouts.partials._deferred-translations')
 </body>
 </html>

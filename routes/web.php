@@ -69,6 +69,9 @@ Route::post('/locale/{locale}', function (Request $request, string $locale) {
     return back();
 })->name('locale.switch');
 
+Route::post('/locale-content', \App\Http\Controllers\UiTranslationController::class)
+    ->middleware('throttle:30,1')->name('locale.content');
+
 Route::get('/register', function (Request $request) {
     if ($request->has('ref')) {
         // تخزين ID الشخص الداعي في السيشين لمدة نصف ساعة مثلاً

@@ -220,5 +220,6 @@
     </div>
 
     <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden"></div>
+@include('layouts.partials._deferred-translations')
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>رمز تأكيد البريد الإلكتروني - Orbit</title>
+    <title>{{ __('رمز تأكيد البريد الإلكتروني - Orbit') }}</title>
     <style>
         body { font-family: 'Cairo', Tahoma, Arial, sans-serif; margin: 0; padding: 0; background: #f8fafc; }
         .container { max-width: 640px; margin: 0 auto; padding: 24px; }
@@ -37,29 +37,29 @@
         </div>
 
         <div class="content">
-            <h1>تأكيد البريد الإلكتروني</h1>
-            <p>مرحباً {{ $name ?? 'عزيزنا المستخدم' }} 👋<br>استخدم الرمز التالي لتفعيل حسابك على Orbit وإكمال تسجيلك.</p>
+            <h1>{{ __('تأكيد البريد الإلكتروني') }}</h1>
+            <p>{{ __('مرحباً') }} {{ $name ?? 'عزيزنا المستخدم' }} 👋<br>{{ __('استخدم الرمز التالي لتفعيل حسابك على Orbit وإكمال تسجيلك.') }}</p>
 
             <div class="code-box">
                 <div class="code">{{ $code ?? '------' }}</div>
-                <div class="expiry">⏱ صالح لمدة 15 دقيقة</div>
+                <div class="expiry">{{ __('⏱ صالح لمدة 15 دقيقة') }}</div>
             </div>
 
             <ul class="steps">
-                <li><span class="num">1</span><span>ارجع إلى صفحة التسجيل على Orbit.</span></li>
-                <li><span class="num">2</span><span>أدخل الرمز أعلاه في خانة "رمز التفعيل".</span></li>
-                <li><span class="num">3</span><span>اضغط "تأكيد" وابدأ رحلتك مباشرة.</span></li>
+                <li><span class="num">1</span><span>{{ __('ارجع إلى صفحة التسجيل على Orbit.') }}</span></li>
+                <li><span class="num">2</span><span>{{ __('أدخل الرمز أعلاه في خانة "رمز التفعيل".') }}</span></li>
+                <li><span class="num">3</span><span>{{ __('اضغط "تأكيد" وابدأ رحلتك مباشرة.') }}</span></li>
             </ul>
 
             <div class="box">
-                <p style="margin:0;">إذا لم تكن أنت من قام بالتسجيل في Orbit، تجاهل هذه الرسالة بأمان - لن يتم تفعيل أي حساب بدون هذا الرمز.</p>
+                <p style="margin:0;">{{ __('إذا لم تكن أنت من قام بالتسجيل في Orbit، تجاهل هذه الرسالة بأمان - لن يتم تفعيل أي حساب بدون هذا الرمز.') }}</p>
             </div>
 
-            <p class="fine">لا تشارك هذا الرمز مع أي شخص، فريق Orbit لن يطلبه منك أبداً.</p>
+            <p class="fine">{{ __('لا تشارك هذا الرمز مع أي شخص، فريق Orbit لن يطلبه منك أبداً.') }}</p>
         </div>
 
         <div class="footer">
-            © {{ date('Y') }} Orbit. جميع الحقوق محفوظة.
+            © {{ date('Y') }} {{ __('Orbit. جميع الحقوق محفوظة.') }}
         </div>
     </div>
 </div>

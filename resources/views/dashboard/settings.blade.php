@@ -46,10 +46,10 @@
                             <input type="hidden" name="form_type" value="profile">
 
                             @if(session('success'))
-                                <div class="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-500/20 p-4 rounded-2xl font-bold text-sm mb-6">{{ session('success') }}</div>
+                                <div class="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-500/20 p-4 rounded-2xl font-bold text-sm mb-6">{{ __(session('success')) }}</div>
                             @endif
                             @if(session('error'))
-                                <div class="bg-rose-50 text-rose-700 border border-rose-100 p-4 rounded-2xl font-bold text-sm mb-6">{{ session('error') }}</div>
+                                <div class="bg-rose-50 text-rose-700 border border-rose-100 p-4 rounded-2xl font-bold text-sm mb-6">{{ __(session('error')) }}</div>
                             @endif
 
                             <div class="text-center mb-10 lg:mb-0 lg:text-right">
@@ -147,7 +147,7 @@
                             <input type="hidden" name="form_type" value="privacy">
 
                             @if(session('success'))
-                                <div class="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-500/20 p-4 rounded-2xl font-bold text-sm mb-6">{{ session('success') }}</div>
+                                <div class="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-500/20 p-4 rounded-2xl font-bold text-sm mb-6">{{ __(session('success')) }}</div>
                             @endif
 
                             <div class="space-y-6">
@@ -182,7 +182,7 @@
                             <input type="hidden" name="form_type" value="notifications">
 
                             @if(session('success'))
-                                <div class="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-500/20 p-4 rounded-2xl font-bold text-sm mb-6">{{ session('success') }}</div>
+                                <div class="bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-500/20 p-4 rounded-2xl font-bold text-sm mb-6">{{ __(session('success')) }}</div>
                             @endif
 
                             <h3 class="font-black text-slate-800 dark:text-navy-100 mb-6 text-lg">{{ __('تفضيلات الإشعارات') }}</h3>

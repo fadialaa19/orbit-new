@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'شات المدراء')
-@section('breadcrumb', 'شات المدراء الداخلي')
+@section('title', __('شات المدراء'))
+@section('breadcrumb', __('شات المدراء الداخلي'))
 
 @section('content')
 <div class="max-w-3xl mx-auto" x-data="adminTeamChat()" x-init="init()">
@@ -9,14 +9,14 @@
         <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
             <div class="w-11 h-11 bg-navy-900 rounded-2xl flex items-center justify-center text-white text-lg">💼</div>
             <div>
-                <h1 class="font-black text-slate-900">شات المدراء</h1>
-                <p class="text-[10px] text-slate-400 font-bold">مساحة تواصل داخلية بين حسابات الأدمن فقط</p>
+                <h1 class="font-black text-slate-900">{{ __('شات المدراء') }}</h1>
+                <p class="text-[10px] text-slate-400 font-bold">{{ __('مساحة تواصل داخلية بين حسابات الأدمن فقط') }}</p>
             </div>
         </div>
 
         <div class="flex-1 overflow-y-auto p-5 space-y-4" x-ref="scrollBox">
             <template x-if="messages.length === 0">
-                <p class="text-center text-slate-300 text-xs font-bold py-10">لا توجد رسائل بعد، ابدأ المحادثة 👋</p>
+                <p class="text-center text-slate-300 text-xs font-bold py-10">{{ __('لا توجد رسائل بعد، ابدأ المحادثة 👋') }}</p>
             </template>
             <template x-for="msg in messages" :key="msg.id">
                 <div class="flex gap-3" :class="msg.sender?.id === currentUserId ? 'flex-row-reverse' : ''">
@@ -27,8 +27,8 @@
                     <div class="max-w-[75%]" :class="msg.sender?.id === currentUserId ? 'items-end text-left' : ''">
                         <p class="text-[10px] font-black text-slate-400 mb-1" x-text="msg.sender?.name || 'أدمن'"></p>
                         <div class="rounded-2xl px-4 py-2.5 text-sm font-bold" :class="msg.sender?.id === currentUserId ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700'">
-                            <p x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
-                            <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender?.id === currentUserId ? 'text-white' : 'text-gold-600'">📎 مرفق</a>
+                            <p data-no-translate x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
+                            <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender?.id === currentUserId ? 'text-white' : 'text-gold-600'">{{ __('📎 مرفق') }}</a>
                         </div>
                     </div>
                 </div>
@@ -37,11 +37,11 @@
 
         <form @submit.prevent="send()" class="p-4 border-t border-slate-100 flex items-center gap-3">
             <input type="file" x-ref="fileInput" class="hidden" @change="fileSelected = $event.target.files[0]">
-            <button type="button" @click="$refs.fileInput.click()" class="p-2.5 text-slate-400 hover:text-gold-600 transition shrink-0" title="إرفاق ملف">
+            <button type="button" @click="$refs.fileInput.click()" class="p-2.5 text-slate-400 hover:text-gold-600 transition shrink-0" title="{{ __('إرفاق ملف') }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
             </button>
-            <input type="text" x-model="input" placeholder="اكتب رسالة..." class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500 outline-none">
-            <button type="submit" class="bg-gold-600 hover:bg-gold-700 text-white px-5 py-3 rounded-2xl font-black text-sm transition shrink-0">إرسال</button>
+            <input type="text" x-model="input" placeholder="{{ __('اكتب رسالة...') }}" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500 outline-none">
+            <button type="submit" class="bg-gold-600 hover:bg-gold-700 text-white px-5 py-3 rounded-2xl font-black text-sm transition shrink-0">{{ __('إرسال') }}</button>
         </form>
         <p x-show="fileSelected" class="px-4 pb-3 text-[10px] text-slate-400 font-bold" x-text="fileSelected ? '📎 ' + fileSelected.name : ''"></p>
     </div>

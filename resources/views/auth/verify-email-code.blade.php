@@ -248,10 +248,14 @@
 
     </style>
 
+    @include('layouts.partials._localization')
 </head>
 
 
 <body>
+<div style="position:fixed;top:16px;inset-inline-end:24px;z-index:80">
+    @include('layouts.partials._language-toggle')
+</div>
 
 
 <div class="orbit-page">
@@ -302,7 +306,7 @@
                 <span class="orbit-email">{{ $email }}</span>
 
                 @if(session('success'))
-                    <p class="orbit-success-text" style="margin-bottom: 14px;">{{ session('success') }}</p>
+                    <p class="orbit-success-text" style="margin-bottom: 14px;">{{ __(session('success')) }}</p>
                 @endif
 
                 <form action="{{ route('verification.code.verify') }}" method="POST" @submit="submitting = true">

@@ -1,13 +1,13 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
-@section('title', 'الإشعارات')
-@section('breadcrumb', 'كل الإشعارات')
+@section('title', __('الإشعارات'))
+@section('breadcrumb', __('كل الإشعارات'))
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
     <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
         <div class="p-6 border-b border-slate-50 flex items-center justify-between">
-            <h2 class="text-lg font-black text-slate-800">كل الإشعارات</h2>
+            <h2 class="text-lg font-black text-slate-800">{{ __('كل الإشعارات') }}</h2>
         </div>
 
         <div class="divide-y divide-slate-50">
@@ -27,7 +27,7 @@
                     </div>
                 </a>
             @empty
-                <div class="p-10 text-center text-slate-400 font-bold text-sm">لا توجد إشعارات حالياً</div>
+                <div class="p-10 text-center text-slate-400 font-bold text-sm">{{ __('لا توجد إشعارات حالياً') }}</div>
             @endforelse
         </div>
     </div>

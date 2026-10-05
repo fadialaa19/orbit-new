@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'تعديل المنحة')
-@section('breadcrumb', 'المنح الدراسية > تعديل')
+@section('title', __('تعديل المنحة'))
+@section('breadcrumb', __('المنح الدراسية > تعديل'))
 
 @section('content')
 
@@ -13,7 +13,7 @@
     @if (session('success'))
         <div class="bg-emerald-500 text-white p-4 rounded-2xl font-black text-sm shadow-lg shadow-emerald-100 flex items-center gap-3">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-            {{ session('success') }}
+            {{ __(session('success')) }}
         </div>
     @endif
 
@@ -28,7 +28,7 @@
                 <div class="lg:col-span-8 space-y-6">
                     <div class="bg-white rounded-[1.5rem] border border-slate-100 p-6 shadow-sm space-y-6">
                         <div>
-                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">عنوان المنحة (عربي)</label>
+                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('عنوان المنحة (عربي)') }}</label>
                             <input type="text" name="title_ar" value="{{ old('title_ar', $scholarship->title_ar) }}" required class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">
                         </div>
 
@@ -38,49 +38,49 @@
                         </div>
 
                         <div>
-                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">القيمة المالية</label>
-                            <input type="text" name="financial_value" value="{{ old('financial_value', $scholarship->financial_value) }}" placeholder="₪50,000 كامل التمويل" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">
+                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('القيمة المالية') }}</label>
+                            <input type="text" name="financial_value" value="{{ old('financial_value', $scholarship->financial_value) }}" placeholder="{{ __('₪50,000 كامل التمويل') }}" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">
                         </div>
 
                         <div class="md:col-span-2 flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl px-5 py-3">
                             <input type="checkbox" name="is_fully_funded" id="is_fully_funded" value="1" {{ old('is_fully_funded', $scholarship->is_fully_funded) ? 'checked' : '' }} class="w-5 h-5 rounded-lg border-slate-200 text-gold-600 focus:ring-gold-500 transition-all">
-                            <label for="is_fully_funded" class="text-xs font-bold text-slate-600 cursor-pointer">منحة ممولة بالكامل (تشمل الرسوم والمعيشة وبقية النفقات بوضوح) - حدد فقط لو فعلاً كذلك، وإلا اتركها فارغة لتظهر كـ"جزئياً ممولة"</label>
+                            <label for="is_fully_funded" class="text-xs font-bold text-slate-600 cursor-pointer">{{ __('منحة ممولة بالكامل (تشمل الرسوم والمعيشة وبقية النفقات بوضوح) - حدد فقط لو فعلاً كذلك، وإلا اتركها فارغة لتظهر كـ"جزئياً ممولة"') }}</label>
                         </div>
 
                         <div>
-                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">الحد الأدنى للمعدل (اختياري)</label>
-                            <input type="number" name="min_gpa" value="{{ old('min_gpa', $scholarship->min_gpa) }}" step="0.1" min="0" max="100" placeholder="مثال: 80" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">
-                            <p class="text-[10px] text-slate-400 mt-1">بيُستخدم لحساب نسبة توافق الطالب بدقة</p>
+                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('الحد الأدنى للمعدل (اختياري)') }}</label>
+                            <input type="number" name="min_gpa" value="{{ old('min_gpa', $scholarship->min_gpa) }}" step="0.1" min="0" max="100" placeholder="{{ __('مثال: 80') }}" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">
+                            <p class="text-[10px] text-slate-400 mt-1">{{ __('بيُستخدم لحساب نسبة توافق الطالب بدقة') }}</p>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">عدد المتقدمين</label>
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('عدد المتقدمين') }}</label>
                                 <input type="number" name="applicants_count" value="{{ old('applicants_count', $scholarship->applicants_count) }}" min="0" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">
                             </div>
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">الكلمات المفتاحية</label>
-                                <input type="text" name="recommended_tags" value="{{ old('recommended_tags', is_array($scholarship->recommended_tags) ? implode(', ', $scholarship->recommended_tags) : $scholarship->recommended_tags) }}" placeholder="ممولة كاملاً, ماجستير" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">                        </div>
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('الكلمات المفتاحية') }}</label>
+                                <input type="text" name="recommended_tags" value="{{ old('recommended_tags', is_array($scholarship->recommended_tags) ? implode(', ', $scholarship->recommended_tags) : $scholarship->recommended_tags) }}" placeholder="{{ __('ممولة كاملاً, ماجستير') }}" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold focus:border-gold-300 outline-none transition-all">                        </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">الدولة</label>
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('الدولة') }}</label>
                                 <input type="text" name="country" value="{{ old('country', $scholarship->country) }}" required class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none">
                             </div>
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">الجامعة</label>
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('الجامعة') }}</label>
                                 <input type="text" name="university" value="{{ old('university', $scholarship->university) }}" required class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none">
-                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 mt-4 block">رابط موقع الجامعة (اختياري)</label><input type="url" name="university_url" value="{{ old('university_url', $scholarship->university_url) }}" dir="ltr" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none text-left">
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 mt-4 block">{{ __('رابط موقع الجامعة (اختياري)') }}</label><input type="url" name="university_url" value="{{ old('university_url', $scholarship->university_url) }}" dir="ltr" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none text-left">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">الموعد النهائي</label>
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('الموعد النهائي') }}</label>
                                 <input type="date" name="deadline" value="{{ old('deadline', $scholarship->deadline ? \Carbon\Carbon::parse($scholarship->deadline)->format('Y-m-d') : '') }}" required class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none">
                             </div>
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">التصنيف (يمكن اختيار أكثر من مرحلة)</label>
+                                <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('التصنيف (يمكن اختيار أكثر من مرحلة)') }}</label>
                                 @php $selectedCategories = old('categories', $scholarship->categories_list); @endphp
                                 <div class="grid grid-cols-2 gap-2">
                                     @foreach(['Bachelor' => 'بكالوريوس', 'Master' => 'ماجستير', 'PhD' => 'دكتوراه', 'Short Course' => 'كورس قصير'] as $key => $label)
@@ -94,50 +94,50 @@
                         </div>
 
                         <div>
-                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">رابط التقديم المجاني</label>
+                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('رابط التقديم المجاني') }}</label>
                             <input type="url" name="application_url" value="{{ old('application_url', $scholarship->application_url) }}" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none text-left">
                         </div>
 
                         <div>
-                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">رابط "التقديم عن طريقنا" (واتساب / تيليجرام)</label>
+                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('رابط "التقديم عن طريقنا" (واتساب / تيليجرام)') }}</label>
                             <input type="url" name="apply_via_us_link" value="{{ old('apply_via_us_link', $scholarship->apply_via_us_link) }}" placeholder="https://wa.me/9705xxxxxxx" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none text-left">
                         </div>
 
                         <div>
-                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">سعر خدمة "التقديم عن طريقنا" (₪)</label>
-                            <input type="number" name="price" min="0" step="1" value="{{ old('price', $scholarship->price) }}" placeholder="مثال: 150" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none">
-                            <p class="text-[10px] text-slate-400 mt-1.5">اتركه فارغاً إذا كانت المنحة مجانية بالكامل. هذا هو السعر الذي يظهر للدعم الفني بصفحة تفاصيل المنحة.</p>
+                            <label class="text-[11px] font-black text-slate-400 uppercase mb-2 block tracking-widest">{{ __('سعر خدمة "التقديم عن طريقنا" (₪)') }}</label>
+                            <input type="number" name="price" min="0" step="1" value="{{ old('price', $scholarship->price) }}" placeholder="{{ __('مثال: 150') }}" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-5 py-3 text-sm font-bold outline-none">
+                            <p class="text-[10px] text-slate-400 mt-1.5">{{ __('اتركه فارغاً إذا كانت المنحة مجانية بالكامل. هذا هو السعر الذي يظهر للدعم الفني بصفحة تفاصيل المنحة.') }}</p>
                         </div>
                     </div>
 
                     {{-- قسم رفع ملفات وصور المنحة --}}
                     <div class="bg-white rounded-[1.5rem] border border-slate-100 p-6 shadow-sm space-y-4">
-                        <h3 class="text-xs font-black text-slate-700">🖼️ تعديل الوسائط والملفات المرفقة</h3>
+                        <h3 class="text-xs font-black text-slate-700">{{ __('🖼️ تعديل الوسائط والملفات المرفقة') }}</h3>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 block mb-2">صورة المنحة للابتوب (Cover)</label>
+                                <label class="text-[11px] font-black text-slate-400 block mb-2">{{ __('صورة المنحة للابتوب (Cover)') }}</label>
                                 <input type="file" id="main_image_input" name="main_image" accept="image/*" class="text-xs">
-                                <p class="text-[9px] text-slate-400 mt-1">أي صيغة صورة قياسية - بتظهر كاملة بدون أي قص مهما كانت أبعادها</p>
-                                <input type="url" name="main_image_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
+                                <p class="text-[9px] text-slate-400 mt-1">{{ __('أي صيغة صورة قياسية - بتظهر كاملة بدون أي قص مهما كانت أبعادها') }}</p>
+                                <input type="url" name="main_image_url" placeholder="{{ __('أو الصق رابط صورة مباشر (https://...)') }}" dir="ltr"
                                        class="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition mt-2">
                                 @if($scholarship->main_image)
                                     <img src="{{ $scholarship->main_image }}" class="w-20 h-20 object-cover mt-2 rounded-xl border">
                                 @endif
                             </div>
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 block mb-2">صورة مخصصة للجوال (اختياري)</label>
+                                <label class="text-[11px] font-black text-slate-400 block mb-2">{{ __('صورة مخصصة للجوال (اختياري)') }}</label>
                                 <input type="file" id="main_image_mobile_input" name="main_image_mobile" accept="image/*" class="text-xs">
-                                <p class="text-[9px] text-slate-400 mt-1">تظهر كاملة بدون أي قص على الجوال</p>
-                                <input type="url" name="main_image_mobile_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
+                                <p class="text-[9px] text-slate-400 mt-1">{{ __('تظهر كاملة بدون أي قص على الجوال') }}</p>
+                                <input type="url" name="main_image_mobile_url" placeholder="{{ __('أو الصق رابط صورة مباشر (https://...)') }}" dir="ltr"
                                        class="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition mt-2">
                                 @if($scholarship->main_image_mobile)
                                     <img src="{{ $scholarship->main_image_mobile }}" class="w-20 h-20 object-cover mt-2 rounded-xl border">
                                 @endif
                             </div>
                             <div>
-                                <label class="text-[11px] font-black text-slate-400 block mb-2">شعار المنحة</label>
+                                <label class="text-[11px] font-black text-slate-400 block mb-2">{{ __('شعار المنحة') }}</label>
                                 <input type="file" id="logo_image_input" name="logo_image" accept="image/*" class="text-xs">
-                                <input type="url" name="logo_image_url" placeholder="أو الصق رابط صورة مباشر (https://...)" dir="ltr"
+                                <input type="url" name="logo_image_url" placeholder="{{ __('أو الصق رابط صورة مباشر (https://...)') }}" dir="ltr"
                                        class="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:border-gold-300 outline-none transition mt-2">
                                 @if($scholarship->logo_image)
                                     <img src="{{ $scholarship->logo_image }}" class="w-16 h-16 object-contain mt-2 rounded-xl border">
@@ -146,29 +146,29 @@
                         </div>
 
                         <div class="pt-4 border-t border-slate-100">
-                            <h4 class="text-[11px] font-black text-navy-600 mb-1">🇬🇧 غلاف مخصص للواجهة الإنجليزية (اختياري)</h4>
-                            <p class="text-[10px] text-slate-400 mb-3">لو ما رفعت شي هون، تظهر نفس صورة الغلاف العربي تلقائياً عند تصفح الموقع بالإنجليزي.</p>
+                            <h4 class="text-[11px] font-black text-navy-600 mb-1">{{ __('🇬🇧 غلاف مخصص للواجهة الإنجليزية (اختياري)') }}</h4>
+                            <p class="text-[10px] text-slate-400 mb-3">{{ __('لو ما رفعت شي هون، تظهر نفس صورة الغلاف العربي تلقائياً عند تصفح الموقع بالإنجليزي.') }}</p>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
-                                    <label class="text-[11px] font-black text-slate-400 block mb-2">غلاف اللابتوب - إنجليزي</label>
+                                    <label class="text-[11px] font-black text-slate-400 block mb-2">{{ __('غلاف اللابتوب - إنجليزي') }}</label>
                                     <input type="file" id="main_image_en_input" name="main_image_en" accept="image/*" class="text-xs">
                                     @if($scholarship->main_image_en)
                                         <div class="flex items-center gap-2 mt-2">
                                             <img src="{{ $scholarship->main_image_en }}" class="w-20 h-20 object-cover rounded-xl border">
                                             <label class="flex items-center gap-1.5 text-[10px] font-bold text-rose-500">
-                                                <input type="checkbox" name="remove_main_image_en" value="1"> إزالة والرجوع للغلاف العربي
+                                                <input type="checkbox" name="remove_main_image_en" value="1"> {{ __('إزالة والرجوع للغلاف العربي') }}
                                             </label>
                                         </div>
                                     @endif
                                 </div>
                                 <div>
-                                    <label class="text-[11px] font-black text-slate-400 block mb-2">غلاف الجوال - إنجليزي (اختياري)</label>
+                                    <label class="text-[11px] font-black text-slate-400 block mb-2">{{ __('غلاف الجوال - إنجليزي (اختياري)') }}</label>
                                     <input type="file" id="main_image_mobile_en_input" name="main_image_mobile_en" accept="image/*" class="text-xs">
                                     @if($scholarship->main_image_mobile_en)
                                         <div class="flex items-center gap-2 mt-2">
                                             <img src="{{ $scholarship->main_image_mobile_en }}" class="w-20 h-20 object-cover rounded-xl border">
                                             <label class="flex items-center gap-1.5 text-[10px] font-bold text-rose-500">
-                                                <input type="checkbox" name="remove_main_image_mobile_en" value="1"> إزالة والرجوع للغلاف العربي
+                                                <input type="checkbox" name="remove_main_image_mobile_en" value="1"> {{ __('إزالة والرجوع للغلاف العربي') }}
                                             </label>
                                         </div>
                                     @endif
@@ -180,37 +180,37 @@
                     {{-- المحررات المتقدمة --}}
                     <div class="space-y-6 mt-6">
                         <div class="word-editor-card space-y-2">
-                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">📝 الوصف العام للمنحة</label>
+                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">{{ __('📝 الوصف العام للمنحة') }}</label>
                             <input type="hidden" name="description" id="description_input" value="{{ old('description', $scholarship->description) }}">
                             <div class="editor-container"><div id="description_editor" class="quill-editor"></div></div>
                         </div>
 
                         <div class="word-editor-card space-y-2">
-                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">📖 نظرة عامة</label>
+                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">{{ __('📖 نظرة عامة') }}</label>
                             <input type="hidden" name="overview" id="overview_input" value="{{ old('overview', $scholarship->overview) }}">
                             <div class="editor-container"><div id="overview_editor" class="quill-editor"></div></div>
                         </div>
 
                         <div class="word-editor-card space-y-2">
-                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">✅ الشروط</label>
+                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">{{ __('✅ الشروط') }}</label>
                             <input type="hidden" name="conditions" id="conditions_input" value="{{ old('conditions', $scholarship->conditions) }}">
                             <div class="editor-container"><div id="conditions_editor" class="quill-editor"></div></div>
                         </div>
 
                         <div class="word-editor-card space-y-2">
-                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">📄 المستندات المطلوبة</label>
+                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">{{ __('📄 المستندات المطلوبة') }}</label>
                             <input type="hidden" name="documents" id="documents_input" value="{{ old('documents', $scholarship->documents) }}">
                             <div class="editor-container"><div id="documents_editor" class="quill-editor"></div></div>
                         </div>
 
                         <div class="word-editor-card space-y-2">
-                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">⭐ المميزات</label>
+                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">{{ __('⭐ المميزات') }}</label>
                             <input type="hidden" name="features" id="features_input" value="{{ old('features', $scholarship->features) }}">
                             <div class="editor-container"><div id="features_editor" class="quill-editor"></div></div>
                         </div>
 
                         <div class="word-editor-card space-y-2">
-                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">🧭 آلية التقديم</label>
+                            <label class="text-xs font-black text-slate-700 flex items-center gap-2">{{ __('🧭 آلية التقديم') }}</label>
                             <input type="hidden" name="application_process" id="application_process_input" value="{{ old('application_process', $scholarship->application_process) }}">
                             <div class="editor-container"><div id="application_process_editor" class="quill-editor"></div></div>
                         </div>
@@ -221,22 +221,22 @@
                 <div class="lg:col-span-4 space-y-8 lg:border-r lg:border-slate-100 lg:pr-6">
                     {{-- حقول حالة النشاط --}}
                     <div class="bg-white rounded-[1.5rem] border border-slate-100 p-6 shadow-sm space-y-4">
-                        <label class="text-[11px] font-black text-slate-400 uppercase block tracking-widest text-gold-600">حالة المنحة الحالية</label>
+                        <label class="text-[11px] font-black text-slate-400 uppercase block tracking-widest text-gold-600">{{ __('حالة المنحة الحالية') }}</label>
                         <div class="flex gap-6">
                             <label class="flex items-center gap-2 cursor-pointer group">
                                 <input type="radio" name="status" value="active" {{ old('status', $scholarship->status) == 'active' ? 'checked' : '' }} class="w-5 h-5 rounded-full text-gold-600">
-                                <span class="font-black text-sm text-emerald-600">نشطة</span>
+                                <span class="font-black text-sm text-emerald-600">{{ __('نشطة') }}</span>
                             </label>
                             <label class="flex items-center gap-2 cursor-pointer group">
                                 <input type="radio" name="status" value="closed" {{ old('status', $scholarship->status) == 'closed' ? 'checked' : '' }} class="w-5 h-5 rounded-full text-gold-600">
-                                <span class="font-black text-sm text-rose-600">منتهية</span>
+                                <span class="font-black text-sm text-rose-600">{{ __('منتهية') }}</span>
                             </label>
                         </div>
                     </div>
 
                     {{-- الفلاتر (التخصصات - Tags) المفقودة --}}
                     <div class="bg-white rounded-[1.5rem] border border-slate-100 p-6 shadow-sm space-y-4">
-                        <label class="text-[11px] font-black text-slate-400 uppercase block tracking-widest text-gold-600">التخصصات (Tags)</label>
+                        <label class="text-[11px] font-black text-slate-400 uppercase block tracking-widest text-gold-600">{{ __('التخصصات (Tags)') }}</label>
                         <div class="flex flex-wrap gap-2">
                             @php 
                                 $currentTags = is_array($scholarship->tags) ? $scholarship->tags : json_decode($scholarship->tags, true) ?? [];
@@ -254,7 +254,7 @@
 
                     {{-- الفلاتر (التغطية الماليّة - Coverage) المفقودة --}}
                     <div class="bg-white rounded-[1.5rem] border border-slate-100 p-6 shadow-sm space-y-4">
-                        <label class="text-[11px] font-black text-slate-400 uppercase block tracking-widest text-gold-600">التغطية المالية (Coverage)</label>
+                        <label class="text-[11px] font-black text-slate-400 uppercase block tracking-widest text-gold-600">{{ __('التغطية المالية (Coverage)') }}</label>
                         <div class="space-y-3">
                             @php 
                                 $currentCoverage = is_array($scholarship->coverage) ? $scholarship->coverage : json_decode($scholarship->coverage, true) ?? [];
@@ -271,10 +271,10 @@
                     <div class="pt-2">
                         <div class="p-5 bg-slate-900 rounded-[2rem] shadow-xl">
                             <button type="submit" class="w-full bg-gold-500 text-white py-4 rounded-2xl font-black text-sm hover:bg-gold-400 transition-all">
-                                حفظ التعديلات
+                                {{ __('حفظ التعديلات') }}
                             </button>
                             <a href="{{ route('admin.scholarships.index') }}" class="w-full block mt-3 text-center text-slate-400 font-bold text-[10px] hover:text-white transition-colors">
-                                إلغاء وتراجع
+                                {{ __('إلغاء وتراجع') }}
                             </a>
                         </div>
                     </div>

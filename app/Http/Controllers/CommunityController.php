@@ -74,18 +74,18 @@ class CommunityController extends Controller
         ]);
 
         if (!$community->is_active) {
-            return response()->json(['success' => false, 'message' => 'هذا المجتمع غير متاح حالياً'], 404);
+            return response()->json(['success' => false, 'message' => __('هذا المجتمع غير متاح حالياً')], 404);
         }
 
         if (!$this->canPost($community)) {
-            return response()->json(['success' => false, 'message' => 'مجتمع التعليمات مخصص لمنشورات الإدارة فقط'], 403);
+            return response()->json(['success' => false, 'message' => __('مجتمع التعليمات مخصص لمنشورات الإدارة فقط')], 403);
         }
 
         $mute = $community->activeMuteFor(Auth::id());
         if ($mute) {
             return response()->json([
                 'success' => false,
-                'message' => 'تم تقييد إرسال الرسائل عنك مؤقتاً في هذا المجتمع حتى ' . $mute->muted_until->format('Y-m-d H:i'),
+                'message' => __('تم تقييد إرسال الرسائل عنك مؤقتاً في هذا المجتمع حتى ') . $mute->muted_until->format('Y-m-d H:i'),
             ], 403);
         }
 
@@ -93,7 +93,7 @@ class CommunityController extends Controller
         if ($moderation->containsProfanity($request->message)) {
             return response()->json([
                 'success' => false,
-                'message' => 'يرجى الحفاظ على الاحترام في تعاملك مع باقي الأعضاء. لم يتم إرسال رسالتك.',
+                'message' => __('يرجى الحفاظ على الاحترام في تعاملك مع باقي الأعضاء. لم يتم إرسال رسالتك.'),
             ], 422);
         }
 

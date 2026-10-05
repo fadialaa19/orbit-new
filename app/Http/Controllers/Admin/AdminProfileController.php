@@ -51,7 +51,7 @@ class AdminProfileController extends Controller
 
         $admin->update($validated);
 
-        return redirect()->route('admin.profile.edit')->with('success', 'تم تحديث ملفك الشخصي بنجاح.');
+        return redirect()->route('admin.profile.edit')->with('success', __('تم تحديث ملفك الشخصي بنجاح.'));
     }
 
     public function updatePassword(Request $request)
@@ -69,6 +69,6 @@ class AdminProfileController extends Controller
 
         $admin->update(['password' => $validated['password']]);
 
-        return redirect()->route('admin.profile.edit')->with('success', 'تم تغيير كلمة المرور بنجاح.');
+        return redirect()->route('admin.profile.edit')->with('success', __('تم تغيير كلمة المرور بنجاح.'));
     }
 }

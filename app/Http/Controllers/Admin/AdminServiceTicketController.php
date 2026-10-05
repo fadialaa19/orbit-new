@@ -65,7 +65,7 @@ class AdminServiceTicketController extends Controller
                 ->whereIn('status', ['claimed', 'submitted'])
                 ->exists();
             if ($alreadyBusy) {
-                return back()->with('error', 'هذا الموظف يشتغل على تذكرة ثانية حالياً، لازم يسلّمها أو تُلغى قبل ما تعيّن له تذكرة جديدة.')->withInput();
+                return back()->with('error', __('هذا الموظف يشتغل على تذكرة ثانية حالياً، لازم يسلّمها أو تُلغى قبل ما تعيّن له تذكرة جديدة.'))->withInput();
             }
             $status = 'claimed';
             $claimedBy = $validated['assign_to'];
@@ -84,7 +84,7 @@ class AdminServiceTicketController extends Controller
             'created_by' => Auth::id(),
         ]);
 
-        return back()->with('success', 'تم إنشاء التذكرة بنجاح');
+        return back()->with('success', __('تم إنشاء التذكرة بنجاح'));
     }
 
     public function assign(Request $request, ServiceTicket $ticket)
@@ -95,7 +95,7 @@ class AdminServiceTicketController extends Controller
 
         if (empty($validated['assign_to'])) {
             $ticket->update(['claimed_by' => null, 'status' => 'pending']);
-            return back()->with('success', 'تم إرجاع التذكرة لمجموعة الطلبات المتاحة');
+            return back()->with('success', __('تم إرجاع التذكرة لمجموعة الطلبات المتاحة'));
         }
 
         $alreadyBusy = ServiceTicket::where('id', '!=', $ticket->id)
@@ -103,12 +103,12 @@ class AdminServiceTicketController extends Controller
             ->whereIn('status', ['claimed', 'submitted'])
             ->exists();
         if ($alreadyBusy) {
-            return back()->with('error', 'هذا الموظف يشتغل على تذكرة ثانية حالياً.');
+            return back()->with('error', __('هذا الموظف يشتغل على تذكرة ثانية حالياً.'));
         }
 
         $ticket->update(['claimed_by' => $validated['assign_to'], 'status' => 'claimed']);
 
-        return back()->with('success', 'تم تعيين التذكرة بنجاح');
+        return back()->with('success', __('تم تعيين التذكرة بنجاح'));
     }
 
     public function approve(ServiceTicket $ticket)
@@ -117,11 +117,11 @@ class AdminServiceTicketController extends Controller
         // لو حدا ضغط الزر وقت التذكرة تغيّرت حالتها بالفعل (مثلاً موظف تاني
         // اعتمدها قبله بلحظات)، كان يبدو للأدمن إنه الزر "ما بيشتغل بالمرة".
         if ($ticket->status !== 'submitted') {
-            return back()->with('error', 'هذه التذكرة لم تعد بحالة "مراجعة" - ربما تم التعامل معها بالفعل من قبل شخص آخر.');
+            return back()->with('error', __('هذه التذكرة لم تعد بحالة "مراجعة" - ربما تم التعامل معها بالفعل من قبل شخص آخر.'));
         }
 
         if ($ticket->canUndoSubmission()) {
-            return back()->with('error', 'انتظر انتهاء مهلة تراجع الموظف (5 ثوانٍ) ثم راجع التسليم.');
+            return back()->with('error', __('انتظر انتهاء مهلة تراجع الموظف (5 ثوانٍ) ثم راجع التسليم.'));
         }
 
         $ticket->update(['status' => 'completed', 'undo_until' => null]);
@@ -130,7 +130,7 @@ class AdminServiceTicketController extends Controller
             $ticket->claimant->increment('balance', $ticket->service_price);
         }
 
-        return back()->with('success', 'تم اعتماد التذكرة كمكتملة');
+        return back()->with('success', __('تم اعتماد التذكرة كمكتملة'));
     }
 
     public function reject(Request $request, ServiceTicket $ticket)
@@ -141,12 +141,12 @@ class AdminServiceTicketController extends Controller
         ]);
 
         if ($ticket->status !== 'submitted') {
-            return back()->with('error', 'هذه التذكرة لم تعد بحالة "مراجعة" - ربما تم التعامل معها بالفعل من قبل شخص آخر.');
+            return back()->with('error', __('هذه التذكرة لم تعد بحالة "مراجعة" - ربما تم التعامل معها بالفعل من قبل شخص آخر.'));
         }
 
 
         if ($ticket->canUndoSubmission()) {
-            return back()->with('error', 'انتظر انتهاء مهلة تراجع الموظف (5 ثوانٍ) قبل إرجاع التذكرة.');
+            return back()->with('error', __('انتظر انتهاء مهلة تراجع الموظف (5 ثوانٍ) قبل إرجاع التذكرة.'));
         }
 
         $ticket->update([
@@ -156,7 +156,7 @@ class AdminServiceTicketController extends Controller
             'undo_until' => null,
         ]);
 
-        return back()->with('success', 'تم إرجاع التذكرة للموظف لإعادة العمل عليها');
+        return back()->with('success', __('تم إرجاع التذكرة للموظف لإعادة العمل عليها'));
     }
 
     public function update(Request $request, ServiceTicket $ticket)
@@ -172,7 +172,7 @@ class AdminServiceTicketController extends Controller
 
         $ticket->update($validated);
 
-        return back()->with('success', 'تم تحديث بيانات التذكرة بنجاح');
+        return back()->with('success', __('تم تحديث بيانات التذكرة بنجاح'));
     }
 
     /**
@@ -203,7 +203,7 @@ class AdminServiceTicketController extends Controller
 
         $ticket->delete();
 
-        return back()->with('success', 'تم حذف التذكرة نهائياً');
+        return back()->with('success', __('تم حذف التذكرة نهائياً'));
     }
 
     /**

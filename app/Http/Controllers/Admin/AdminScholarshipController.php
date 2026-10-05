@@ -181,7 +181,7 @@ class AdminScholarshipController extends Controller
     } catch (\Throwable $e) {
         Log::error('Failed to create scholarship: ' . $e->getMessage());
         return redirect()->back()->withInput()->withErrors([
-            'error' => 'تعذّر حفظ المنحة. يرجى مراجعة الحقول (خصوصاً النصوص المنسوخة من مصادر خارجية) والمحاولة مجدداً.',
+            'error' => __('تعذّر حفظ المنحة. يرجى مراجعة الحقول (خصوصاً النصوص المنسوخة من مصادر خارجية) والمحاولة مجدداً.'),
         ]);
     }
 
@@ -189,7 +189,7 @@ class AdminScholarshipController extends Controller
     // مباشرة - لأنه على الاستضافة الحية ما في queue worker، وإرسال إيميلات لكل
     // الطلاب داخل نفس الطلب كان يعلّق صفحة الأدمن لحد ما تخلص كل الإيميلات.
 
-    return redirect()->route('admin.scholarships.index')->with('success', 'تم نشر المنحة بنجاح!');
+    return redirect()->route('admin.scholarships.index')->with('success', __('تم نشر المنحة بنجاح!'));
 }
 public function edit(Scholarship $scholarship)
     {
@@ -211,7 +211,7 @@ public function updatePriority(Request $request, Scholarship $scholarship)
     $oldPriority = $scholarship->priority;
 
     if ($oldPriority === $newPriority) {
-        return back()->with('success', 'الأولوية بدون تغيير.');
+        return back()->with('success', __('الأولوية بدون تغيير.'));
     }
 
     $holder = Scholarship::where('priority', $newPriority)->where('id', '!=', $scholarship->id)->first();
@@ -349,16 +349,16 @@ public function update(Request $request, Scholarship $scholarship)
     } catch (\Throwable $e) {
         Log::error('Failed to update scholarship #' . $scholarship->id . ': ' . $e->getMessage());
         return redirect()->back()->withInput()->withErrors([
-            'error' => 'تعذّر حفظ التعديلات. يرجى مراجعة الحقول (خصوصاً النصوص المنسوخة من مصادر خارجية) والمحاولة مجدداً.',
+            'error' => __('تعذّر حفظ التعديلات. يرجى مراجعة الحقول (خصوصاً النصوص المنسوخة من مصادر خارجية) والمحاولة مجدداً.'),
         ]);
     }
 
-    return redirect()->route('admin.scholarships.index')->with('success', 'تم تحديث المنحة بنجاح!');
+    return redirect()->route('admin.scholarships.index')->with('success', __('تم تحديث المنحة بنجاح!'));
 }
     public function destroy(Scholarship $scholarship)
     {
         $scholarship->delete();
-        return redirect()->route('admin.scholarships.index')->with('success', 'تم حذف المنحة بنجاح!');
+        return redirect()->route('admin.scholarships.index')->with('success', __('تم حذف المنحة بنجاح!'));
     }
 
     public function trash()
@@ -378,13 +378,13 @@ public function update(Request $request, Scholarship $scholarship)
     public function restore($id)
     {
         Scholarship::onlyTrashed()->findOrFail($id)->restore();
-        return back()->with('success', 'تمت استعادة المنحة');
+        return back()->with('success', __('تمت استعادة المنحة'));
     }
 
     public function forceDelete($id)
     {
         Scholarship::onlyTrashed()->findOrFail($id)->forceDelete();
-        return back()->with('success', 'تم حذف المنحة نهائيًا');
+        return back()->with('success', __('تم حذف المنحة نهائيًا'));
     }
 
     public function emptyTrash()
@@ -429,7 +429,7 @@ public function update(Request $request, Scholarship $scholarship)
             ]);
         } catch (\Exception $e) {
             Log::error('Groq generateAllSections error: ' . $e->getMessage());
-            return response()->json(['success' => false, 'error' => 'خطأ داخلي: ' . $e->getMessage()], 500);
+            return response()->json(['success' => false, 'error' => __('خطأ داخلي: ') . $e->getMessage()], 500);
         }
     }
 
@@ -451,7 +451,7 @@ public function update(Request $request, Scholarship $scholarship)
             return response()->json(['success' => true, 'data' => $data]);
         } catch (\Exception $e) {
             Log::error('Groq aiAutofillFromText error: ' . $e->getMessage());
-            return response()->json(['success' => false, 'error' => 'خطأ داخلي: ' . $e->getMessage()], 500);
+            return response()->json(['success' => false, 'error' => __('خطأ داخلي: ') . $e->getMessage()], 500);
         }
     }
 }

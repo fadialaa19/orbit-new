@@ -143,6 +143,6 @@ class AdminSettingsController extends Controller
         $setting->save();
         \Illuminate\Support\Facades\Cache::flush();
 
-        return back()->with('success', 'تم تحديث الإعدادات بنجاح وحفظ بوابات الدفع ✨');
+        return back()->with('success', __('تم تحديث الإعدادات بنجاح وحفظ بوابات الدفع ✨'));
     }
 }

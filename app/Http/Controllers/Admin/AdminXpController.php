@@ -42,6 +42,6 @@ class AdminXpController extends Controller
 
         $xpService->award($student, (int) $validated['amount'], $validated['reason'], Auth::user());
 
-        return back()->with('success', 'تم تعديل رصيد نقاط الطالب بنجاح');
+        return back()->with('success', __('تم تعديل رصيد نقاط الطالب بنجاح'));
     }
 }

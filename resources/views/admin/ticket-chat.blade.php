@@ -12,7 +12,7 @@
 
     <div class="flex items-center justify-between">
         <a href="javascript:window.close()" onclick="if (window.history.length <= 1) { window.location.href='{{ route($listRouteName) }}'; }" class="flex items-center gap-2 text-slate-500 hover:text-gold-600 font-bold transition text-sm">
-            <span>إغلاق التاب</span>
+            <span>{{ __('إغلاق التاب') }}</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
         </a>
     </div>
@@ -28,12 +28,12 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button x-show="ticket.status !== 'resolved'" @click="updateStatus('resolve')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-black hover:bg-emerald-700 shadow-sm transition-all">حلّ</button>
-                <button x-show="ticket.status !== 'closed'" @click="updateStatus('close')" class="px-3 py-1.5 bg-slate-500 text-white rounded-lg text-[10px] font-black hover:bg-slate-600 shadow-sm transition-all">إغلاق</button>
-                <button @click="renameTicket()" title="إعادة تسمية" class="p-1.5 rounded-lg text-slate-400 hover:text-gold-600 hover:bg-gold-50 transition-all">
+                <button x-show="ticket.status !== 'resolved'" @click="updateStatus('resolve')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-black hover:bg-emerald-700 shadow-sm transition-all">{{ __('حلّ') }}</button>
+                <button x-show="ticket.status !== 'closed'" @click="updateStatus('close')" class="px-3 py-1.5 bg-slate-500 text-white rounded-lg text-[10px] font-black hover:bg-slate-600 shadow-sm transition-all">{{ __('إغلاق') }}</button>
+                <button @click="renameTicket()" title="{{ __('إعادة تسمية') }}" class="p-1.5 rounded-lg text-slate-400 hover:text-gold-600 hover:bg-gold-50 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                 </button>
-                <button @click="deleteTicket()" title="حذف التذكرة" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all">
+                <button @click="deleteTicket()" title="{{ __('حذف التذكرة') }}" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
             </div>
@@ -48,10 +48,10 @@
                          x-text="msg.sender_type === 'admin' ? 'A' : (msg.sender_type === 'ai' ? 'AI' : 'ط')"></div>
                     <div class="p-3 rounded-2xl text-xs font-bold leading-relaxed max-w-[80%]"
                          :class="msg.sender_type === 'admin' ? 'bg-emerald-600 text-white rounded-tr-sm' : 'bg-white text-slate-700 rounded-tl-sm shadow-sm border border-slate-100'">
-                        <p x-text="msg.message_text" class="whitespace-pre-line"></p>
+                        <p data-no-translate x-text="msg.message_text" class="whitespace-pre-line"></p>
                         <p class="text-[8px] opacity-60 mt-1" x-text="msg.created_at"></p>
                     </div>
-                    <button @click="deleteMessage(msg)" title="حذف الرسالة"
+                    <button @click="deleteMessage(msg)" title="{{ __('حذف الرسالة') }}"
                             class="opacity-0 group-hover/msg:opacity-100 p-1 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50 transition-all shrink-0 self-center">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
@@ -62,8 +62,8 @@
         {{-- Input --}}
         <div class="p-6 bg-white border-t border-slate-50 shrink-0">
             <form @submit.prevent="sendReply()" class="flex gap-3">
-                <input type="text" x-model="replyText" placeholder="اكتب ردك..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-gold-500 transition-all" :disabled="loading">
-                <button type="submit" class="bg-gold-600 text-white px-6 py-2.5 rounded-xl text-xs font-black hover:bg-gold-700 disabled:opacity-50" :disabled="loading || !replyText.trim()">إرسال</button>
+                <input type="text" x-model="replyText" placeholder="{{ __('اكتب ردك...') }}" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-gold-500 transition-all" :disabled="loading">
+                <button type="submit" class="bg-gold-600 text-white px-6 py-2.5 rounded-xl text-xs font-black hover:bg-gold-700 disabled:opacity-50" :disabled="loading || !replyText.trim()">{{ __('إرسال') }}</button>
             </form>
         </div>
     </div>

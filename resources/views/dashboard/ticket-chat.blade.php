@@ -1,4 +1,4 @@
-﻿@extends('layouts.dashboard')
+@extends('layouts.dashboard')
 
 @section('title', __('محادثة الدعم'))
 
@@ -46,7 +46,7 @@
                                 ? 'bg-white text-slate-700 rounded-tl-none border-slate-100' 
                                 : 'bg-gold-100 text-navy-900 rounded-tl-none border-gold-100')">
                         
-                        <p x-text="msg.message_text" class="white-space-pre-wrap break-words"></p>
+                        <p data-no-translate x-text="msg.message_text" class="white-space-pre-wrap break-words"></p>
                         
                         <template x-if="msg.file_path">
                             <div class="mt-3 pt-3 border-t border-white/20">

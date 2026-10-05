@@ -6,7 +6,7 @@
 @section('content')
 <div class="max-w-3xl mx-auto" x-data="staffDirectMessages()" x-init="init()">
     <a href="{{ route('staff.messages.index') }}" class="flex items-center gap-2 text-slate-500 hover:text-gold-600 font-bold transition text-sm w-fit mb-4">
-        <span>العودة للرسائل</span>
+        <span>{{ __('العودة للرسائل') }}</span>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
     </a>
 
@@ -31,17 +31,17 @@
             <div class="flex items-center gap-2 shrink-0">
                 <button type="button" @click="startOrJoinCall()"
                         x-show="!callActive"
-                        class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs transition" title="بدء مكالمة عبر Google Meet">
+                        class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs transition" title="{{ __('بدء مكالمة عبر Google Meet') }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                    <span class="hidden sm:inline">بدء مكالمة</span>
+                    <span class="hidden sm:inline">{{ __('بدء مكالمة') }}</span>
                 </button>
                 <button type="button" @click="startOrJoinCall()" x-show="callActive" x-cloak
                         class="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs transition animate-pulse"
                         :title="'مكالمة جارية بدأها ' + callStartedBy">
                     <span class="w-2 h-2 bg-white rounded-full shrink-0"></span>
-                    <span class="hidden sm:inline">انضم للمكالمة</span>
+                    <span class="hidden sm:inline">{{ __('انضم للمكالمة') }}</span>
                 </button>
-                <button type="button" @click="endCall()" x-show="callActive" x-cloak title="إنهاء المكالمة"
+                <button type="button" @click="endCall()" x-show="callActive" x-cloak title="{{ __('إنهاء المكالمة') }}"
                         class="p-2.5 text-slate-300 hover:text-rose-500 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
@@ -49,18 +49,18 @@
         </div>
 
         <div x-show="pendingShare" x-cloak class="p-4 bg-sky-50 border-b border-sky-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <p class="text-[11px] font-bold text-sky-700 shrink-0">📋 الصق رابط الاجتماع اللي فتحناه بتاب جديد:</p>
+            <p class="text-[11px] font-bold text-sky-700 shrink-0">{{ __('📋 الصق رابط الاجتماع اللي فتحناه بتاب جديد:') }}</p>
             <input type="text" x-model="pendingUrl" placeholder="https://meet.google.com/xxx-xxxx-xxx" dir="ltr"
                    class="flex-1 bg-white border-2 border-sky-100 rounded-xl px-3 py-2 text-xs font-bold focus:border-sky-400 outline-none transition">
             <div class="flex gap-2 shrink-0">
-                <button type="button" @click="shareCallLink()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl font-black text-xs transition">مشاركة</button>
-                <button type="button" @click="pendingShare = false; pendingUrl = ''" class="px-3 py-2 text-slate-400 hover:text-slate-600 font-bold text-xs transition">إلغاء</button>
+                <button type="button" @click="shareCallLink()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl font-black text-xs transition">{{ __('مشاركة') }}</button>
+                <button type="button" @click="pendingShare = false; pendingUrl = ''" class="px-3 py-2 text-slate-400 hover:text-slate-600 font-bold text-xs transition">{{ __('إلغاء') }}</button>
             </div>
         </div>
 
         <div class="flex-1 overflow-y-auto p-5 space-y-4" x-ref="scrollBox">
             <template x-if="messages.length === 0">
-                <p class="text-center text-slate-300 text-xs font-bold py-10">ابدأ المحادثة 👋</p>
+                <p class="text-center text-slate-300 text-xs font-bold py-10">{{ __('ابدأ المحادثة 👋') }}</p>
             </template>
             <template x-for="msg in messages" :key="msg.id">
                 <div class="flex gap-3 group/msg" :class="msg.sender_id === currentUserId ? 'flex-row-reverse' : ''">
@@ -68,12 +68,12 @@
                         <div class="flex items-center gap-1.5" :class="msg.sender_id === currentUserId ? 'flex-row-reverse' : ''">
                             <div class="rounded-2xl px-4 py-2.5 text-sm font-bold relative"
                                  :class="[msg.sender_id === currentUserId ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-700', msg.is_urgent ? 'ring-2 ring-rose-400' : '']">
-                                <span x-show="msg.is_urgent" class="block text-[10px] font-black text-rose-400 mb-1">🚨 مستعجلة</span>
-                                <p x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
-                                <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender_id === currentUserId ? 'text-white' : 'text-gold-600'">📎 مرفق</a>
+                                <span x-show="msg.is_urgent" class="block text-[10px] font-black text-rose-400 mb-1">{{ __('🚨 مستعجلة') }}</span>
+                                <p data-no-translate x-show="msg.message_text" x-text="msg.message_text" class="whitespace-pre-wrap"></p>
+                                <a x-show="msg.file_url" :href="msg.file_url" target="_blank" class="underline text-xs" :class="msg.sender_id === currentUserId ? 'text-white' : 'text-gold-600'">{{ __('📎 مرفق') }}</a>
                             </div>
                             <button type="button" x-show="msg.sender_id === currentUserId" @click="deleteMessage(msg.id)"
-                                    class="opacity-0 group-hover/msg:opacity-100 p-1.5 text-slate-300 hover:text-rose-500 transition shrink-0" title="حذف الرسالة">
+                                    class="opacity-0 group-hover/msg:opacity-100 p-1.5 text-slate-300 hover:text-rose-500 transition shrink-0" title="{{ __('حذف الرسالة') }}">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
                         </div>
@@ -86,15 +86,15 @@
         <form @submit.prevent="send()" class="p-4 border-t border-slate-100 space-y-2">
             <div class="flex items-center gap-3">
                 <input type="file" x-ref="fileInput" class="hidden" @change="fileSelected = $event.target.files[0]">
-                <button type="button" @click="$refs.fileInput.click()" class="p-2.5 text-slate-400 hover:text-gold-600 transition shrink-0" title="إرفاق ملف">
+                <button type="button" @click="$refs.fileInput.click()" class="p-2.5 text-slate-400 hover:text-gold-600 transition shrink-0" title="{{ __('إرفاق ملف') }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                 </button>
-                <input type="text" x-model="input" placeholder="اكتب رسالة..." class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500 outline-none">
-                <button type="submit" class="bg-gold-600 hover:bg-gold-700 text-white px-5 py-3 rounded-2xl font-black text-sm transition shrink-0">إرسال</button>
+                <input type="text" x-model="input" placeholder="{{ __('اكتب رسالة...') }}" class="flex-1 bg-slate-50 border-0 rounded-2xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-gold-500 outline-none">
+                <button type="submit" class="bg-gold-600 hover:bg-gold-700 text-white px-5 py-3 rounded-2xl font-black text-sm transition shrink-0">{{ __('إرسال') }}</button>
             </div>
             <label class="flex items-center gap-2 cursor-pointer w-fit">
                 <input type="checkbox" x-model="isUrgent" class="w-4 h-4 rounded text-rose-500">
-                <span class="text-[11px] font-black text-rose-500">🚨 إرسال كرسالة مستعجلة (بتنبيه صوتي للمستلم)</span>
+                <span class="text-[11px] font-black text-rose-500">{{ __('🚨 إرسال كرسالة مستعجلة (بتنبيه صوتي للمستلم)') }}</span>
             </label>
         </form>
     </div>

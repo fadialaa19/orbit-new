@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'إدارة الأوراق الرسمية')
-@section('breadcrumb', 'الأوراق الرسمية')
+@section('title', __('إدارة الأوراق الرسمية'))
+@section('breadcrumb', __('الأوراق الرسمية'))
 
 @section('content')
 <div x-data="{
@@ -18,19 +18,19 @@
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-            {{ session('success') }}
+            {{ __(session('success')) }}
         </div>
     @endif
 
     <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div>
-            <h1 class="text-2xl font-black text-slate-900">الأوراق الرسمية</h1>
-            <p class="text-xs font-bold text-slate-400 mt-1">إدارة قائمة المستندات المتاحة للطلب من صفحة الزائر ولوحة الطالب</p>
+            <h1 class="text-2xl font-black text-slate-900">{{ __('الأوراق الرسمية') }}</h1>
+            <p class="text-xs font-bold text-slate-400 mt-1">{{ __('إدارة قائمة المستندات المتاحة للطلب من صفحة الزائر ولوحة الطالب') }}</p>
         </div>
         <button @click="showModal = true; editMode = false; currentDocument = { icon: '', title: '', source: '', description: '', price: '', show_price: false, sort_order: 0 };"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            إضافة مستند جديد
+            {{ __('إضافة مستند جديد') }}
         </button>
     </div>
 
@@ -39,11 +39,11 @@
             <table class="w-full text-right">
                 <thead class="bg-slate-50/50">
                     <tr class="border-b border-slate-100">
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">المستند</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الجهة المصدرة</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الترتيب</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الحالة</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الإجراءات</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('المستند') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الجهة المصدرة') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الترتيب') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الحالة') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الإجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
@@ -96,7 +96,7 @@
                     <tr>
                         <td colspan="5" class="p-12 text-center">
                             <span class="text-5xl block mb-4">📄</span>
-                            <p class="text-slate-400 font-bold">لا توجد مستندات بعد</p>
+                            <p class="text-slate-400 font-bold">{{ __('لا توجد مستندات بعد') }}</p>
                         </td>
                     </tr>
                     @endforelse
@@ -126,43 +126,43 @@
 
                         <div class="grid grid-cols-4 gap-3">
                             <div class="col-span-1">
-                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">أيقونة</label>
+                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('أيقونة') }}</label>
                                 <input type="text" name="icon" x-model="currentDocument.icon" placeholder="📄" maxlength="10"
                                        class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-3 text-center text-lg focus:border-gold-500 focus:bg-white outline-none transition">
                             </div>
                             <div class="col-span-3">
-                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اسم المستند</label>
+                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('اسم المستند') }}</label>
                                 <input type="text" name="title" x-model="currentDocument.title" required
                                        class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الجهة المصدرة</label>
-                            <input type="text" name="source" x-model="currentDocument.source" required placeholder="مثال: وزارة الداخلية"
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('الجهة المصدرة') }}</label>
+                            <input type="text" name="source" x-model="currentDocument.source" required placeholder="{{ __('مثال: وزارة الداخلية') }}"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('الوصف') }}</label>
                             <textarea name="description" x-model="currentDocument.description" required rows="3"
                                       class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">سعر الخدمة (اختياري)</label>
-                            <input type="number" name="price" x-model="currentDocument.price" min="0" step="0.01" placeholder="مثال: 15"
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('سعر الخدمة (اختياري)') }}</label>
+                            <input type="number" name="price" x-model="currentDocument.price" min="0" step="0.01" placeholder="{{ __('مثال: 15') }}"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
 
                         <div class="flex items-center gap-3 bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3">
                             <input type="checkbox" name="show_price" id="show_price" value="1" x-model="currentDocument.show_price"
                                    class="w-5 h-5 rounded-lg border-slate-200 text-gold-600 focus:ring-gold-500">
-                            <label for="show_price" class="text-xs font-bold text-slate-600 cursor-pointer">إظهار السعر للطلاب (اتركها فارغة لإخفاء السعر حتى لو تم إدخاله)</label>
+                            <label for="show_price" class="text-xs font-bold text-slate-600 cursor-pointer">{{ __('إظهار السعر للطلاب (اتركها فارغة لإخفاء السعر حتى لو تم إدخاله)') }}</label>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ترتيب الظهور (الأصغر يظهر أولاً)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('ترتيب الظهور (الأصغر يظهر أولاً)') }}</label>
                             <input type="number" name="sort_order" x-model="currentDocument.sort_order" min="0"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>

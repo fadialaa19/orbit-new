@@ -22,7 +22,7 @@ class AdminContactMessageController extends Controller
 
         $contactMessage->update(['status' => $request->status]);
 
-        return back()->with('success', 'تم تحديث حالة الرسالة');
+        return back()->with('success', __('تم تحديث حالة الرسالة'));
     }
 
     public function destroyAll()
@@ -36,6 +36,6 @@ class AdminContactMessageController extends Controller
     {
         $contactMessage->delete();
 
-        return back()->with('success', 'تم حذف الرسالة');
+        return back()->with('success', __('تم حذف الرسالة'));
     }
 }

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'إدارة التجارب')
-@section('breadcrumb', 'تجارب الطلاب')
+@section('title', __('إدارة التجارب'))
+@section('breadcrumb', __('تجارب الطلاب'))
 
 @section('content')
 <div x-data="{
@@ -19,7 +19,7 @@
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-            {{ session('success') }}
+            {{ __(session('success')) }}
         </div>
     @endif
 
@@ -36,29 +36,29 @@
 
     <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div>
-            <h1 class="text-2xl font-black text-slate-900">تجارب الطلاب</h1>
-            <p class="text-xs font-bold text-slate-400 mt-1">إدارة تجارب الطلاب المعروضة في صفحة الخدمات</p>
+            <h1 class="text-2xl font-black text-slate-900">{{ __('تجارب الطلاب') }}</h1>
+            <p class="text-xs font-bold text-slate-400 mt-1">{{ __('إدارة تجارب الطلاب المعروضة في صفحة الخدمات') }}</p>
         </div>
         <button @click="showModal = true; editMode = false; currentTestimonial = { name: '', university: '', university_url: '', content: '', rating: 5, avatar: '', user_id: '', is_active: true };"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            إضافة تجربة جديدة
+            {{ __('إضافة تجربة جديدة') }}
         </button>
     </div>
 
     {{-- فلاتر حسب حالة المراجعة --}}
     <div class="flex items-center gap-2 flex-wrap">
         <button @click="activeFilter = 'all'" :class="activeFilter === 'all' ? 'bg-gold-600 text-white' : 'bg-white text-slate-500 border border-slate-100'" class="px-4 py-2 rounded-xl text-xs font-black transition-all">
-            الكل <span class="opacity-70">({{ $counts['all'] }})</span>
+            {{ __('الكل') }} <span class="opacity-70">({{ $counts['all'] }})</span>
         </button>
         <button @click="activeFilter = 'pending'" :class="activeFilter === 'pending' ? 'bg-amber-500 text-white' : 'bg-white text-slate-500 border border-slate-100'" class="px-4 py-2 rounded-xl text-xs font-black transition-all">
-            قيد المراجعة <span class="opacity-70">({{ $counts['pending'] }})</span>
+            {{ __('قيد المراجعة') }} <span class="opacity-70">({{ $counts['pending'] }})</span>
         </button>
         <button @click="activeFilter = 'approved'" :class="activeFilter === 'approved' ? 'bg-emerald-500 text-white' : 'bg-white text-slate-500 border border-slate-100'" class="px-4 py-2 rounded-xl text-xs font-black transition-all">
-            مقبولة <span class="opacity-70">({{ $counts['approved'] }})</span>
+            {{ __('مقبولة') }} <span class="opacity-70">({{ $counts['approved'] }})</span>
         </button>
         <button @click="activeFilter = 'rejected'" :class="activeFilter === 'rejected' ? 'bg-rose-500 text-white' : 'bg-white text-slate-500 border border-slate-100'" class="px-4 py-2 rounded-xl text-xs font-black transition-all">
-            مرفوضة <span class="opacity-70">({{ $counts['rejected'] }})</span>
+            {{ __('مرفوضة') }} <span class="opacity-70">({{ $counts['rejected'] }})</span>
         </button>
     </div>
 
@@ -67,11 +67,11 @@
             <table class="w-full text-right">
                 <thead class="bg-slate-50/50">
                     <tr class="border-b border-slate-100">
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الطالب</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الجامعة</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">التقييم</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الحالة</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الإجراءات</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الطالب') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الجامعة') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('التقييم') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الحالة') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الإجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
@@ -84,9 +84,9 @@
                                 <div>
                                     <p class="font-black text-sm text-slate-900">{{ $testimonial->name }}</p>
                                     @if($testimonial->user)
-                                        <p class="text-[10px] font-bold text-gold-500">طالب مسجل #{{ $testimonial->user->id }}</p>
+                                        <p class="text-[10px] font-bold text-gold-500">{{ __('طالب مسجل #') }}{{ $testimonial->user->id }}</p>
                                     @else
-                                        <p class="text-[10px] font-bold text-slate-400">ضيف</p>
+                                        <p class="text-[10px] font-bold text-slate-400">{{ __('ضيف') }}</p>
                                     @endif
                                 </div>
                         </td>
@@ -126,10 +126,10 @@
                                     <form action="{{ route('admin.testimonials.approve', $testimonial) }}" method="POST" class="inline">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] font-black hover:bg-emerald-100 transition">قبول</button>
+                                        <button type="submit" class="px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] font-black hover:bg-emerald-100 transition">{{ __('قبول') }}</button>
                                     </form>
                                     <button type="button" onclick="document.getElementById('reject-note-{{ $testimonial->id }}').classList.toggle('hidden')"
-                                            class="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-[10px] font-black hover:bg-rose-100 transition">رفض</button>
+                                            class="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-[10px] font-black hover:bg-rose-100 transition">{{ __('رفض') }}</button>
                                 @endif
                                 <button @click="showModal = true; editMode = true; currentTestimonial = {{ json_encode($testimonial->toArray(), JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) }};"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
@@ -148,8 +148,8 @@
                                     <form action="{{ route('admin.testimonials.reject', $testimonial) }}" method="POST" class="flex items-center gap-2">
                                         @csrf
                                         @method('PATCH')
-                                        <input type="text" name="admin_note" placeholder="سبب الرفض (اختياري)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold min-w-[160px]">
-                                        <button type="submit" class="bg-rose-600 text-white rounded-xl px-4 py-2 text-[10px] font-black hover:bg-rose-700 transition shrink-0">تأكيد الرفض</button>
+                                        <input type="text" name="admin_note" placeholder="{{ __('سبب الرفض (اختياري)') }}" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold min-w-[160px]">
+                                        <button type="submit" class="bg-rose-600 text-white rounded-xl px-4 py-2 text-[10px] font-black hover:bg-rose-700 transition shrink-0">{{ __('تأكيد الرفض') }}</button>
                                     </form>
                                 </div>
                                 @endif
@@ -160,7 +160,7 @@
                     <tr>
                         <td colspan="5" class="p-12 text-center">
                             <span class="text-5xl block mb-4">💬</span>
-                            <p class="text-slate-400 font-bold">لا توجد تجارب مسجلة حالياً</p>
+                            <p class="text-slate-400 font-bold">{{ __('لا توجد تجارب مسجلة حالياً') }}</p>
                         </td>
                     </tr>
                     @endforelse
@@ -192,45 +192,45 @@
                     </template>
 
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اسم الطالب</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('اسم الطالب') }}</label>
                         <input type="text" name="name" x-model="currentTestimonial.name" required
                                class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الجامعة</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('الجامعة') }}</label>
                         <input type="text" name="university" x-model="currentTestimonial.university" required
                                class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رابط موقع الجامعة (اختياري)</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('رابط موقع الجامعة (اختياري)') }}</label>
                         <input type="url" name="university_url" x-model="currentTestimonial.university_url" placeholder="https://university.edu" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">محتوى التجربة</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('محتوى التجربة') }}</label>
                         <textarea name="content" rows="3" required x-model="currentTestimonial.content"
                                   class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التقييم (1-5)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('التقييم (1-5)') }}</label>
                             <input type="number" name="rating" min="1" max="5" x-model="currentTestimonial.rating" required
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رابط الصورة (اختياري)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('رابط الصورة (اختياري)') }}</label>
                             <input type="url" name="avatar" x-model="currentTestimonial.avatar"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
 
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ربط بطالب مسجل (اختياري)</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('ربط بطالب مسجل (اختياري)') }}</label>
                         <select name="user_id" x-model="currentTestimonial.user_id"
                                 class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
-                            <option value="">-- بدون ربط --</option>
+                            <option value="">{{ __('-- بدون ربط --') }}</option>
                             @foreach($students as $student)
                                 <option value="{{ $student->id }}">{{ $student->name }} (#{{ $student->id }})</option>
                             @endforeach
@@ -239,7 +239,7 @@
 
                     <div class="flex items-center gap-3 pt-2">
                         <input type="checkbox" name="is_active" id="is_active" value="1" x-model="currentTestimonial.is_active" class="w-5 h-5 text-gold-600 rounded border-slate-300 focus:ring-gold-500">
-                        <label for="is_active" class="text-sm font-bold text-slate-700">نشط ومعروض في الموقع</label>
+                        <label for="is_active" class="text-sm font-bold text-slate-700">{{ __('نشط ومعروض في الموقع') }}</label>
                     </div>
 
                     <div class="pt-4">

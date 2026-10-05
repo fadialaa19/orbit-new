@@ -163,7 +163,7 @@ class AdminTicketController extends Controller
         ]);
     } catch (\Exception $e) {
         \Log::error("خطأ في فتح محادثة الأدمن: " . $e->getMessage());
-        return response()->json(['error' => 'حدث خطأ في السيرفر'], 500);
+        return response()->json(['error' => __('حدث خطأ في السيرفر')], 500);
     }
 }
 
@@ -180,7 +180,7 @@ class AdminTicketController extends Controller
         }
 
         $redirectRoute = $wasDocumentTicket ? 'admin.document-requests.index' : 'admin.tickets.index';
-        return redirect()->route($redirectRoute)->with('success', 'تم حذف التذكرة.');
+        return redirect()->route($redirectRoute)->with('success', __('تم حذف التذكرة.'));
     }
 
     public function rename(Request $request, $id)
@@ -223,7 +223,7 @@ class AdminTicketController extends Controller
 
         // 2. التحقق من البيانات (نقبل النص أو الملف)
         if (!$request->message && !$request->hasFile('file')) {
-            return response()->json(['success' => false, 'error' => 'لا يمكن إرسال رسالة فارغة'], 422);
+            return response()->json(['success' => false, 'error' => __('لا يمكن إرسال رسالة فارغة')], 422);
         }
 
         // 3. معالجة الملف (إن وجد) مع التأكد من وجود المجلد
@@ -267,7 +267,7 @@ class AdminTicketController extends Controller
         
         return response()->json([
             'success' => false,
-            'error'   => 'حدث خطأ داخلي: ' . $e->getMessage()
+            'error'   => __('حدث خطأ داخلي: ') . $e->getMessage()
         ], 500);
     }
 }

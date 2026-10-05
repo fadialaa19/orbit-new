@@ -5,16 +5,9 @@ namespace App\Services;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
-/**
- * ترجمة آلية بالذكاء الاصطناعي لمحتوى الأدمن (عنوان/وصف/شروط المنح... إلخ)
- * من العربي للإنجليزي عند تصفح الموقع بالوضع الإنجليزي، بدون أي تدخل يدوي
- * من الأدمن. النتيجة تتخزّن بالـ cache للأبد (مفتاحها هاش المحتوى نفسه) حتى
- * ما نعيد استدعاء الـ API لنفس النص مرتين - أول زيارة فقط بتستنى الترجمة.
- */
 class TranslationService
 {
-    private const CACHE_PREFIX = 'ai_translate_v2_';
-
+    private const CACHE_PREFIX = 'ai_translate_v3_';
     private AiCompletionService $ai;
 
     public function __construct(?AiCompletionService $ai = null)
@@ -22,128 +15,183 @@ class TranslationService
         $this->ai = $ai ?? new AiCompletionService();
     }
 
-    /**
-     * يترجم نص واحد (عادي أو HTML) للإنجليزي، مع كاش دائم بالنص كمفتاح.
-     * لو الترجمة فشلت (لأي سبب) بيرجع النص الأصلي كما هو، حتى ما تنكسر
-     * الصفحة أبداً - أسوأ حالة ممكنة هي ظهور نص عربي بصفحة إنجليزية.
-     */
     public function translate(?string $text, string $target = 'en'): ?string
     {
-        $text = $text === null ? null : trim($text);
-
-        if (blank($text) || $this->looksEmptyHtml($text)) {
+        if ($text === null || trim($text) === '' || $target === 'ar' || !$this->containsArabic(html_entity_decode($text))) {
             return $text;
         }
-
-        if (!$this->containsArabic($text)) {
+        $local = __($text, [], $target);
+        if ($local !== $text && !$this->containsArabic($local)) {
+            return $local;
+        }
+        $key = self::CACHE_PREFIX.$target.'_'.md5($text);
+        $cached = Cache::get($key);
+        if (is_string($cached) && trim($cached) !== '' && !$this->containsArabic(strip_tags($cached))) {
+            return $cached;
+        }
+        if (preg_match('/<\/?[a-z][^>]*>/i', $text)) {
+            $translated = $this->translateHtml($text, $target);
+        } elseif (mb_strlen($text) > 4000) {
+            $translated = $this->translateLongText($text, $target);
+        } else {
+            $translated = $this->callAi($text, $target);
+        }
+        if ($translated === null || $translated === $text || $this->containsArabic(strip_tags($translated))) {
             return $text;
         }
-
-        $cacheKey = self::CACHE_PREFIX . $target . '_' . md5($text);
-
-        if (Cache::has($cacheKey)) {
-            return Cache::get($cacheKey);
-        }
-
-        $translated = $this->callAi($text, $target);
-
-        // A temporary provider failure must not permanently cache Arabic as the
-        // English result. Return the original safely and retry on the next view.
-        if ($translated === null) {
-            return $text;
-        }
-
-        Cache::forever($cacheKey, $translated);
-
+        Cache::forever($key, $translated);
         return $translated;
     }
 
-    /**
-     * يترجم مصفوفة نصوص قصيرة (مثل الوسوم/التصنيفات) بنداء واحد بدل نداء
-     * منفصل لكل عنصر، لتقليل استهلاك الـ API وسرعة الاستجابة.
-     */
     public function translateList(array $items, string $target = 'en'): array
     {
-        $items = array_values(array_filter($items, fn ($i) => is_string($i) && $i !== ''));
-        if (empty($items)) {
-            return [];
+        $items = array_values(array_filter($items, fn ($item) => is_string($item) && trim($item) !== ''));
+        if (!$items || $target === 'ar' || !array_filter($items, fn ($item) => $this->containsArabic($item))) {
+            return $items;
         }
-
-        $hasArabic = false;
-        foreach ($items as $item) {
-            if ($this->containsArabic($item)) {
-                $hasArabic = true;
-                break;
+        $key = self::CACHE_PREFIX.$target.'_list_'.md5(json_encode($items, JSON_UNESCAPED_UNICODE));
+        $cached = Cache::get($key);
+        if (is_array($cached) && count($cached) === count($items) && !array_filter($cached, fn ($item) => $this->containsArabic($item))) {
+            return $cached;
+        }
+        $result = $items;
+        $pending = [];
+        foreach ($items as $index => $item) {
+            if (!$this->containsArabic($item)) {
+                continue;
+            }
+            $local = __($item, [], $target);
+            if ($local !== $item && !$this->containsArabic($local)) {
+                $result[$index] = $local;
+            } elseif (mb_strlen($item) > 4000) {
+                $translated = $this->translate($item, $target);
+                if ($translated === $item || $this->containsArabic($translated)) {
+                    return $items;
+                }
+                $result[$index] = $translated;
+            } else {
+                $pending[$index] = $item;
             }
         }
-        if (!$hasArabic) {
-            return $items;
+        $chunks = [];
+        $chunk = [];
+        $length = 0;
+        foreach ($pending as $index => $item) {
+            if ($chunk && (count($chunk) >= 30 || $length + mb_strlen($item) > 6000)) {
+                $chunks[] = $chunk;
+                $chunk = [];
+                $length = 0;
+            }
+            $chunk[$index] = $item;
+            $length += mb_strlen($item);
         }
-
-        $cacheKey = self::CACHE_PREFIX . $target . '_list_' . md5(implode('|', $items));
-
-        if (Cache::has($cacheKey)) {
-            return Cache::get($cacheKey);
+        if ($chunk) {
+            $chunks[] = $chunk;
         }
-
-        $joined = implode("\n", array_map(fn ($i, $idx) => ($idx + 1) . '. ' . $i, $items, array_keys($items)));
-        $translated = $this->callAi($joined, $target, isList: true);
-
-        if (!$translated) {
-            return $items;
-        }
-
-        $lines = preg_split('/\r?\n/', trim($translated));
-        $result = [];
-        foreach ($lines as $line) {
-            $clean = preg_replace('/^\s*\d+[\.\)]\s*/', '', $line);
-            if ($clean !== '') {
-                $result[] = trim($clean);
+        foreach ($chunks as $chunk) {
+            $numbered = [];
+            foreach (array_values($chunk) as $index => $item) {
+                $numbered[] = ($index + 1).'. '.preg_replace('/\s+/u', ' ', trim($item));
+            }
+            $translated = $this->callAi(implode("\n", $numbered), $target, true);
+            if ($translated === null) {
+                return $items;
+            }
+            $lines = array_values(array_filter(preg_split('/\r?\n/', trim($translated)), fn ($line) => trim($line) !== ''));
+            if (count($lines) !== count($chunk)) {
+                return $items;
+            }
+            foreach (array_keys($chunk) as $position => $index) {
+                if (!preg_match('/^\s*'.($position + 1).'[.)]\s*(.+)$/u', $lines[$position], $match)) {
+                    return $items;
+                }
+                $result[$index] = trim($match[1]);
             }
         }
-
-        if (count($result) !== count($items)) {
-            return $items;
-        }
-
-        Cache::forever($cacheKey, $result);
-
+        Cache::forever($key, $result);
         return $result;
+    }
+
+    private function translateHtml(string $html, string $target): ?string
+    {
+        // Preserve tags/attributes exactly; translate only visible text nodes.
+        $parts = preg_split(
+            '~(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<(?:[^>"\']|"[^"]*"|\'[^\']*\')*>)~si',
+            $html, -1, PREG_SPLIT_DELIM_CAPTURE
+        );
+        $texts = [];
+        foreach ($parts as $index => $part) {
+            if ($part === '' || $part[0] === '<') {
+                continue;
+            }
+            $visible = html_entity_decode($part, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if ($this->containsArabic($visible)) {
+                $texts[$index] = trim($visible);
+            }
+        }
+        if (!$texts) {
+            return $html;
+        }
+        $translated = $this->translateList(array_values($texts), $target);
+        if ($translated === array_values($texts) || array_filter($translated, fn ($value) => $this->containsArabic($value))) {
+            return null;
+        }
+        foreach (array_keys($texts) as $position => $index) {
+            preg_match('/^(\s*)/u', $parts[$index], $start);
+            preg_match('/(\s*)$/u', $parts[$index], $end);
+            $parts[$index] = $start[1].htmlspecialchars($translated[$position], ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8').$end[1];
+        }
+        return implode('', $parts);
+    }
+
+    private function translateLongText(string $text, string $target): ?string
+    {
+        $chunks = [];
+        $current = '';
+        foreach (preg_split('/(\s+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE) as $part) {
+            if ($current !== '' && mb_strlen($current.$part) > 4000) {
+                $chunks[] = $current;
+                $current = '';
+            }
+            $current .= $part;
+        }
+        if ($current !== '') {
+            $chunks[] = $current;
+        }
+        $output = [];
+        foreach ($chunks as $chunk) {
+            $translated = $this->callAi(trim($chunk), $target);
+            if ($translated === null) {
+                return null;
+            }
+            preg_match('/^(\s*)/u', $chunk, $start);
+            preg_match('/(\s*)$/u', $chunk, $end);
+            $output[] = $start[1].$translated.$end[1];
+        }
+        return implode('', $output);
     }
 
     private function callAi(string $text, string $target, bool $isList = false): ?string
     {
-        $languageName = $target === 'en' ? 'English' : $target;
-
-        $systemPrompt = $isList
-            ? "You are a professional translator. Translate each numbered line from Arabic to {$languageName}. "
-              . "Keep the exact same numbering format (e.g. \"1. \"). Keep proper nouns (university/place names) accurate. "
-              . "Output ONLY the translated numbered lines, nothing else - no preface, no notes."
-            : "You are a professional translator for a scholarships platform. Translate the given text from Arabic to {$languageName}. "
-              . "If the text contains HTML tags, preserve them exactly and only translate the visible text content inside them. "
-              . "Keep proper nouns (university/country/organization names) accurate and natural in {$languageName}. "
-              . "Output ONLY the translated text, with no preface, no quotes, and no explanations.";
-
+        $language = $target === 'en' ? 'English' : $target;
+        $prompt = $isList
+            ? "Translate every numbered line from Arabic to {$language}. Keep exactly the same number of lines and numbering (1. , 2. , ...). Each translation must be on its own line. Preserve numbers, proper nouns, placeholders and meaning. Return ONLY the translated numbered lines."
+            : "Translate the text from Arabic to {$language} for a scholarships platform. Preserve numbers, proper nouns, placeholders and meaning. Return the COMPLETE translated text, with no preface, quotes, markdown fences or explanations.";
         $result = $this->ai->complete([
-            ['role' => 'system', 'content' => $systemPrompt],
+            ['role' => 'system', 'content' => $prompt],
             ['role' => 'user', 'content' => $text],
-        ], ['temperature' => 0.2, 'max_tokens' => 2048, 'timeout' => 20]);
-
-        if (!$result['success']) {
-            Log::warning('TranslationService: AI translation failed: ' . $result['error']);
+        ], ['temperature' => 0.1, 'max_tokens' => 8192, 'timeout' => 30]);
+        $translated = trim($result['content'] ?? '');
+        if (!($result['success'] ?? false) || in_array($result['finish_reason'] ?? null, ['length', 'MAX_TOKENS'], true) || $translated === '' || $translated === trim($text)
+            || $this->containsArabic($translated) || str_starts_with($translated, str_repeat(chr(96), 3))) {
+            Log::warning('TranslationService: failed or untranslated content; leaving original uncached.');
             return null;
         }
-
-        return trim($result['content']);
+        return $translated;
     }
 
     private function containsArabic(string $text): bool
     {
         return (bool) preg_match('/\p{Arabic}/u', $text);
-    }
-
-    private function looksEmptyHtml(string $text): bool
-    {
-        return trim(strip_tags($text)) === '';
     }
 }

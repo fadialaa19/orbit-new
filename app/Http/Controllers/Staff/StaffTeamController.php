@@ -62,6 +62,6 @@ class StaffTeamController extends Controller
             $target->update(array_merge($ownFields, $sharedFields));
         }
 
-        return redirect()->route('staff.team.index')->with('success', 'تم تحديث بيانات ' . $target->name . '.');
+        return redirect()->route('staff.team.index')->with('success', __('تم تحديث بيانات ') . $target->name . '.');
     }
 }

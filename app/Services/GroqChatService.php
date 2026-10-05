@@ -54,7 +54,7 @@ PROMPT;
         'الدفع ما اشتغل', 'الدفع لم يعمل', 'فلوسي', 'استرجاع فلوس',
         // التسجيل عبر فريق الدعم
         'التسجيل من خلالكم', 'سجلني', 'سجلوني', 'اريد التسجيل من خلالكم',
-        'ابغى اسجل من خلالكم', 'سجل لي', 'سجلولي',
+        'ابغى اسجل من خلالكم', 'سجل لي', 'سجلولي', 'technical support', 'talk to a human', 'contact support', 'payment problem',
     ];
 
     public function __construct(?ContentModerationService $moderation = null, ?AiCompletionService $ai = null)
@@ -77,7 +77,7 @@ PROMPT;
         $normalized = $this->moderation->normalizeText($userMessage);
         if ($this->moderation->containsProfanity($userMessage)) {
             return [
-                'content' => 'عذراً، أنت شخص غير محترم ولا يشرفني مساعدتك. سيتم إغلاق المحادثة لمدة ساعة.',
+                'content' => __('عذراً، أنت شخص غير محترم ولا يشرفني مساعدتك. سيتم إغلاق المحادثة لمدة ساعة.'),
                 'force_close' => true,
                 'trigger_support' => false,
                 'support_ticket_id' => null,
@@ -87,7 +87,7 @@ PROMPT;
         // 2. فحص محلي فوري لطلب الدعم الفني
         if ($this->moderation->containsKeyword($normalized, self::SUPPORT_KEYWORDS)) {
             return [
-                'content' => 'تم تسجيل طلبك، وسيتواصل معك فريق الدعم قريباً.',
+                'content' => __('تم تسجيل طلبك، وسيتواصل معك فريق الدعم قريباً.'),
                 'force_close' => false,
                 'trigger_support' => true,
                 'support_ticket_id' => null,
@@ -98,6 +98,9 @@ PROMPT;
             [
                 ['role' => 'system', 'content' => self::SYSTEM_PROMPT],
                 ['role' => 'system', 'content' => $this->buildScholarshipContext()],
+                ['role' => 'system', 'content' => app()->getLocale() === 'en'
+                    ? 'The website language is English. Reply entirely in natural English, even if the user writes Arabic. This overrides the Arabic dialect instruction. Keep all scholarship facts and safety rules.'
+                    : 'The website language is Arabic. Reply in Arabic.'],
             ],
             $messages
         );
@@ -107,7 +110,7 @@ PROMPT;
         if (!$result['success']) {
             Log::error('GroqChatService AI error: ' . $result['error']);
             return [
-                'content' => 'عذراً، حدث خطأ في الاتصال بالمستشارة نور.',
+                'content' => __('عذراً، حدث خطأ في الاتصال بالمستشارة نور.'),
                 'force_close' => false,
                 'trigger_support' => false,
                 'support_ticket_id' => null,
@@ -121,7 +124,8 @@ PROMPT;
 
         // فحص إذا كان الرد يشير لتحويل للدعم الفني
         $triggerSupport = str_contains(mb_strtolower($content), 'الدعم الفني')
-            || str_contains(mb_strtolower($content), 'سأحولك');
+            || str_contains(mb_strtolower($content), 'سأحولك')
+            || str_contains(mb_strtolower($content), 'technical support');
 
         return [
             'content' => $content,

@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 <head>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-H7HBHJX5PF"></script>
@@ -13,7 +13,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" type="image/png">
-    <title>تحسينات جارية</title>
+    <title>{{ __('تحسينات جارية') }}</title>
 
 @vite(['resources/css/app.css'])
 <style>
@@ -39,6 +39,7 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
     </style>
+    @include('layouts.partials._localization')
 </head>
 <body class="flex items-center justify-center text-white">
 
@@ -54,11 +55,11 @@
         </div>
 
         <div class="mb-8">
-            <h3 class="text-gold-400 font-bold tracking-[0.3em] text-[10px] md:text-xs uppercase mb-4">نظامنا يتطور الآن</h3>
+            <h3 class="text-gold-400 font-bold tracking-[0.3em] text-[10px] md:text-xs uppercase mb-4">{{ __('نظامنا يتطور الآن') }}</h3>
             <h1 class="text-3xl md:text-5xl font-black leading-tight">
-                نعمل على توفير <br>
+                {{ __('نعمل على توفير') }} <br>
                 <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 to-gold-400">
-                    بيئة تعليمية أفضل
+                    {{ __('بيئة تعليمية أفضل') }}
                 </span>
             </h1>
         </div>
@@ -73,22 +74,22 @@
             <div class="flex justify-center gap-4" id="countdown" data-expire="{{ $until }}">
                 <div class="bg-white/5 p-4 rounded-2xl min-w-[80px] border border-white/5">
                     <span id="hours" class="text-2xl md:text-3xl font-bold block">00</span>
-                    <span class="text-[9px] uppercase text-slate-500 font-black mt-1 block">ساعة</span>
+                    <span class="text-[9px] uppercase text-slate-500 font-black mt-1 block">{{ __('ساعة') }}</span>
                 </div>
                 <div class="bg-white/5 p-4 rounded-2xl min-w-[80px] border border-white/5">
                     <span id="minutes" class="text-2xl md:text-3xl font-bold block">00</span>
-                    <span class="text-[9px] uppercase text-slate-500 font-black mt-1 block">دقيقة</span>
+                    <span class="text-[9px] uppercase text-slate-500 font-black mt-1 block">{{ __('دقيقة') }}</span>
                 </div>
                 <div class="bg-gold-500/10 p-4 rounded-2xl min-w-[80px] border border-gold-500/20">
                     <span id="seconds" class="text-2xl md:text-3xl font-bold block text-gold-400">00</span>
-                    <span class="text-[9px] uppercase text-gold-500/50 font-black mt-1 block">ثانية</span>
+                    <span class="text-[9px] uppercase text-gold-500/50 font-black mt-1 block">{{ __('ثانية') }}</span>
                 </div>
             </div>
         </div>
 
         <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/5 border border-white/5 text-slate-500 text-[10px] font-bold tracking-widest uppercase">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            نحن متصلون الآن
+            {{ __('نحن متصلون الآن') }}
         </div>
     </div>
 

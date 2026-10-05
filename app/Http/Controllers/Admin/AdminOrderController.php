@@ -52,7 +52,7 @@ class AdminOrderController extends Controller
             ));
         }
 
-        return back()->with('success', 'تم تحديث حالة الطلب بنجاح');
+        return back()->with('success', __('تم تحديث حالة الطلب بنجاح'));
     }
 }
 

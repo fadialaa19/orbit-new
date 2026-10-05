@@ -102,7 +102,7 @@ class StaffArchiveController extends Controller
             'rating_note' => $member->canManageArchive() ? ($validated['rating_note'] ?? null) : null,
         ]);
 
-        return redirect()->route('staff.archive.index')->with('success', 'تم حفظ المستند بالأرشيف.');
+        return redirect()->route('staff.archive.index')->with('success', __('تم حفظ المستند بالأرشيف.'));
     }
 
     public function update(Request $request, ArchiveDocument $document)
@@ -119,7 +119,7 @@ class StaffArchiveController extends Controller
 
         $document->update($validated);
 
-        return redirect()->route('staff.archive.index')->with('success', 'تم تحديث المستند.');
+        return redirect()->route('staff.archive.index')->with('success', __('تم تحديث المستند.'));
     }
 
     public function destroy(ArchiveDocument $document)
@@ -133,7 +133,7 @@ class StaffArchiveController extends Controller
 
         $document->delete();
 
-        return redirect()->route('staff.archive.index')->with('success', 'تم حذف المستند من الأرشيف.');
+        return redirect()->route('staff.archive.index')->with('success', __('تم حذف المستند من الأرشيف.'));
     }
 
     /**
@@ -162,7 +162,7 @@ class StaffArchiveController extends Controller
             'created_by' => $member->id,
         ]);
 
-        return redirect()->route('staff.archive.index')->with('success', 'تم إنشاء الفولدر.');
+        return redirect()->route('staff.archive.index')->with('success', __('تم إنشاء الفولدر.'));
     }
 
     public function updateCategory(Request $request, ArchiveCategory $category)
@@ -185,7 +185,7 @@ class StaffArchiveController extends Controller
 
         $category->update($validated);
 
-        return redirect()->route('staff.archive.index')->with('success', 'تم تحديث الفولدر.');
+        return redirect()->route('staff.archive.index')->with('success', __('تم تحديث الفولدر.'));
     }
 
     /**
@@ -211,7 +211,7 @@ class StaffArchiveController extends Controller
 
         $category->delete();
 
-        return redirect()->route('staff.archive.index')->with('success', 'تم حذف الفولدر وكل مستنداته نهائياً.');
+        return redirect()->route('staff.archive.index')->with('success', __('تم حذف الفولدر وكل مستنداته نهائياً.'));
     }
 
     /**
@@ -255,6 +255,6 @@ class StaffArchiveController extends Controller
             ]);
         }
 
-        return redirect()->route('staff.archive.index')->with('success', 'تم تحديث صلاحيات مشاركة الفولدر.');
+        return redirect()->route('staff.archive.index')->with('success', __('تم تحديث صلاحيات مشاركة الفولدر.'));
     }
 }

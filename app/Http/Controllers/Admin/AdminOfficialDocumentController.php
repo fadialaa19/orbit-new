@@ -31,7 +31,7 @@ class AdminOfficialDocumentController extends Controller
 
         OfficialDocument::create($validated);
 
-        return redirect()->route('admin.official-documents.index')->with('success', 'تم إضافة المستند بنجاح');
+        return redirect()->route('admin.official-documents.index')->with('success', __('تم إضافة المستند بنجاح'));
     }
 
     public function update(Request $request, OfficialDocument $officialDocument)
@@ -51,20 +51,20 @@ class AdminOfficialDocumentController extends Controller
 
         $officialDocument->update($validated);
 
-        return redirect()->route('admin.official-documents.index')->with('success', 'تم تحديث المستند بنجاح');
+        return redirect()->route('admin.official-documents.index')->with('success', __('تم تحديث المستند بنجاح'));
     }
 
     public function destroy(OfficialDocument $officialDocument)
     {
         $officialDocument->delete();
 
-        return redirect()->route('admin.official-documents.index')->with('success', 'تم حذف المستند بنجاح');
+        return redirect()->route('admin.official-documents.index')->with('success', __('تم حذف المستند بنجاح'));
     }
 
     public function toggleStatus(OfficialDocument $officialDocument)
     {
         $officialDocument->update(['is_active' => !$officialDocument->is_active]);
 
-        return redirect()->route('admin.official-documents.index')->with('success', 'تم تغيير حالة المستند بنجاح');
+        return redirect()->route('admin.official-documents.index')->with('success', __('تم تغيير حالة المستند بنجاح'));
     }
 }

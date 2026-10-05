@@ -1,4 +1,4 @@
-﻿@extends('layouts.dashboard')
+@extends('layouts.dashboard')
 
 @section('title', __('الدفع للمنحة'))
 
@@ -30,14 +30,14 @@
         @if(session('success'))
             <div class="bg-emerald-500 text-white p-4 rounded-2xl font-black text-sm shadow-lg shadow-emerald-100 flex items-center gap-3 mb-6">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                {{ session('success') }}
+                {{ __(session('success')) }}
             </div>
         @endif
 
         @if(session('error'))
             <div class="bg-rose-500 text-white p-4 rounded-2xl font-black text-sm shadow-lg shadow-rose-100 flex items-center gap-3 mb-6">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 9v4m0 4h.01"></path></svg>
-                {{ session('error') }}
+                {{ __(session('error')) }}
             </div>
         @endif
 

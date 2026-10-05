@@ -87,6 +87,7 @@ class AiCompletionService
                 'success' => true,
                 'content' => $response->json('choices.0.message.content', ''),
                 'provider' => 'groq',
+                'finish_reason' => $response->json('choices.0.finish_reason'),
                 'error' => null,
             ];
         } catch (\Exception $e) {
@@ -177,6 +178,7 @@ class AiCompletionService
                         'success' => true,
                         'content' => $content,
                         'provider' => 'gemini',
+                        'finish_reason' => $response->json('candidates.0.finishReason'),
                         'error' => null,
                     ];
                 } catch (\Exception $e) {

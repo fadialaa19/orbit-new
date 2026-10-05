@@ -149,7 +149,7 @@ class AdminFinanceController extends Controller
 
         $transaction->update($validated);
 
-        return redirect()->back()->with('success', 'تم تعديل القيد بنجاح');
+        return redirect()->back()->with('success', __('تم تعديل القيد بنجاح'));
     }
 
     public function destroy(FinancialTransaction $transaction)
@@ -159,7 +159,7 @@ class AdminFinanceController extends Controller
         }
         $transaction->delete();
 
-        return redirect()->back()->with('success', 'تم حذف القيد بنجاح');
+        return redirect()->back()->with('success', __('تم حذف القيد بنجاح'));
     }
 
     public function reports(Request $request)

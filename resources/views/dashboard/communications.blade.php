@@ -1,4 +1,4 @@
-﻿@extends('layouts.dashboard')
+@extends('layouts.dashboard')
 
 @section('title', __('مركز التواصل'))
 
@@ -102,7 +102,7 @@
                                     <span x-show="!myAvatar" x-text="myInitial"></span>
                                 </div>
                                 <div class="max-w-[75%] p-4 rounded-3xl shadow-sm" :class="msg.sender_type === 'user' ? 'bg-gold-600 text-white rounded-tr-none' : 'bg-white dark:bg-navy-900 border border-slate-100 dark:border-navy-700 rounded-tl-none text-slate-800 dark:text-navy-100'">
-                                    <p class="text-sm leading-relaxed whitespace-pre-wrap" x-text="msg.message_text"></p>
+                                    <p data-no-translate class="text-sm leading-relaxed whitespace-pre-wrap" x-text="msg.message_text"></p>
         <p class="text-[9px] opacity-60 mt-2 text-left" x-text="msg.created_at || new Date(msg.created_at * 1000)?.toLocaleTimeString('ar-EG') || {{ Js::from(__('الآن')) }}"></p>
                                 </div>
                             </div>

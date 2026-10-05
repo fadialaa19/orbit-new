@@ -77,7 +77,7 @@
                         <span class="text-amber-500 shrink-0">📌</span>
                         <div class="min-w-0">
                             <p class="text-[10px] font-black text-amber-600" x-text="{{ Js::from(__('مثبّتة من ')) }} + (pinnedMessage?.sender_name || '')"></p>
-                            <p class="text-xs font-bold text-amber-800 truncate" x-text="pinnedMessage?.message_text"></p>
+                            <p data-no-translate class="text-xs font-bold text-amber-800 truncate" x-text="pinnedMessage?.message_text"></p>
                         </div>
                     </div>
                     <button x-show="isAdmin" @click="unpinMessage()" class="text-[10px] font-black text-amber-500 hover:text-amber-700 shrink-0">{{ __('إلغاء التثبيت') }}</button>
@@ -106,9 +106,9 @@
                                         <div x-show="msg.reply_to" x-cloak class="mb-2 px-2.5 py-1.5 rounded-xl text-[9px] sm:text-[10px] font-bold border-r-2 opacity-90"
                                              :class="msg.sender_id === currentUserId ? 'bg-white/10 border-white/40' : 'bg-slate-50 dark:bg-navy-800 border-gold-400 text-slate-500 dark:text-navy-300'">
                                             <p class="opacity-80" x-text="msg.reply_to?.sender_name"></p>
-                                            <p class="truncate" x-text="msg.reply_to?.message_text"></p>
+                                            <p data-no-translate class="truncate" x-text="msg.reply_to?.message_text"></p>
                                         </div>
-                                        <p x-text="msg.message_text" class="whitespace-pre-line"></p>
+                                        <p data-no-translate x-text="msg.message_text" class="whitespace-pre-line"></p>
                                     </div>
                                 </template>
                                 <template x-if="msg.is_removed">
@@ -149,7 +149,7 @@
                             <div x-show="replyingTo" x-cloak class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-navy-800 border border-slate-100 dark:border-navy-700 rounded-xl px-3 py-2 mb-2">
                                 <div class="min-w-0">
                                     <p class="text-[10px] font-black text-gold-600">↩️ {{ __('رد على') }} <span x-text="replyingTo?.sender_name"></span></p>
-                                    <p class="text-[11px] font-bold text-slate-500 dark:text-navy-300 truncate" x-text="replyingTo?.message_text"></p>
+                                    <p data-no-translate class="text-[11px] font-bold text-slate-500 dark:text-navy-300 truncate" x-text="replyingTo?.message_text"></p>
                                 </div>
                                 <button @click="replyingTo = null" class="text-slate-300 dark:text-navy-300 hover:text-slate-500 dark:hover:text-navy-100 shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>

@@ -34,7 +34,7 @@ class AdminCommunityController extends Controller
 
         Community::create($validated);
 
-        return redirect()->route('admin.communities.index')->with('success', 'تم إنشاء المجتمع بنجاح');
+        return redirect()->route('admin.communities.index')->with('success', __('تم إنشاء المجتمع بنجاح'));
     }
 
     public function update(Request $request, Community $community)
@@ -54,7 +54,7 @@ class AdminCommunityController extends Controller
 
         $community->update($validated);
 
-        return redirect()->route('admin.communities.index')->with('success', 'تم تحديث المجتمع بنجاح');
+        return redirect()->route('admin.communities.index')->with('success', __('تم تحديث المجتمع بنجاح'));
     }
 
     /**
@@ -75,12 +75,12 @@ class AdminCommunityController extends Controller
         $community->messages()->delete();
         $community->delete();
 
-        return redirect()->route('admin.communities.index')->with('success', 'تم حذف المجتمع بنجاح');
+        return redirect()->route('admin.communities.index')->with('success', __('تم حذف المجتمع بنجاح'));
     }
 
     public function toggleStatus(Community $community)
     {
         $community->update(['is_active' => !$community->is_active]);
-        return redirect()->route('admin.communities.index')->with('success', 'تم تغيير حالة المجتمع بنجاح');
+        return redirect()->route('admin.communities.index')->with('success', __('تم تغيير حالة المجتمع بنجاح'));
     }
 }

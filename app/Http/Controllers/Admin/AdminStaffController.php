@@ -45,7 +45,7 @@ class AdminStaffController extends Controller
             'balance' => $validated['balance'] ?? 0,
         ]);
 
-        return redirect()->route('admin.staff.index')->with('success', 'تم إضافة الموظف بنجاح');
+        return redirect()->route('admin.staff.index')->with('success', __('تم إضافة الموظف بنجاح'));
     }
 
     public function update(Request $request, StaffMember $staff)
@@ -80,14 +80,14 @@ class AdminStaffController extends Controller
 
         $staff->update($data);
 
-        return redirect()->route('admin.staff.index')->with('success', 'تم تحديث بيانات الموظف بنجاح');
+        return redirect()->route('admin.staff.index')->with('success', __('تم تحديث بيانات الموظف بنجاح'));
     }
 
     public function destroy(StaffMember $staff)
     {
         $staff->delete();
 
-        return redirect()->route('admin.staff.index')->with('success', 'تم حذف الموظف بنجاح');
+        return redirect()->route('admin.staff.index')->with('success', __('تم حذف الموظف بنجاح'));
     }
 
     /**
@@ -149,7 +149,7 @@ class AdminStaffController extends Controller
         $staff = StaffMember::where('linked_admin_user_id', Auth::guard('web')->id())->first();
 
         if (!$staff || $staff->status !== 'active') {
-            return redirect()->back()->with('error', 'حسابك غير مرتبط بحساب موظف نشط في نظام مهام الموظفين.');
+            return redirect()->back()->with('error', __('حسابك غير مرتبط بحساب موظف نشط في نظام مهام الموظفين.'));
         }
 
         Auth::guard('staff')->login($staff, true);

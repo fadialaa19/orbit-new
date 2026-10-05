@@ -48,7 +48,7 @@ class AdminMeetController extends Controller
 
         Meet::create($validated);
 
-        return back()->with('success', 'تم إنشاء اللقاء بنجاح.');
+        return back()->with('success', __('تم إنشاء اللقاء بنجاح.'));
     }
 
     public function update(Request $request, Meet $meet)
@@ -74,7 +74,7 @@ class AdminMeetController extends Controller
 
         $meet->update($validated);
 
-        return back()->with('success', 'تم تحديث اللقاء بنجاح.');
+        return back()->with('success', __('تم تحديث اللقاء بنجاح.'));
     }
 
     public function destroy(Meet $meet)
@@ -85,7 +85,7 @@ class AdminMeetController extends Controller
 
         $meet->delete();
 
-        return back()->with('success', 'تم حذف اللقاء وكل حجوزاته نهائياً.');
+        return back()->with('success', __('تم حذف اللقاء وكل حجوزاته نهائياً.'));
     }
 
     /**
@@ -119,7 +119,7 @@ class AdminMeetController extends Controller
             ->get();
 
         if ($students->isEmpty()) {
-            return back()->with('error', 'لا يوجد طلاب لديهم بريد إلكتروني ضمن الاختيار.');
+            return back()->with('error', __('لا يوجد طلاب لديهم بريد إلكتروني ضمن الاختيار.'));
         }
 
         foreach ($students as $student) {
@@ -158,6 +158,6 @@ class AdminMeetController extends Controller
             $reservation->update(['xp_awarded' => true]);
         }
 
-        return back()->with('success', 'تم تحديث حالة الحضور.');
+        return back()->with('success', __('تم تحديث حالة الحضور.'));
     }
 }

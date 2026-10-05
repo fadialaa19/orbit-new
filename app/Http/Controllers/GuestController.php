@@ -89,6 +89,6 @@ class GuestController extends Controller
             \Log::warning('Failed to notify admins of new contact message: ' . $e->getMessage());
         }
 
-        return redirect()->route('guest.contact')->with('success', 'تم إرسال رسالتك بنجاح! فريقنا رح يتواصل معك بأقرب وقت.');
+        return redirect()->route('guest.contact')->with('success', __('تم إرسال رسالتك بنجاح! فريقنا رح يتواصل معك بأقرب وقت.'));
     }
 }

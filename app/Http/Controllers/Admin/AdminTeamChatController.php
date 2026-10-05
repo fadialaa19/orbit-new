@@ -46,7 +46,7 @@ class AdminTeamChatController extends Controller
         $this->ensureEnabled();
 
         if (!$request->filled('message') && !$request->hasFile('file')) {
-            return response()->json(['success' => false, 'error' => 'لا يمكن إرسال رسالة فارغة'], 422);
+            return response()->json(['success' => false, 'error' => __('لا يمكن إرسال رسالة فارغة')], 422);
         }
 
         $validated = $request->validate([

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إعادة تعيين كلمة المرور - Orbit</title>
+    <title>{{ __('إعادة تعيين كلمة المرور - Orbit') }}</title>
     <style>
         body { font-family: 'Cairo', sans-serif; margin: 0; padding: 0; background: #f8fafc; }
         .container { max-width: 680px; margin: 0 auto; padding: 24px; }
@@ -32,25 +32,25 @@
         </div>
 
         <div class="content">
-            <h1>إعادة تعيين كلمة المرور</h1>
-            <p>مرحباً {{ $name ?? 'عزيزنا المستخدم' }}</p>
-            <p>وصلنا طلب لإعادة تعيين كلمة مرور حسابك في Orbit. اضغط على الزر أدناه لاختيار كلمة مرور جديدة.</p>
+            <h1>{{ __('إعادة تعيين كلمة المرور') }}</h1>
+            <p>{{ __('مرحباً') }} {{ $name ?? 'عزيزنا المستخدم' }}</p>
+            <p>{{ __('وصلنا طلب لإعادة تعيين كلمة مرور حسابك في Orbit. اضغط على الزر أدناه لاختيار كلمة مرور جديدة.') }}</p>
 
             <div style="margin: 24px 0;">
-                <a class="btn" href="{{ $resetUrl }}" target="_blank" rel="noopener noreferrer">إعادة تعيين كلمة المرور</a>
+                <a class="btn" href="{{ $resetUrl }}" target="_blank" rel="noopener noreferrer">{{ __('إعادة تعيين كلمة المرور') }}</a>
             </div>
 
             <div class="box">
-                <p style="margin:0;">إذا لم تطلب إعادة تعيين كلمة المرور، تجاهل هذه الرسالة بأمان - كلمة مرورك لن تتغير.</p>
+                <p style="margin:0;">{{ __('إذا لم تطلب إعادة تعيين كلمة المرور، تجاهل هذه الرسالة بأمان - كلمة مرورك لن تتغير.') }}</p>
             </div>
 
             <p class="fine" style="margin-top:14px;">
-                هذا الرابط صالح لمدة {{ $expireMinutes }} دقيقة فقط من وقت إرساله.
+                {{ __('هذا الرابط صالح لمدة') }} {{ $expireMinutes }} {{ __('دقيقة فقط من وقت إرساله.') }}
             </p>
         </div>
 
         <div class="footer">
-            © {{ date('Y') }} Orbit. جميع الحقوق محفوظة.
+            © {{ date('Y') }} {{ __('Orbit. جميع الحقوق محفوظة.') }}
         </div>
     </div>
 </div>

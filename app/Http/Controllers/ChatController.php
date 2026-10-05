@@ -35,7 +35,7 @@ class ChatController extends Controller
         $hasAccess = $user->role === 'super_admin' || in_array($requiredPermission, $user->permissions ?? []);
 
         if (!$hasAccess) {
-            return response()->json(['success' => false, 'message' => 'عذراً، لا تمتلك صلاحية للوصول إلى هذا النوع من التذاكر.'], 403);
+            return response()->json(['success' => false, 'message' => __('عذراً، لا تمتلك صلاحية للوصول إلى هذا النوع من التذاكر.')], 403);
         }
 
         return null;
@@ -104,7 +104,7 @@ class ChatController extends Controller
         }
 
         if ($ticket->status === 'closed') {
-            return response()->json(['success' => false, 'message' => 'التذكرة مغلقة. استخدم الذكاء الاصطناعي.'], 400);
+            return response()->json(['success' => false, 'message' => __('التذكرة مغلقة. استخدم الذكاء الاصطناعي.')], 400);
         }
 
         $request->validate([
@@ -249,7 +249,7 @@ class ChatController extends Controller
         }
 
         if ($ticket->status !== 'closed') {
-            return response()->json(['success' => false, 'message' => 'التذكرة مفتوحة. استخدم الرد العادي.'], 400);
+            return response()->json(['success' => false, 'message' => __('التذكرة مفتوحة. استخدم الرد العادي.')], 400);
         }
 
         $request->validate([

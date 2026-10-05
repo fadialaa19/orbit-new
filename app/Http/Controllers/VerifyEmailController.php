@@ -123,6 +123,6 @@ class VerifyEmailController extends Controller
             Log::error('Failed to resend verification code to ' . $user->email . ': ' . $e->getMessage());
         }
 
-        return back()->with('success', 'تم إرسال رمز جديد إلى بريدك الإلكتروني.');
+        return back()->with('success', __('تم إرسال رمز جديد إلى بريدك الإلكتروني.'));
     }
 }

@@ -102,7 +102,7 @@ class StaffDirectMessageController extends Controller
         abort_if($staffMember->id === $member->id, 422);
 
         if (!$request->filled('message') && !$request->hasFile('file')) {
-            return response()->json(['success' => false, 'error' => 'لا يمكن إرسال رسالة فارغة'], 422);
+            return response()->json(['success' => false, 'error' => __('لا يمكن إرسال رسالة فارغة')], 422);
         }
 
         $validated = $request->validate([

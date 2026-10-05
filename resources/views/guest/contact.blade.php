@@ -32,7 +32,7 @@
         @if(session('success'))
             <div data-aos="fade-up" class="max-w-3xl mx-auto mb-10 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded-3xl p-5 text-center font-black flex items-center justify-center gap-3">
                 <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                {{ session('success') }}
+                {{ __(session('success')) }}
             </div>
         @endif
 

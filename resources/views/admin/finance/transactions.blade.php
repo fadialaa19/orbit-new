@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'سجل الحركات المالية')
-@section('breadcrumb', 'الإدارة المالية - السجل')
+@section('title', __('سجل الحركات المالية'))
+@section('breadcrumb', __('الإدارة المالية - السجل'))
 
 @section('content')
 <div class="max-w-6xl mx-auto space-y-6" x-data="{
@@ -17,26 +17,26 @@
     @if(session('success'))
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
-            {{ session('success') }}
+            {{ __(session('success')) }}
         </div>
     @endif
 
     <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-black text-slate-900">سجل الحركات المالية</h1>
-            <p class="text-xs font-bold text-slate-400 mt-1">كل الإيرادات والمصاريف المسجّلة</p>
+            <h1 class="text-2xl font-black text-slate-900">{{ __('سجل الحركات المالية') }}</h1>
+            <p class="text-xs font-bold text-slate-400 mt-1">{{ __('كل الإيرادات والمصاريف المسجّلة') }}</p>
         </div>
-        <a href="{{ route('admin.finance.index') }}" class="bg-white border-2 border-slate-100 text-slate-600 px-5 py-2.5 rounded-xl font-black text-xs hover:bg-slate-50 transition-all">← نظرة عامة</a>
+        <a href="{{ route('admin.finance.index') }}" class="bg-white border-2 border-slate-100 text-slate-600 px-5 py-2.5 rounded-xl font-black text-xs hover:bg-slate-50 transition-all">{{ __('← نظرة عامة') }}</a>
     </div>
 
     <form method="GET" class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-4 flex flex-wrap items-center gap-3">
         <select name="type" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
-            <option value="">كل الأنواع</option>
-            <option value="revenue" {{ request('type') === 'revenue' ? 'selected' : '' }}>إيرادات فقط</option>
-            <option value="expense" {{ request('type') === 'expense' ? 'selected' : '' }}>مصاريف فقط</option>
+            <option value="">{{ __('كل الأنواع') }}</option>
+            <option value="revenue" {{ request('type') === 'revenue' ? 'selected' : '' }}>{{ __('إيرادات فقط') }}</option>
+            <option value="expense" {{ request('type') === 'expense' ? 'selected' : '' }}>{{ __('مصاريف فقط') }}</option>
         </select>
         <select name="category" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
-            <option value="">كل التصنيفات</option>
+            <option value="">{{ __('كل التصنيفات') }}</option>
             <optgroup label="إيرادات">
                 @foreach($revenueCategories as $key => $label)
                     <option value="{{ $key }}" {{ request('category') === $key ? 'selected' : '' }}>{{ $label }}</option>
@@ -48,12 +48,12 @@
                 @endforeach
             </optgroup>
         </select>
-        <input type="hidden" name="currency" value="ILS"><div class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-700">₪ شيكل</div>
+        <input type="hidden" name="currency" value="ILS"><div class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-700">{{ __('₪ شيكل') }}</div>
         <input type="date" name="from" value="{{ request('from') }}" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
         <input type="date" name="to" value="{{ request('to') }}" class="bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-gold-300">
-        <button type="submit" class="bg-navy-900 hover:bg-navy-800 text-white rounded-xl px-5 py-2.5 text-xs font-black transition-all">تصفية</button>
+        <button type="submit" class="bg-navy-900 hover:bg-navy-800 text-white rounded-xl px-5 py-2.5 text-xs font-black transition-all">{{ __('تصفية') }}</button>
         @if(request()->hasAny(['type', 'category', 'currency', 'from', 'to']))
-            <a href="{{ route('admin.finance.transactions') }}" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">إلغاء التصفية</a>
+            <a href="{{ route('admin.finance.transactions') }}" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">{{ __('إلغاء التصفية') }}</a>
         @endif
     </form>
 
@@ -62,13 +62,13 @@
             <table class="w-full text-right">
                 <thead class="bg-slate-50/50">
                     <tr>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">النوع</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">التصنيف</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">المبلغ</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">المرجع/الجهة</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">التاريخ</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">سجّلها</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase text-left">الإجراءات</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('النوع') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('التصنيف') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('المبلغ') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('المرجع/الجهة') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('التاريخ') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('سجّلها') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase text-left">{{ __('الإجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
@@ -82,7 +82,7 @@
                         <td class="px-6 py-4">
                             <p class="text-[11px] font-bold text-slate-500">{{ $tx->reference_number ?: $tx->recipient ?: '—' }}</p>
                             @if($tx->attachment_url)
-                                <a href="{{ $tx->attachment_url }}" target="_blank" class="text-[10px] font-black text-gold-600 hover:text-gold-700">📎 عرض الإثبات</a>
+                                <a href="{{ $tx->attachment_url }}" target="_blank" class="text-[10px] font-black text-gold-600 hover:text-gold-700">{{ __('📎 عرض الإثبات') }}</a>
                             @endif
                         </td>
                         <td class="px-6 py-4"><p class="text-[11px] font-bold text-slate-400">{{ $tx->occurred_at->format('Y-m-d') }}</p></td>
@@ -99,7 +99,7 @@
                                     'recipient' => $tx->recipient,
                                     'notes' => $tx->notes,
                                     'occurred_at' => $tx->occurred_at->format('Y-m-d'),
-                                ]))" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black hover:bg-slate-200 shadow-sm transition-all">تعديل</button>
+                                ]))" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black hover:bg-slate-200 shadow-sm transition-all">{{ __('تعديل') }}</button>
                                 <form action="{{ route('admin.finance.destroy', $tx) }}" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا القيد نهائياً؟');">
                                     @csrf
                                     @method('DELETE')
@@ -111,7 +111,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="7" class="px-6 py-10 text-center text-slate-400 font-bold">لا توجد حركات مطابقة</td></tr>
+                    <tr><td colspan="7" class="px-6 py-10 text-center text-slate-400 font-bold">{{ __('لا توجد حركات مطابقة') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -127,7 +127,7 @@
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
             <div x-show="editModal" x-transition class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
-                    <h3 class="font-black text-lg text-slate-900">تعديل القيد المالي</h3>
+                    <h3 class="font-black text-lg text-slate-900">{{ __('تعديل القيد المالي') }}</h3>
                     <button @click="editModal = false" class="p-2 hover:bg-slate-50 rounded-xl transition">✕</button>
                 </div>
                 <form :action="'/admin/finance/transactions/' + current.id" method="POST" enctype="multipart/form-data" class="p-6 space-y-4 overflow-y-auto">
@@ -135,17 +135,17 @@
                     @method('PUT')
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">المبلغ</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('المبلغ') }}</label>
                             <input type="number" name="amount" x-model="current.amount" step="0.01" min="0.01" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">العملة</label>
-                            <input type="hidden" name="currency" value="ILS"><div class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-700">₪ شيكل</div>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('العملة') }}</label>
+                            <input type="hidden" name="currency" value="ILS"><div class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-700">{{ __('₪ شيكل') }}</div>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التصنيف</label>
-                        <input type="text" name="category" x-model="current.category" required list="all-finance-categories" placeholder="اختر أو اكتب تصنيفاً حراً" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition"><datalist id="all-finance-categories">@foreach(array_merge($revenueCategories, $expenseCategories) as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</datalist>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('التصنيف') }}</label>
+                        <input type="text" name="category" x-model="current.category" required list="all-finance-categories" placeholder="{{ __('اختر أو اكتب تصنيفاً حراً') }}" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition"><datalist id="all-finance-categories">@foreach(array_merge($revenueCategories, $expenseCategories) as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</datalist>
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
@@ -154,19 +154,19 @@
                             <input type="text" name="recipient" x-show="current.type === 'expense'" x-model="current.recipient" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التاريخ</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('التاريخ') }}</label>
                             <input type="date" name="occurred_at" x-model="current.occurred_at" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">استبدال الإثبات (اختياري)</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('استبدال الإثبات (اختياري)') }}</label>
                         <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.webp" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-gold-100 file:text-gold-700 file:font-black file:text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ملاحظات</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('ملاحظات') }}</label>
                         <textarea name="notes" x-model="current.notes" rows="2" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                     </div>
-                    <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg transition-all">حفظ التعديلات</button>
+                    <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg transition-all">{{ __('حفظ التعديلات') }}</button>
                 </form>
             </div>
         </div>

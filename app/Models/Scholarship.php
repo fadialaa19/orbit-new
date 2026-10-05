@@ -102,7 +102,7 @@ class Scholarship extends Model
             return $value;
         }
 
-        if ($field === 'title_ar' && filled($this->title_en)) {
+        if ($field === 'title_ar' && filled($this->title_en) && !preg_match('/\\p{Arabic}/u', $this->title_en)) {
             return $this->title_en;
         }
 

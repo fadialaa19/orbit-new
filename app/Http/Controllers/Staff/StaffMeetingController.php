@@ -65,7 +65,7 @@ class StaffMeetingController extends Controller
             }
         }
 
-        return redirect()->route('staff.meetings.index')->with('success', 'تم جدولة الاجتماع وإرسال الدعوات بالإيميل.');
+        return redirect()->route('staff.meetings.index')->with('success', __('تم جدولة الاجتماع وإرسال الدعوات بالإيميل.'));
     }
 
     public function destroy(StaffMeeting $meeting)
@@ -86,6 +86,6 @@ class StaffMeetingController extends Controller
             }
         }
 
-        return redirect()->route('staff.meetings.index')->with('success', 'تم إلغاء الاجتماع وإشعار المدعوين.');
+        return redirect()->route('staff.meetings.index')->with('success', __('تم إلغاء الاجتماع وإشعار المدعوين.'));
     }
 }

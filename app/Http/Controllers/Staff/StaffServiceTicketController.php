@@ -50,17 +50,17 @@ class StaffServiceTicketController extends Controller
         abort_unless($member->canClaimTickets(), 403);
 
         if ($ticket->status !== 'pending') {
-            return back()->with('error', 'هذه التذكرة تم أخذها من موظف آخر بالفعل.');
+            return back()->with('error', __('هذه التذكرة تم أخذها من موظف آخر بالفعل.'));
         }
 
         $alreadyBusy = ServiceTicket::where('claimed_by', $member->id)->whereIn('status', ['claimed', 'submitted'])->exists();
         if ($alreadyBusy) {
-            return back()->with('error', 'عندك تذكرة شغالة عليها حالياً - سلّمها أو فرّغها الأول قبل ما تاخد وحدة جديدة.');
+            return back()->with('error', __('عندك تذكرة شغالة عليها حالياً - سلّمها أو فرّغها الأول قبل ما تاخد وحدة جديدة.'));
         }
 
         $ticket->update(['status' => 'claimed', 'claimed_by' => $member->id]);
 
-        return back()->with('success', 'تم أخذ التذكرة! ابدأ الشغل عليها.');
+        return back()->with('success', __('تم أخذ التذكرة! ابدأ الشغل عليها.'));
     }
 
     /**
@@ -74,7 +74,7 @@ class StaffServiceTicketController extends Controller
 
         $ticket->update(['status' => 'pending', 'claimed_by' => null]);
 
-        return back()->with('success', 'تم إرجاع التذكرة لمجموعة الطلبات المتاحة.');
+        return back()->with('success', __('تم إرجاع التذكرة لمجموعة الطلبات المتاحة.'));
     }
 
     public function submit(Request $request, ServiceTicket $ticket)
@@ -102,7 +102,7 @@ class StaffServiceTicketController extends Controller
             'undo_until' => now()->addSeconds(5),
         ]);
 
-        return back()->with('success', 'تم إرسال التذكرة للمراجعة. يمكنك التراجع خلال 5 ثوانٍ.');
+        return back()->with('success', __('تم إرسال التذكرة للمراجعة. يمكنك التراجع خلال 5 ثوانٍ.'));
     }
 
     public function undoSubmission(ServiceTicket $ticket)
@@ -111,7 +111,7 @@ class StaffServiceTicketController extends Controller
         abort_unless((int) $ticket->claimed_by === (int) $member->id, 403);
 
         if (!$ticket->canUndoSubmission()) {
-            return back()->with('error', 'انتهت مهلة التراجع عن التسليم.');
+            return back()->with('error', __('انتهت مهلة التراجع عن التسليم.'));
         }
 
         $ticket->update([
@@ -120,7 +120,7 @@ class StaffServiceTicketController extends Controller
             'undo_until' => null,
         ]);
 
-        return back()->with('success', 'تم التراجع عن التسليم ويمكنك تعديل الملفات أو الملاحظة.');
+        return back()->with('success', __('تم التراجع عن التسليم ويمكنك تعديل الملفات أو الملاحظة.'));
     }
 
     public function deleteDeliverable(ServiceTicket $ticket, int $index)
@@ -136,6 +136,6 @@ class StaffServiceTicketController extends Controller
         array_splice($paths, $index, 1);
         $ticket->update(['deliverable_paths' => $paths ?: null]);
 
-        return back()->with('success', 'تم حذف ملف التسليم، ويمكنك رفع ملف بديل.');
+        return back()->with('success', __('تم حذف ملف التسليم، ويمكنك رفع ملف بديل.'));
     }
 }

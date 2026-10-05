@@ -20,15 +20,18 @@ class SetLocale
         if (!Setting::get('language_switch_enabled', true)) {
             $request->session()->forget('locale');
             App::setLocale('ar');
+            \Carbon\Carbon::setLocale('ar');
 
             return $next($request);
         }
 
         $locale = $request->session()->get('locale', config('app.locale'));
 
-        if (in_array($locale, self::SUPPORTED, true)) {
-            App::setLocale($locale);
+        if (!in_array($locale, self::SUPPORTED, true)) {
+            $locale = 'ar';
         }
+        App::setLocale($locale);
+        \Carbon\Carbon::setLocale($locale);
 
         return $next($request);
     }

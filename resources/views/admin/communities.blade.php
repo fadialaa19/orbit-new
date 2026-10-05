@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'إدارة المجتمعات')
-@section('breadcrumb', 'المجتمعات')
+@section('title', __('إدارة المجتمعات'))
+@section('breadcrumb', __('المجتمعات'))
 
 @section('content')
 <div x-data="{
@@ -18,19 +18,19 @@
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-            {{ session('success') }}
+            {{ __(session('success')) }}
         </div>
     @endif
 
     <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div>
-            <h1 class="text-2xl font-black text-slate-900">المجتمعات</h1>
-            <p class="text-xs font-bold text-slate-400 mt-1">إدارة مجتمعات النقاش والتعليمات بين الطلاب</p>
+            <h1 class="text-2xl font-black text-slate-900">{{ __('المجتمعات') }}</h1>
+            <p class="text-xs font-bold text-slate-400 mt-1">{{ __('إدارة مجتمعات النقاش والتعليمات بين الطلاب') }}</p>
         </div>
         <button @click="showModal = true; editMode = false; currentCommunity = { name: '', description: '', type: 'discussion', icon: '', image: null };"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            إنشاء مجتمع جديد
+            {{ __('إنشاء مجتمع جديد') }}
         </button>
     </div>
 
@@ -39,11 +39,11 @@
             <table class="w-full text-right">
                 <thead class="bg-slate-50/50">
                     <tr class="border-b border-slate-100">
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">المجتمع</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">النوع</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الرسائل</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الحالة</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الإجراءات</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('المجتمع') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('النوع') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الرسائل') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الحالة') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الإجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
@@ -88,7 +88,7 @@
                         <td class="p-6">
                             <div class="flex items-center gap-2">
                                 <a href="{{ route('dashboard.community') }}?open={{ $community->id }}" target="_blank"
-                                   class="px-3 py-1.5 bg-navy-900 text-white rounded-xl text-[10px] font-black hover:bg-navy-800 transition">فتح المحادثة</a>
+                                   class="px-3 py-1.5 bg-navy-900 text-white rounded-xl text-[10px] font-black hover:bg-navy-800 transition">{{ __('فتح المحادثة') }}</a>
                                 <button @click="showModal = true; editMode = true; currentCommunity = {{ json_encode(array_merge($community->only(['id','name','description','type','icon']), ['image' => $community->image]), JSON_UNESCAPED_UNICODE) }};"
                                         class="p-2 bg-gold-100 text-gold-600 rounded-xl hover:bg-gold-100 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
@@ -107,7 +107,7 @@
                     <tr>
                         <td colspan="5" class="p-12 text-center">
                             <span class="text-5xl block mb-4">🌐</span>
-                            <p class="text-slate-400 font-bold">لا توجد مجتمعات بعد</p>
+                            <p class="text-slate-400 font-bold">{{ __('لا توجد مجتمعات بعد') }}</p>
                         </td>
                     </tr>
                     @endforelse
@@ -136,7 +136,7 @@
                         </template>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">صورة المجتمع (اختياري)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('صورة المجتمع (اختياري)') }}</label>
                             <div class="flex items-center gap-3 mb-2">
                                 <div class="w-14 h-14 rounded-xl bg-slate-50 border-2 border-slate-100 overflow-hidden flex items-center justify-center text-slate-300 shrink-0">
                                     <img x-show="currentCommunity.image" :src="currentCommunity.image" class="w-full h-full object-cover">
@@ -145,36 +145,36 @@
                                 <input type="file" name="image" accept="image/*"
                                        class="flex-1 text-xs font-bold text-slate-500 file:ml-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-gold-100 file:text-gold-700 file:font-black">
                             </div>
-                            <input type="url" name="image_url" x-model="currentCommunity.image" placeholder="أو الصق رابط صورة مباشر (https://...)"
+                            <input type="url" name="image_url" x-model="currentCommunity.image" placeholder="{{ __('أو الصق رابط صورة مباشر (https://...)') }}"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition" dir="ltr">
-                            <p class="text-[10px] text-slate-400 mt-1">ارفع ملف صورة أو الصق رابطها - رفع الملف له الأولوية لو وُجد الاثنين معاً</p>
+                            <p class="text-[10px] text-slate-400 mt-1">{{ __('ارفع ملف صورة أو الصق رابطها - رفع الملف له الأولوية لو وُجد الاثنين معاً') }}</p>
                         </div>
 
                         <div class="grid grid-cols-4 gap-3">
                             <div class="col-span-1">
-                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">أيقونة</label>
+                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('أيقونة') }}</label>
                                 <input type="text" name="icon" x-model="currentCommunity.icon" placeholder="💬" maxlength="4"
                                        class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-3 text-center text-lg focus:border-gold-500 focus:bg-white outline-none transition">
                             </div>
                             <div class="col-span-3">
-                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اسم المجتمع</label>
+                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('اسم المجتمع') }}</label>
                                 <input type="text" name="name" x-model="currentCommunity.name" required
                                        class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">وصف مختصر (اختياري)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('وصف مختصر (اختياري)') }}</label>
                             <textarea name="description" rows="2" x-model="currentCommunity.description"
                                       class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">نوع المجتمع</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('نوع المجتمع') }}</label>
                             <select name="type" x-model="currentCommunity.type"
                                     class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
-                                <option value="discussion">نقاش مفتوح - أي طالب يقدر يكتب</option>
-                                <option value="announcement">تعليمات - الإدارة بس تكتب، الطلاب يقرؤوا</option>
+                                <option value="discussion">{{ __('نقاش مفتوح - أي طالب يقدر يكتب') }}</option>
+                                <option value="announcement">{{ __('تعليمات - الإدارة بس تكتب، الطلاب يقرؤوا') }}</option>
                             </select>
                         </div>
 

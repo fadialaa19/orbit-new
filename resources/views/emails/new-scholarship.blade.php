@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منحة جديدة - Orbit</title>
+    <title>{{ __('منحة جديدة - Orbit') }}</title>
     <style>
         body { font-family: 'Cairo', sans-serif; margin: 0; padding: 0; background: #f8fafc; }
         .container { max-width: 680px; margin: 0 auto; padding: 24px; }
@@ -29,25 +29,25 @@
         </div>
 
         <div class="content">
-            <h1>منحة جديدة تناسبك!</h1>
-            <p>مرحباً {{ $studentName }}، تم نشر منحة جديدة على منصة Orbit وقد تناسب ملفك الدراسي.</p>
+            <h1>{{ __('منحة جديدة تناسبك!') }}</h1>
+            <p>{{ __('مرحباً') }} {{ $studentName }}{{ __('، تم نشر منحة جديدة على منصة Orbit وقد تناسب ملفك الدراسي.') }}</p>
 
             <div class="box">
-                <p><span class="label">المنحة: </span><span class="value">{{ $scholarship->title_ar }}</span></p>
-                <p><span class="label">الجامعة: </span><span class="value">{{ $scholarship->university }}</span></p>
-                <p><span class="label">الدولة: </span><span class="value">{{ $scholarship->country }}</span></p>
+                <p><span class="label">{{ __('المنحة:') }} </span><span class="value">{{ $scholarship->title_ar }}</span></p>
+                <p><span class="label">{{ __('الجامعة:') }} </span><span class="value">{{ $scholarship->university }}</span></p>
+                <p><span class="label">{{ __('الدولة:') }} </span><span class="value">{{ $scholarship->country }}</span></p>
                 @if($scholarship->deadline)
-                    <p><span class="label">آخر موعد للتقديم: </span><span class="value">{{ $scholarship->formatted_deadline }}</span></p>
+                    <p><span class="label">{{ __('آخر موعد للتقديم:') }} </span><span class="value">{{ $scholarship->formatted_deadline }}</span></p>
                 @endif
             </div>
 
             <div style="margin: 24px 0;">
-                <a class="btn" href="{{ $scholarshipUrl }}" target="_blank" rel="noopener noreferrer">عرض تفاصيل المنحة</a>
+                <a class="btn" href="{{ $scholarshipUrl }}" target="_blank" rel="noopener noreferrer">{{ __('عرض تفاصيل المنحة') }}</a>
             </div>
         </div>
 
         <div class="footer">
-            © {{ date('Y') }} Orbit. جميع الحقوق محفوظة.
+            © {{ date('Y') }} {{ __('Orbit. جميع الحقوق محفوظة.') }}
         </div>
     </div>
 </div>

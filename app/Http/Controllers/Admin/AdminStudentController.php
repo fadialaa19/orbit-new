@@ -101,7 +101,7 @@ class AdminStudentController extends Controller
             'admin_note' => $validated['status'] === 'rejected' ? ($validated['admin_note'] ?? null) : null,
         ]);
 
-        return redirect()->back()->with('success', 'تم تحديث حالة المستند بنجاح');
+        return redirect()->back()->with('success', __('تم تحديث حالة المستند بنجاح'));
     }
 
     /**
@@ -131,7 +131,7 @@ class AdminStudentController extends Controller
         $student->profile_completion = $student->calculateProfileCompletion();
         $student->save();
 
-        return redirect()->back()->with('success', 'تم رفع المستند بنجاح');
+        return redirect()->back()->with('success', __('تم رفع المستند بنجاح'));
     }
 
     public function deleteDocument($studentId, \App\Models\StudentDocument $document)
@@ -152,7 +152,7 @@ class AdminStudentController extends Controller
         $student->profile_completion = $student->calculateProfileCompletion();
         $student->save();
 
-        return redirect()->back()->with('success', 'تم حذف المستند بنجاح');
+        return redirect()->back()->with('success', __('تم حذف المستند بنجاح'));
     }
 
     // ⭐ إضافة هذه الدالة لحل مشكلة الـ Error 500
@@ -179,7 +179,7 @@ class AdminStudentController extends Controller
         ]);
 
         // استخدم التوجيه لـ index بدلاً من back لضمان تحديث البيانات
-        return redirect()->route('admin.students.index')->with('success', 'تم إضافة الطالب بنجاح');
+        return redirect()->route('admin.students.index')->with('success', __('تم إضافة الطالب بنجاح'));
     }
     
     public function update(Request $request, $id)
@@ -207,7 +207,7 @@ class AdminStudentController extends Controller
 
         $user->save();
 
-        return redirect()->back()->with('success', 'تم تحديث بيانات الطالب بنجاح');
+        return redirect()->back()->with('success', __('تم تحديث بيانات الطالب بنجاح'));
     }
 
     /**
@@ -278,7 +278,7 @@ class AdminStudentController extends Controller
         $student->profile_completion = $student->calculateProfileCompletion();
         $student->save();
 
-        return redirect()->route('admin.students.show', $student->id)->with('success', 'تم تحديث بيانات الطالب بنجاح');
+        return redirect()->route('admin.students.show', $student->id)->with('success', __('تم تحديث بيانات الطالب بنجاح'));
     }
 
     // دالة الحذف (Destroy)
@@ -287,7 +287,7 @@ class AdminStudentController extends Controller
         $user = User::findOrFail($id);
         $user->delete();
 
-        return redirect()->back()->with('success', 'تم حذف الطالب بنجاح');
+        return redirect()->back()->with('success', __('تم حذف الطالب بنجاح'));
     }
 
     // تفعيل يدوي للبريد الإلكتروني (لحالات وصول الإيميل متعثراً أو غير مضمون)
@@ -297,6 +297,6 @@ class AdminStudentController extends Controller
         $user->email_verified_at = now();
         $user->save();
 
-        return redirect()->back()->with('success', 'تم تفعيل حساب الطالب يدوياً بنجاح');
+        return redirect()->back()->with('success', __('تم تفعيل حساب الطالب يدوياً بنجاح'));
     }
     }

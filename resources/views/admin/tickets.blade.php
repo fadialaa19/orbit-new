@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', $pageTitle)
 @section('breadcrumb', $pageTitle)
@@ -14,22 +14,22 @@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-amber-400"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">قيد الانتظار</p>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">{{ __('قيد الانتظار') }}</p>
             <span class="text-2xl font-black text-slate-800">{{ $stats['pending'] }}</span>
         </div>
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-emerald-400"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">تم حلها</p>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">{{ __('تم حلها') }}</p>
             <span class="text-2xl font-black text-slate-800">{{ $stats['resolved'] }}</span>
         </div>
         <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-slate-300"></div>
-            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">تذاكر مغلقة</p>
+            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">{{ __('تذاكر مغلقة') }}</p>
             <span class="text-2xl font-black text-slate-800">{{ $stats['closed'] }}</span>
         </div>
         <div class="bg-rose-50 p-5 rounded-[1.5rem] border border-rose-100 shadow-sm relative overflow-hidden">
             <div class="absolute top-0 right-0 w-1 h-full bg-rose-500"></div>
-            <p class="text-[10px] font-black text-rose-400 uppercase mb-1">حالات عاجلة</p>
+            <p class="text-[10px] font-black text-rose-400 uppercase mb-1">{{ __('حالات عاجلة') }}</p>
             <span class="text-2xl font-black text-rose-600">{{ sprintf('%02d', $stats['emergency']) }}</span>
         </div>
     </div>
@@ -40,12 +40,12 @@
             <table class="w-full text-right">
                 <thead class="bg-slate-50/50">
                     <tr>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">رقم الطلب</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الطالب</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الموضوع</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الحالة</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الأولوية</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase text-left">الإجراءات</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('رقم الطلب') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('الطالب') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('الموضوع') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('الحالة') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('الأولوية') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase text-left">{{ __('الإجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
@@ -54,7 +54,7 @@
                         <td class="px-6 py-5">
                             <span class="flex items-center gap-2">
                                 @if($ticket->has_unread_for_admin)
-                                    <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="رسالة غير مقروءة"></span>
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="{{ __('رسالة غير مقروءة') }}"></span>
                                 @endif
                                 <span class="text-xs font-black text-gold-600 bg-gold-100 px-2 py-1 rounded-lg">#{{ $ticket->id }}</span>
                             </span>
@@ -73,26 +73,26 @@
                                  x-data="{ priority: '{{ $ticket->priority }}', dotClass: { low: 'bg-slate-300', medium: 'bg-blue-400', high: 'bg-amber-500', urgent: 'bg-rose-500' } }">
                                 <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="dotClass[priority] || dotClass.medium"></span>
                                 <select x-model="priority" @change="updatePriority({{ $ticket->id }}, priority)" class="text-[10px] font-black text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-2 py-1.5 outline-none focus:border-gold-400 cursor-pointer">
-                                    <option value="low">منخفضة</option>
-                                    <option value="medium">متوسطة</option>
-                                    <option value="high">عالية</option>
-                                    <option value="urgent">عاجلة</option>
+                                    <option value="low">{{ __('منخفضة') }}</option>
+                                    <option value="medium">{{ __('متوسطة') }}</option>
+                                    <option value="high">{{ __('عالية') }}</option>
+                                    <option value="urgent">{{ __('عاجلة') }}</option>
                                 </select>
                             </div>
                         </td>
                         <td class="px-6 py-5 text-left">
                             <div class="flex items-center gap-2 justify-end">
-                                <a href="{{ route('admin.tickets.show', $ticket->id) }}" target="_blank" rel="noopener" class="px-4 py-1.5 bg-gold-600 text-white rounded-lg text-[10px] font-black hover:bg-gold-700 shadow-sm transition-all">فتح المحادثة</a>
+                                <a href="{{ route('admin.tickets.show', $ticket->id) }}" target="_blank" rel="noopener" class="px-4 py-1.5 bg-gold-600 text-white rounded-lg text-[10px] font-black hover:bg-gold-700 shadow-sm transition-all">{{ __('فتح المحادثة') }}</a>
                                 @if($ticket->status !== 'resolved')
-                                <button @click="resolveTicket({{ $ticket->id }})" class="px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-black hover:bg-emerald-700 shadow-sm transition-all">حلّ</button>
+                                <button @click="resolveTicket({{ $ticket->id }})" class="px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-black hover:bg-emerald-700 shadow-sm transition-all">{{ __('حلّ') }}</button>
                                 @endif
                                 @if($ticket->status !== 'closed')
-                                <button @click="closeTicket({{ $ticket->id }})" class="px-4 py-1.5 bg-slate-500 text-white rounded-lg text-[10px] font-black hover:bg-slate-600 shadow-sm transition-all">إغلاق</button>
+                                <button @click="closeTicket({{ $ticket->id }})" class="px-4 py-1.5 bg-slate-500 text-white rounded-lg text-[10px] font-black hover:bg-slate-600 shadow-sm transition-all">{{ __('إغلاق') }}</button>
                                 @endif
-                                <button @click="renameTicket({{ $ticket->id }}, @js($ticket->subject))" title="إعادة تسمية" class="p-1.5 rounded-lg text-slate-400 hover:text-gold-600 hover:bg-gold-50 transition-all">
+                                <button @click="renameTicket({{ $ticket->id }}, @js($ticket->subject))" title="{{ __('إعادة تسمية') }}" class="p-1.5 rounded-lg text-slate-400 hover:text-gold-600 hover:bg-gold-50 transition-all">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </button>
-                                <button @click="deleteTicket({{ $ticket->id }})" title="حذف التذكرة" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all">
+                                <button @click="deleteTicket({{ $ticket->id }})" title="{{ __('حذف التذكرة') }}" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                             </div>

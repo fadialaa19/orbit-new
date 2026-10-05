@@ -42,7 +42,7 @@ class AdminTestimonialController extends Controller
         Testimonial::create($validated);
 
         return redirect()->route('admin.testimonials.index')
-            ->with('success', 'تم إضافة التجربة بنجاح');
+            ->with('success', __('تم إضافة التجربة بنجاح'));
     }
 
     public function update(Request $request, Testimonial $testimonial)
@@ -63,21 +63,21 @@ class AdminTestimonialController extends Controller
         $testimonial->update($validated);
 
         return redirect()->route('admin.testimonials.index')
-            ->with('success', 'تم تحديث التجربة بنجاح');
+            ->with('success', __('تم تحديث التجربة بنجاح'));
     }
 
     public function destroy(Testimonial $testimonial)
     {
         $testimonial->delete();
         return redirect()->route('admin.testimonials.index')
-            ->with('success', 'تم حذف التجربة بنجاح');
+            ->with('success', __('تم حذف التجربة بنجاح'));
     }
 
     public function toggleStatus(Testimonial $testimonial)
     {
         $testimonial->update(['is_active' => !$testimonial->is_active]);
         return redirect()->route('admin.testimonials.index')
-            ->with('success', 'تم تغيير الحالة بنجاح');
+            ->with('success', __('تم تغيير الحالة بنجاح'));
     }
 
     public function approve(Testimonial $testimonial)
@@ -89,7 +89,7 @@ class AdminTestimonialController extends Controller
         ]);
 
         return redirect()->route('admin.testimonials.index')
-            ->with('success', 'تمت الموافقة على التجربة وأصبحت ظاهرة بالموقع');
+            ->with('success', __('تمت الموافقة على التجربة وأصبحت ظاهرة بالموقع'));
     }
 
     public function reject(Request $request, Testimonial $testimonial)
@@ -105,7 +105,7 @@ class AdminTestimonialController extends Controller
         ]);
 
         return redirect()->route('admin.testimonials.index')
-            ->with('success', 'تم رفض التجربة');
+            ->with('success', __('تم رفض التجربة'));
     }
 }
 

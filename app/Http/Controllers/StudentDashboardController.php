@@ -263,7 +263,7 @@ class StudentDashboardController extends Controller
         $service = \App\Models\XpRedemptionService::where('is_active', true)->findOrFail($validated['service_id']);
 
         if ($user->xp < $service->xp_cost) {
-            return back()->with('error', 'رصيدك من نقاط XP غير كافٍ لطلب هذه الخدمة.');
+            return back()->with('error', __('رصيدك من نقاط XP غير كافٍ لطلب هذه الخدمة.'));
         }
 
         $redemptionRequest = \App\Models\XpRedemptionRequest::create([
@@ -288,7 +288,7 @@ class StudentDashboardController extends Controller
             \Illuminate\Support\Facades\Log::warning('Failed to notify admins of new XP redemption request: ' . $e->getMessage());
         }
 
-        return back()->with('success', 'تم إرسال طلبك بنجاح! فريقنا سيتواصل معك قريباً.');
+        return back()->with('success', __('تم إرسال طلبك بنجاح! فريقنا سيتواصل معك قريباً.'));
     }
 
     /**
@@ -316,7 +316,7 @@ class StudentDashboardController extends Controller
         ]);
 
         if (empty($validated['message_text']) && !$request->hasFile('file')) {
-            return back()->with('error', 'اكتب رسالة أو أرفق ملف على الأقل.');
+            return back()->with('error', __('اكتب رسالة أو أرفق ملف على الأقل.'));
         }
 
         $redemptionRequest->messages()->create([
@@ -326,7 +326,7 @@ class StudentDashboardController extends Controller
             'file_path' => $request->hasFile('file') ? $request->file('file')->store('xp-redemptions/chat', 'public') : null,
         ]);
 
-        return back()->with('success', 'تم إرسال الرسالة');
+        return back()->with('success', __('تم إرسال الرسالة'));
     }
 
     public function show(Scholarship $scholarship)
@@ -413,7 +413,7 @@ class StudentDashboardController extends Controller
 
                 $this->refreshProfileCompletionAndReferral();
 
-                return redirect()->route('dashboard.profile')->with('success', 'تم تحديث المستند بنجاح');
+                return redirect()->route('dashboard.profile')->with('success', __('تم تحديث المستند بنجاح'));
             }
         }
 
@@ -426,7 +426,7 @@ class StudentDashboardController extends Controller
 
         $this->refreshProfileCompletionAndReferral();
 
-        return redirect()->route('dashboard.profile')->with('success', 'تم رفع المستند بنجاح');
+        return redirect()->route('dashboard.profile')->with('success', __('تم رفع المستند بنجاح'));
     }
 
     /**
@@ -452,7 +452,7 @@ class StudentDashboardController extends Controller
 
         $document->update(['label' => $validated['label']]);
 
-        return redirect()->route('dashboard.profile')->with('success', 'تم إعادة تسمية المستند بنجاح');
+        return redirect()->route('dashboard.profile')->with('success', __('تم إعادة تسمية المستند بنجاح'));
     }
 
     public function destroyDocument(StudentDocument $document)
@@ -466,7 +466,7 @@ class StudentDashboardController extends Controller
         $document->delete();
         $this->refreshProfileCompletionAndReferral();
 
-        return redirect()->route('dashboard.profile')->with('success', 'تم حذف المستند بنجاح');
+        return redirect()->route('dashboard.profile')->with('success', __('تم حذف المستند بنجاح'));
     }
 
     public function updateProfile(Request $request)
@@ -546,7 +546,7 @@ class StudentDashboardController extends Controller
 
         app(\App\Services\XpService::class)->checkReferralReward($user);
 
-        return redirect()->route('dashboard.profile')->with('success', 'تم تحديث الملف الشخصي بنجاح');
+        return redirect()->route('dashboard.profile')->with('success', __('تم تحديث الملف الشخصي بنجاح'));
     }
 
     public function settings()
@@ -570,7 +570,7 @@ class StudentDashboardController extends Controller
 
             if ($request->filled('new_password')) {
                 if (!Hash::check($request->current_password, $user->password)) {
-                    return back()->with('error', 'كلمة المرور الحالية غير صحيحة');
+                    return back()->with('error', __('كلمة المرور الحالية غير صحيحة'));
                 }
                 $user->password = $request->new_password;
             }
@@ -589,7 +589,7 @@ class StudentDashboardController extends Controller
 
             $user->save();
 
-            return back()->with('success', 'تم تحديث الحساب بنجاح');
+            return back()->with('success', __('تم تحديث الحساب بنجاح'));
         }
 
         if ($formType === 'privacy') {
@@ -599,7 +599,7 @@ class StudentDashboardController extends Controller
             $user->preferences = $preferences;
             $user->save();
 
-            return back()->with('success', 'تم حفظ إعدادات الخصوصية بنجاح');
+            return back()->with('success', __('تم حفظ إعدادات الخصوصية بنجاح'));
         }
 
         if ($formType === 'notifications') {
@@ -608,7 +608,7 @@ class StudentDashboardController extends Controller
             $user->preferences = $preferences;
             $user->save();
 
-            return back()->with('success', 'تم حفظ تفضيلات الإشعارات بنجاح');
+            return back()->with('success', __('تم حفظ تفضيلات الإشعارات بنجاح'));
         }
 
         return back();
@@ -633,11 +633,11 @@ class StudentDashboardController extends Controller
         
         if ($exists) {
             $user->favoriteScholarships()->detach($scholarship->id);
-            return back()->with('success', 'تمت إزالة المنحة من المفضلة');
+            return back()->with('success', __('تمت إزالة المنحة من المفضلة'));
         }
         
         $user->favoriteScholarships()->attach($scholarship->id);
-        return back()->with('success', 'تمت إضافة المنحة إلى المفضلة');
+        return back()->with('success', __('تمت إضافة المنحة إلى المفضلة'));
     }
 
     public function ticketShow(SupportTicket $ticket)
@@ -688,7 +688,7 @@ class StudentDashboardController extends Controller
     {
         if (!\App\Models\Setting::get('document_service_enabled', true)) {
             return redirect()->route('dashboard.document-requests')
-                ->with('error', 'خدمة استخراج الأوراق متوقفة مؤقتاً حالياً.');
+                ->with('error', __('خدمة استخراج الأوراق متوقفة مؤقتاً حالياً.'));
         }
 
         $activeTitles = \App\Models\OfficialDocument::active()->pluck('title')->toArray();
@@ -715,7 +715,7 @@ class StudentDashboardController extends Controller
         }
 
         return redirect()->route('dashboard.document-requests')
-            ->with('success', 'تم إرسال طلبك بنجاح! فريقنا رح يتواصل معك قريباً عبر مركز التواصل.');
+            ->with('success', __('تم إرسال طلبك بنجاح! فريقنا رح يتواصل معك قريباً عبر مركز التواصل.'));
     }
 
     public function storeTestimonial(Request $request)
@@ -724,7 +724,7 @@ class StudentDashboardController extends Controller
 
         if (\App\Models\Testimonial::where('user_id', $student->id)->exists()) {
             return redirect()->route('dashboard.testimonial')
-                ->with('error', 'لديك تجربة مشاركة بالفعل، يمكنك تعديلها بدلاً من إضافة تجربة جديدة.');
+                ->with('error', __('لديك تجربة مشاركة بالفعل، يمكنك تعديلها بدلاً من إضافة تجربة جديدة.'));
         }
 
         $validated = $request->validate([
@@ -746,7 +746,7 @@ class StudentDashboardController extends Controller
         ]);
 
         return redirect()->route('dashboard.testimonial')
-            ->with('success', 'شكراً لمشاركتك! تجربتك الآن قيد المراجعة من الإدارة.');
+            ->with('success', __('شكراً لمشاركتك! تجربتك الآن قيد المراجعة من الإدارة.'));
     }
 
     public function updateTestimonial(Request $request)
@@ -771,6 +771,6 @@ class StudentDashboardController extends Controller
         ]);
 
         return redirect()->route('dashboard.testimonial')
-            ->with('success', 'تم تحديث تجربتك وأصبحت قيد المراجعة من جديد.');
+            ->with('success', __('تم تحديث تجربتك وأصبحت قيد المراجعة من جديد.'));
     }
 }

@@ -99,6 +99,7 @@
             transform: none !important;
         }
     </style>
+    @include('layouts.partials._localization')
 </head>
 <body class="bg-gray-50 dark:bg-navy-950 text-right transition-colors">
 

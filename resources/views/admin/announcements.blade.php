@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'إدارة الإعلانات')
-@section('breadcrumb', 'لوحة الإعلانات')
+@section('title', __('إدارة الإعلانات'))
+@section('breadcrumb', __('لوحة الإعلانات'))
 
 @section('content')
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
@@ -21,19 +21,19 @@
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-            {{ session('success') }}
+            {{ __(session('success')) }}
         </div>
     @endif
 
     <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div>
-            <h1 class="text-2xl font-black text-slate-900">لوحة الإعلانات</h1>
-            <p class="text-xs font-bold text-slate-400 mt-1">إعلانات تظهر بشكل بارز أعلى لوحة تحكم الطالب (نتائج، مواعيد، تنبيهات رسمية...)</p>
+            <h1 class="text-2xl font-black text-slate-900">{{ __('لوحة الإعلانات') }}</h1>
+            <p class="text-xs font-bold text-slate-400 mt-1">{{ __('إعلانات تظهر بشكل بارز أعلى لوحة تحكم الطالب (نتائج، مواعيد، تنبيهات رسمية...)') }}</p>
         </div>
         <button @click="showModal = true; editMode = false; currentAnnouncement = { icon: '', title: '', body: '', content: '', image: '', link_url: '', link_label: '', registration_deadline: '', type: 'info', sort_order: 0, show_in_banner: true }; $nextTick(() => setAnnouncementQuillHtml(''));"
                 class="bg-gold-600 text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-gold-700 transition-all shadow-lg shadow-gold-100 flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            إضافة إعلان جديد
+            {{ __('إضافة إعلان جديد') }}
         </button>
     </div>
 
@@ -42,11 +42,11 @@
             <table class="w-full text-right">
                 <thead class="bg-slate-50/50">
                     <tr class="border-b border-slate-100">
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الإعلان</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">النوع</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الترتيب</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الحالة</th>
-                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">الإجراءات</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الإعلان') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('النوع') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الترتيب') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الحالة') }}</th>
+                        <th class="p-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الإجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
@@ -68,11 +68,11 @@
                                     <p class="font-black text-sm text-slate-900 flex items-center gap-1.5">
                                         {{ $announcement->title }}
                                         @if($announcement->link_url)
-                                            <span title="يحتوي على رابط">🔗</span>
+                                            <span title="{{ __('يحتوي على رابط') }}">🔗</span>
                                         @endif
                                     </p>
                                     <p class="text-[10px] font-bold text-slate-400 max-w-xs truncate">{{ $announcement->body }}</p>
-                                    @if($announcement->registration_deadline)<p class="text-[9px] font-black mt-1 {{ $announcement->registration_deadline->isPast() ? 'text-rose-500' : 'text-orange-500' }}">آخر موعد: {{ $announcement->registration_deadline->format('Y-m-d H:i') }}</p>@endif<p class="text-[9px] font-bold text-slate-300 mt-0.5">👁 {{ $announcement->views_count }} مشاهدة</p>
+                                    @if($announcement->registration_deadline)<p class="text-[9px] font-black mt-1 {{ $announcement->registration_deadline->isPast() ? 'text-rose-500' : 'text-orange-500' }}">{{ __('آخر موعد:') }} {{ $announcement->registration_deadline->format('Y-m-d H:i') }}</p>@endif<p class="text-[9px] font-bold text-slate-300 mt-0.5">👁 {{ $announcement->views_count }} {{ __('مشاهدة') }}</p>
                                 </div>
                             </div>
                         </td>
@@ -112,7 +112,7 @@
                     <tr>
                         <td colspan="5" class="p-12 text-center">
                             <span class="text-5xl block mb-4">📢</span>
-                            <p class="text-slate-400 font-bold">لا توجد إعلانات بعد</p>
+                            <p class="text-slate-400 font-bold">{{ __('لا توجد إعلانات بعد') }}</p>
                         </td>
                     </tr>
                     @endforelse
@@ -141,78 +141,78 @@
 
                         <div class="grid grid-cols-4 gap-3">
                             <div class="col-span-1">
-                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">أيقونة</label>
+                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('أيقونة') }}</label>
                                 <input type="text" name="icon" x-model="currentAnnouncement.icon" placeholder="📢" maxlength="10"
                                        class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-3 text-center text-lg focus:border-gold-500 focus:bg-white outline-none transition">
                             </div>
                             <div class="col-span-3">
-                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">عنوان الإعلان</label>
+                                <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('عنوان الإعلان') }}</label>
                                 <input type="text" name="title" x-model="currentAnnouncement.title" required
                                        class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">صورة غلاف الإعلان (اختياري)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('صورة غلاف الإعلان (اختياري)') }}</label>
                             <template x-if="editMode && currentAnnouncement.image">
                                 <div class="flex items-center gap-3 mb-2">
                                     <img :src="currentAnnouncement.image" class="w-16 h-16 object-cover rounded-xl border border-slate-100">
                                     <label class="flex items-center gap-1.5 text-[10px] font-bold text-rose-500 cursor-pointer">
-                                        <input type="checkbox" name="remove_image" value="1"> إزالة الصورة الحالية
+                                        <input type="checkbox" name="remove_image" value="1"> {{ __('إزالة الصورة الحالية') }}
                                     </label>
                                 </div>
                             </template>
                             <input type="file" name="image" accept="image/*" id="announcement_image_input"
                                    class="w-full text-xs font-bold text-slate-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                            <p class="text-[9px] text-slate-400 mt-1">أي صيغة صورة قياسية - بتظهر كاملة بدون أي قص بكارد وصفحة الإعلان</p>
+                            <p class="text-[9px] text-slate-400 mt-1">{{ __('أي صيغة صورة قياسية - بتظهر كاملة بدون أي قص بكارد وصفحة الإعلان') }}</p>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">نص مختصر (يظهر بالبانر والكارد)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('نص مختصر (يظهر بالبانر والكارد)') }}</label>
                             <textarea name="body" x-model="currentAnnouncement.body" required rows="2"
                                       class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                         </div>
 
                         <div class="word-editor-card">
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">المحتوى الكامل (يظهر بصفحة الإعلان المستقلة فقط - اختياري)</label>
-                            <p class="text-[9px] text-slate-400 mb-2">تقدر تضيف روابط وصور وعناوين وتنسيق داخل النص من شريط الأدوات. لو تركته فارغاً، بيظهر النص المختصر فقط بصفحة الإعلان.</p>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('المحتوى الكامل (يظهر بصفحة الإعلان المستقلة فقط - اختياري)') }}</label>
+                            <p class="text-[9px] text-slate-400 mb-2">{{ __('تقدر تضيف روابط وصور وعناوين وتنسيق داخل النص من شريط الأدوات. لو تركته فارغاً، بيظهر النص المختصر فقط بصفحة الإعلان.') }}</p>
                             <div class="editor-container"><div id="announcement_content_editor" class="quill-editor"></div></div>
                             <input type="hidden" name="content" id="announcement_content_input" x-ref="contentInput">
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">رابط الإعلان (اختياري)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('رابط الإعلان (اختياري)') }}</label>
                             <input type="url" name="link_url" x-model="currentAnnouncement.link_url" placeholder="https://example.com/announcement" dir="ltr"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 text-left focus:border-gold-500 focus:bg-white outline-none transition">
-                            <p class="text-[10px] text-slate-400 mt-1">الإعلان قابل للضغط دائماً ويوديك لصفحته الكاملة بالموقع - لو حطيت رابط هون، بيوديك لهاد الرابط الخارجي بدلها</p>
+                            <p class="text-[10px] text-slate-400 mt-1">{{ __('الإعلان قابل للضغط دائماً ويوديك لصفحته الكاملة بالموقع - لو حطيت رابط هون، بيوديك لهاد الرابط الخارجي بدلها') }}</p>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">نص زر الرابط (اختياري)</label>
-                            <input type="text" name="link_label" x-model="currentAnnouncement.link_label" placeholder="مثلاً: رابط التسجيل المباشر" maxlength="60"
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('نص زر الرابط (اختياري)') }}</label>
+                            <input type="text" name="link_label" x-model="currentAnnouncement.link_label" placeholder="{{ __('مثلاً: رابط التسجيل المباشر') }}" maxlength="60"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
-                            <p class="text-[10px] text-slate-400 mt-1">النص يلي بيظهر على زر الرابط الخارجي. لو تركته فارغ، بيظهر نص افتراضي.</p>
+                            <p class="text-[10px] text-slate-400 mt-1">{{ __('النص يلي بيظهر على زر الرابط الخارجي. لو تركته فارغ، بيظهر نص افتراضي.') }}</p>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">نوع الإعلان</label>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 mt-4">آخر موعد للتسجيل (اختياري)</label><input type="datetime-local" name="registration_deadline" x-model="currentAnnouncement.registration_deadline" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-orange-500 outline-none" dir="ltr"><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 mt-4">نوع الإعلان</label><select name="type" x-model="currentAnnouncement.type"
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('نوع الإعلان') }}</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 mt-4">{{ __('آخر موعد للتسجيل (اختياري)') }}</label><input type="datetime-local" name="registration_deadline" x-model="currentAnnouncement.registration_deadline" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-orange-500 outline-none" dir="ltr"><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2 mt-4">{{ __('نوع الإعلان') }}</label><select name="type" x-model="currentAnnouncement.type"
                                     class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
-                                <option value="info">معلومة (كحلي)</option>
-                                <option value="warning">تنبيه (كهرماني)</option>
-                                <option value="urgent">عاجل (أحمر)</option>
+                                <option value="info">{{ __('معلومة (كحلي)') }}</option>
+                                <option value="warning">{{ __('تنبيه (كهرماني)') }}</option>
+                                <option value="urgent">{{ __('عاجل (أحمر)') }}</option>
                             </select>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ترتيب الظهور (الأصغر يظهر أولاً)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('ترتيب الظهور (الأصغر يظهر أولاً)') }}</label>
                             <input type="number" name="sort_order" x-model="currentAnnouncement.sort_order" min="0"
                                    class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
 
                         <label class="flex items-center gap-3 rounded-2xl border-2 border-slate-100 bg-slate-50 p-4 cursor-pointer">
                             <input type="checkbox" name="show_in_banner" value="1" x-model="currentAnnouncement.show_in_banner" class="w-5 h-5 rounded text-gold-600 focus:ring-gold-500">
-                            <span><strong class="block text-sm text-slate-800">إظهار في بانر لوحة الطالب</strong><small class="text-slate-400">إذا ألغيت الخيار يبقى الإعلان في صفحة الإعلانات فقط.</small></span>
+                            <span><strong class="block text-sm text-slate-800">{{ __('إظهار في بانر لوحة الطالب') }}</strong><small class="text-slate-400">{{ __('إذا ألغيت الخيار يبقى الإعلان في صفحة الإعلانات فقط.') }}</small></span>
                         </label>
 
                         <div class="pt-4">

@@ -10,8 +10,8 @@
         <p class="text-xs font-bold text-slate-400 mt-1">{{ $redemptionRequest->reference }} · {{ $redemptionRequest->xp_cost_snapshot }} XP</p>
     </div>
 
-    @if(session('success'))<div class="p-4 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-2xl text-sm font-bold">{{ session('success') }}</div>@endif
-    @if(session('error'))<div class="p-4 bg-rose-50 text-rose-700 border border-rose-100 rounded-2xl text-sm font-bold">{{ session('error') }}</div>@endif
+    @if(session('success'))<div class="p-4 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-2xl text-sm font-bold">{{ __(session('success')) }}</div>@endif
+    @if(session('error'))<div class="p-4 bg-rose-50 text-rose-700 border border-rose-100 rounded-2xl text-sm font-bold">{{ __(session('error')) }}</div>@endif
 
     <section class="bg-white dark:bg-navy-800 rounded-[2rem] border border-slate-100 dark:border-navy-700 shadow-sm min-h-[70vh] flex flex-col overflow-hidden">
         <div class="p-5 border-b border-slate-100 dark:border-navy-700 flex items-center justify-between">

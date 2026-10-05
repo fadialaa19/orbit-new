@@ -79,7 +79,7 @@ class StaffProfileController extends Controller
             $member->update(array_merge($ownFields, $sharedFields));
         }
 
-        return redirect()->route('staff.profile.edit')->with('success', 'تم تحديث ملفك الشخصي.');
+        return redirect()->route('staff.profile.edit')->with('success', __('تم تحديث ملفك الشخصي.'));
     }
 
     public function updatePassword(Request $request)
@@ -99,7 +99,7 @@ class StaffProfileController extends Controller
 
             $member->update(['password' => $validated['password']]);
 
-            return redirect()->route('staff.profile.edit')->with('success', 'تم تعيين كلمة مرور لحسابك كموظف بنجاح.');
+            return redirect()->route('staff.profile.edit')->with('success', __('تم تعيين كلمة مرور لحسابك كموظف بنجاح.'));
         }
 
         $validated = $request->validate([
@@ -113,6 +113,6 @@ class StaffProfileController extends Controller
 
         $member->update(['password' => $validated['password']]);
 
-        return redirect()->route('staff.profile.edit')->with('success', 'تم تغيير كلمة المرور بنجاح.');
+        return redirect()->route('staff.profile.edit')->with('success', __('تم تغيير كلمة المرور بنجاح.'));
     }
 }

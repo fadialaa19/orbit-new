@@ -117,7 +117,7 @@ class StaffTaskController extends Controller
             $task->id
         );
 
-        return redirect()->route('staff.tasks.show', $task)->with('success', 'تم تسليم المهمة، بانتظار مراجعة المدير.');
+        return redirect()->route('staff.tasks.show', $task)->with('success', __('تم تسليم المهمة، بانتظار مراجعة المدير.'));
     }
 
     public function deleteSubmissionFile(StaffTask $task)
@@ -126,7 +126,7 @@ class StaffTaskController extends Controller
         abort_if($task->status === 'approved', 422, 'لا يمكن حذف ملف مهمة معتمدة.');
         if ($task->submission_file) \Storage::disk('public')->delete($task->submission_file);
         $task->update(['submission_file' => null]);
-        return back()->with('success', 'تم حذف ملف التسليم ويمكنك رفع ملف بديل.');
+        return back()->with('success', __('تم حذف ملف التسليم ويمكنك رفع ملف بديل.'));
     }
 
     public function startWork(StaffTask $task)    {
@@ -167,7 +167,7 @@ class StaffTaskController extends Controller
             );
         }
 
-        return redirect()->route('staff.tasks.show', $task)->with('success', 'تم إضافة التعليق');
+        return redirect()->route('staff.tasks.show', $task)->with('success', __('تم إضافة التعليق'));
     }
 
     public function reorder(Request $request)

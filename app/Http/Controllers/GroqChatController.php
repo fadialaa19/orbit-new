@@ -24,7 +24,7 @@ class GroqChatController extends Controller
         if (!\App\Models\Setting::get('ai_chat_enabled', true)) {
             return response()->json([
                 'success' => false,
-                'reply' => 'المساعد الذكي متوقف حالياً.',
+                'reply' => __('المساعد الذكي متوقف حالياً.'),
                 'force_close' => false,
                 'trigger_support' => false,
                 'support_ticket_id' => null,
@@ -35,7 +35,7 @@ class GroqChatController extends Controller
         if (RateLimiter::tooManyAttempts($key, 10)) {
             return response()->json([
                 'success' => false,
-                'reply' => '⏳ لقد تجاوزت الحد المسموح به من الرسائل. يرجى الانتظار دقيقة.',
+                'reply' => __('⏳ لقد تجاوزت الحد المسموح به من الرسائل. يرجى الانتظار دقيقة.'),
                 'force_close' => false,
                 'trigger_support' => false,
                 'support_ticket_id' => null,
@@ -51,7 +51,7 @@ class GroqChatController extends Controller
         if ($bannedUntil && now()->lt($bannedUntil)) {
             return response()->json([
                 'success' => true,
-                'reply' => '⛔ تم إغلاق هذه المحادثة مؤقتاً بسبب استخدامك لألفاظ غير لائقة.',
+                'reply' => __('⛔ تم إغلاق هذه المحادثة مؤقتاً بسبب استخدامك لألفاظ غير لائقة.'),
                 'force_close' => true,
                 'banned_until' => $bannedUntil->timestamp,
                 'trigger_support' => false,

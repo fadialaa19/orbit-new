@@ -131,7 +131,7 @@ class StaffManageController extends Controller
             \Log::warning('Task assignment email failed: ' . $e->getMessage());
         }
 
-        return redirect()->route('staff.manage.index')->with('success', 'تم تعيين المهمة بنجاح');
+        return redirect()->route('staff.manage.index')->with('success', __('تم تعيين المهمة بنجاح'));
     }
 
     public function update(Request $request, StaffTask $task)
@@ -175,7 +175,7 @@ class StaffManageController extends Controller
             }
         }
 
-        return redirect()->route('staff.manage.index')->with('success', 'تم تعديل المهمة.');
+        return redirect()->route('staff.manage.index')->with('success', __('تم تعديل المهمة.'));
     }
 
     public function remind(StaffTask $task)
@@ -185,9 +185,9 @@ class StaffManageController extends Controller
             $task->assignee->notify(new \App\Notifications\StaffTaskReminder($task));
         } catch (\Throwable $e) {
             \Log::warning('Task reminder email failed: ' . $e->getMessage());
-            return back()->with('error', 'تعذر إرسال التذكير بالبريد حالياً.');
+            return back()->with('error', __('تعذر إرسال التذكير بالبريد حالياً.'));
         }
-        return back()->with('success', 'تم إرسال تذكير المهمة للموظف بالبريد.');
+        return back()->with('success', __('تم إرسال تذكير المهمة للموظف بالبريد.'));
     }
 
     public function approve(StaffTask $task)    {
@@ -231,7 +231,7 @@ class StaffManageController extends Controller
             route('staff.tasks.show', $task)
         );
 
-        return redirect()->back()->with('success', 'تم اعتماد المهمة.');
+        return redirect()->back()->with('success', __('تم اعتماد المهمة.'));
     }
 
     public function reject(Request $request, StaffTask $task)
@@ -257,13 +257,13 @@ class StaffManageController extends Controller
             route('staff.tasks.show', $task)
         );
 
-        return redirect()->back()->with('success', 'تم إرجاع المهمة للموظف مع الملاحظات.');
+        return redirect()->back()->with('success', __('تم إرجاع المهمة للموظف مع الملاحظات.'));
     }
 
     public function destroy(StaffTask $task)
     {
         $task->delete();
 
-        return redirect()->route('staff.manage.index')->with('success', 'تم حذف المهمة.');
+        return redirect()->route('staff.manage.index')->with('success', __('تم حذف المهمة.'));
     }
 }

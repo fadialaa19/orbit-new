@@ -38,7 +38,7 @@ class MeetController extends Controller
         abort_unless(Setting::get('meets_enabled', true), 404);
 
         if ($meet->status !== 'scheduled') {
-            return back()->with('error', 'هذا اللقاء لم يعد متاحاً للحجز.');
+            return back()->with('error', __('هذا اللقاء لم يعد متاحاً للحجز.'));
         }
 
         MeetReservation::firstOrCreate([
@@ -46,7 +46,7 @@ class MeetController extends Controller
             'user_id' => Auth::id(),
         ]);
 
-        return back()->with('success', 'تم حجز مقعدك بنجاح! رابط الانضمام صار ظاهر تحت.');
+        return back()->with('success', __('تم حجز مقعدك بنجاح! رابط الانضمام صار ظاهر تحت.'));
     }
 
     public function cancelReservation(Meet $meet)
@@ -55,6 +55,6 @@ class MeetController extends Controller
             ->where('user_id', Auth::id())
             ->delete();
 
-        return back()->with('success', 'تم إلغاء حجزك لهذا اللقاء.');
+        return back()->with('success', __('تم إلغاء حجزك لهذا اللقاء.'));
     }
 }

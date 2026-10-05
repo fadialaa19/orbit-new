@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'رسائل اتصل بنا')
-@section('breadcrumb', 'رسائل اتصل بنا')
+@section('title', __('رسائل اتصل بنا'))
+@section('breadcrumb', __('رسائل اتصل بنا'))
 
 @section('content')
 <div x-data="{ openId: null }" class="max-w-full mx-auto space-y-8">
@@ -10,19 +10,19 @@
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-            {{ session('success') }}
+            {{ __(session('success')) }}
         </div>
     @endif
 
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-black text-slate-900">رسائل اتصل بنا</h1>
-            <p class="text-xs font-bold text-slate-400 mt-1">رسائل من صفحة "تواصل معنا" العامة بالموقع</p>
+            <h1 class="text-2xl font-black text-slate-900">{{ __('رسائل اتصل بنا') }}</h1>
+            <p class="text-xs font-bold text-slate-400 mt-1">{{ __('رسائل من صفحة "تواصل معنا" العامة بالموقع') }}</p>
         </div>
         <div class="flex items-center gap-3">
-            @if($messages->total() > 0)<form action="{{ route('admin.contact-messages.destroy-all') }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف جميع رسائل التواصل نهائياً؟')">@csrf @method('DELETE')<button class="px-4 py-2 bg-rose-50 text-rose-600 border border-rose-100 rounded-2xl text-xs font-black">حذف كل الرسائل</button></form>@endif
+            @if($messages->total() > 0)<form action="{{ route('admin.contact-messages.destroy-all') }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف جميع رسائل التواصل نهائياً؟')">@csrf @method('DELETE')<button class="px-4 py-2 bg-rose-50 text-rose-600 border border-rose-100 rounded-2xl text-xs font-black">{{ __('حذف كل الرسائل') }}</button></form>@endif
         @if($pendingCount > 0)
-            <span class="px-4 py-2 bg-rose-50 text-rose-600 border border-rose-100 rounded-2xl text-xs font-black">{{ $pendingCount }} رسالة بانتظار المراجعة</span>
+            <span class="px-4 py-2 bg-rose-50 text-rose-600 border border-rose-100 rounded-2xl text-xs font-black">{{ $pendingCount }} {{ __('رسالة بانتظار المراجعة') }}</span>
         @endif
         </div>
     </div>
@@ -53,7 +53,7 @@
                     </div>
 
                     <div class="flex items-center gap-2 shrink-0">
-                        <a href="mailto:{{ $msg->email }}?subject=رد: {{ $msg->subject }}" class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-black hover:bg-navy-800 transition">الرد بالإيميل</a>
+                        <a href="mailto:{{ $msg->email }}?subject=رد: {{ $msg->subject }}" class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-black hover:bg-navy-800 transition">{{ __('الرد بالإيميل') }}</a>
                         <form action="{{ route('admin.contact-messages.status', $msg) }}" method="POST">
                             @csrf @method('PATCH')
                             <input type="hidden" name="status" value="{{ $msg->status === 'resolved' ? 'pending' : ($msg->status === 'pending' ? 'read' : 'resolved') }}">
@@ -63,7 +63,7 @@
                         </form>
                         <form action="{{ route('admin.contact-messages.destroy', $msg) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذه الرسالة نهائياً؟')">
                             @csrf @method('DELETE')
-                            <button type="submit" class="p-2.5 bg-rose-50 border border-rose-100 text-rose-500 rounded-xl hover:bg-rose-100 transition" title="حذف الرسالة">
+                            <button type="submit" class="p-2.5 bg-rose-50 border border-rose-100 text-rose-500 rounded-xl hover:bg-rose-100 transition" title="{{ __('حذف الرسالة') }}">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
                         </form>
@@ -74,7 +74,7 @@
             @empty
             <div class="p-12 text-center">
                 <span class="text-5xl block mb-4">✉️</span>
-                <p class="text-slate-400 font-bold">لا توجد رسائل تواصل حتى الآن</p>
+                <p class="text-slate-400 font-bold">{{ __('لا توجد رسائل تواصل حتى الآن') }}</p>
             </div>
             @endforelse
         </div>

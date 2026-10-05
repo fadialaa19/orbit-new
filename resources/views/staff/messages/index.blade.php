@@ -1,15 +1,15 @@
 @extends('layouts.staff')
 
-@section('title', 'الرسائل الخاصة')
-@section('breadcrumb', 'الرسائل الخاصة')
+@section('title', __('الرسائل الخاصة'))
+@section('breadcrumb', __('الرسائل الخاصة'))
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
-    <h1 class="text-xl font-black text-slate-800">الرسائل الخاصة</h1>
+    <h1 class="text-xl font-black text-slate-800">{{ __('الرسائل الخاصة') }}</h1>
 
     @if($members->isEmpty())
         <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-12 text-center">
-            <p class="text-slate-400 font-bold">لا يوجد زملاء آخرون بعد</p>
+            <p class="text-slate-400 font-bold">{{ __('لا يوجد زملاء آخرون بعد') }}</p>
         </div>
     @else
         <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm divide-y divide-slate-50 overflow-hidden">

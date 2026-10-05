@@ -1,12 +1,12 @@
 @extends('layouts.staff')
 
-@section('title', 'لوحة الأداء')
-@section('breadcrumb', 'لوحة الأداء')
+@section('title', __('لوحة الأداء'))
+@section('breadcrumb', __('لوحة الأداء'))
 
 @section('content')
 <div class="max-w-5xl mx-auto space-y-6">
-    <h1 class="text-xl font-black text-slate-800">لوحة أداء الموظفين</h1>
-    <p class="text-xs text-slate-400 font-bold -mt-4">الترتيب مبني على: +10 لكل مهمة اعتُمدت بالوقت، -5 لكل مهمة اعتُمدت متأخرة، -3 لكل مهمة متأخرة حالياً</p>
+    <h1 class="text-xl font-black text-slate-800">{{ __('لوحة أداء الموظفين') }}</h1>
+    <p class="text-xs text-slate-400 font-bold -mt-4">{{ __('الترتيب مبني على: +10 لكل مهمة اعتُمدت بالوقت، -5 لكل مهمة اعتُمدت متأخرة، -3 لكل مهمة متأخرة حالياً') }}</p>
 
     <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
@@ -14,13 +14,13 @@
                 <thead class="bg-slate-50/50">
                     <tr>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">#</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">الموظف</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">إجمالي المهام</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">مُنجزة بالوقت</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">مُنجزة متأخرة</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">متأخرة حالياً</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">متوسط وقت الإنجاز</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">النقاط</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('الموظف') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('إجمالي المهام') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('مُنجزة بالوقت') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('مُنجزة متأخرة') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('متأخرة حالياً') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('متوسط وقت الإنجاز') }}</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase">{{ __('النقاط') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
@@ -52,7 +52,7 @@
                         <td class="px-6 py-5"><span class="text-sm font-black {{ $row['score'] >= 0 ? 'text-slate-800' : 'text-rose-600' }}">{{ $row['score'] }}</span></td>
                     </tr>
                     @empty
-                    <tr><td colspan="8" class="px-6 py-10 text-center text-slate-400 font-bold">لا يوجد موظفون بعد</td></tr>
+                    <tr><td colspan="8" class="px-6 py-10 text-center text-slate-400 font-bold">{{ __('لا يوجد موظفون بعد') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

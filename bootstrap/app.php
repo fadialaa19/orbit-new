@@ -19,9 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\CheckAccountStatus::class,
             \App\Http\Middleware\CheckMaintenanceMode::class,
-            \App\Http\Middleware\SetLocale::class,
         ]);
 
         $middleware->alias([
@@ -43,5 +43,4 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
-
 

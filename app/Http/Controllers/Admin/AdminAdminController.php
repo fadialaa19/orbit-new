@@ -148,7 +148,7 @@ class AdminAdminController extends Controller
 
         $this->ensureLinkedStaffAccount($admin);
 
-        return redirect()->back()->with('success', 'تم إضافة المدير وتخصيص صلاحياته بنجاح');
+        return redirect()->back()->with('success', __('تم إضافة المدير وتخصيص صلاحياته بنجاح'));
     }
 
     public function update(Request $request, $id)
@@ -157,13 +157,13 @@ class AdminAdminController extends Controller
         $admin = User::findOrFail($id);
 
         if ($this->isProtectedFromOthers($admin)) {
-            return redirect()->back()->with('error', 'هذا الحساب محمي - لا يمكن لأي مدير آخر تعديله أو تغيير صلاحياته أو حالته.');
+            return redirect()->back()->with('error', __('هذا الحساب محمي - لا يمكن لأي مدير آخر تعديله أو تغيير صلاحياته أو حالته.'));
         }
 
         // إذا كان الطلب فقط لتغيير الحالة (Active/Inactive) من الجدول
         if ($request->has('status') && $request->count() == 5) { 
             $admin->update(['status' => $request->status]);
-            return redirect()->back()->with('success', 'تم تغيير حالة المدير بنجاح');
+            return redirect()->back()->with('success', __('تم تغيير حالة المدير بنجاح'));
         }
 
         // أما إذا كان تعديل كامل البيانات والصلاحيات من المودال:
@@ -222,20 +222,20 @@ class AdminAdminController extends Controller
 
         $this->ensureLinkedStaffAccount($admin);
 
-        return redirect()->back()->with('success', 'تم تحديث بيانات وصلاحيات المدير بنجاح');
+        return redirect()->back()->with('success', __('تم تحديث بيانات وصلاحيات المدير بنجاح'));
     }
 
     public function destroy(User $admin)
     {
         if (auth()->id() === $admin->id) {
-            return redirect()->back()->with('error', 'لا يمكنك حذف حسابك الشخصي!');
+            return redirect()->back()->with('error', __('لا يمكنك حذف حسابك الشخصي!'));
         }
 
         if ($this->isProtectedFromOthers($admin)) {
-            return redirect()->back()->with('error', 'هذا الحساب محمي - لا يمكن لأي مدير آخر حذفه.');
+            return redirect()->back()->with('error', __('هذا الحساب محمي - لا يمكن لأي مدير آخر حذفه.'));
         }
 
         $admin->delete();
-        return redirect()->back()->with('success', 'تم حذف المدير بنجاح');
+        return redirect()->back()->with('success', __('تم حذف المدير بنجاح'));
     }
 }

@@ -55,7 +55,7 @@ class AdminAnnouncementController extends Controller
 
         Announcement::create($validated);
 
-        return redirect()->route('admin.announcements.index')->with('success', 'تم إضافة الإعلان بنجاح');
+        return redirect()->route('admin.announcements.index')->with('success', __('تم إضافة الإعلان بنجاح'));
     }
 
     public function update(Request $request, Announcement $announcement)
@@ -90,20 +90,20 @@ class AdminAnnouncementController extends Controller
 
         $announcement->update($validated);
 
-        return redirect()->route('admin.announcements.index')->with('success', 'تم تحديث الإعلان بنجاح');
+        return redirect()->route('admin.announcements.index')->with('success', __('تم تحديث الإعلان بنجاح'));
     }
 
     public function destroy(Announcement $announcement)
     {
         $announcement->delete();
 
-        return redirect()->route('admin.announcements.index')->with('success', 'تم حذف الإعلان بنجاح');
+        return redirect()->route('admin.announcements.index')->with('success', __('تم حذف الإعلان بنجاح'));
     }
 
     public function toggleStatus(Announcement $announcement)
     {
         $announcement->update(['is_active' => !$announcement->is_active]);
 
-        return redirect()->route('admin.announcements.index')->with('success', 'تم تغيير حالة الإعلان بنجاح');
+        return redirect()->route('admin.announcements.index')->with('success', __('تم تغيير حالة الإعلان بنجاح'));
     }
 }

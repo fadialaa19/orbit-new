@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'طلبات استبدال نقاط XP')
-@section('breadcrumb', 'متجر استبدال XP')
+@section('title', __('طلبات استبدال نقاط XP'))
+@section('breadcrumb', __('متجر استبدال XP'))
 
 @section('content')
 <div x-data="{
@@ -24,42 +24,42 @@
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-            {{ session('success') }}
+            {{ __(session('success')) }}
         </div>
     @endif
     @if(session('error'))
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-rose-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
-            {{ session('error') }}
+            {{ __(session('error')) }}
         </div>
     @endif
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-black text-slate-900">طلبات استبدال نقاط XP</h1>
-            <p class="text-xs font-bold text-slate-400 mt-1">راجع طلبات الطلاب من متجر الخدمات وتابع حالتها</p>
+            <h1 class="text-2xl font-black text-slate-900">{{ __('طلبات استبدال نقاط XP') }}</h1>
+            <p class="text-xs font-bold text-slate-400 mt-1">{{ __('راجع طلبات الطلاب من متجر الخدمات وتابع حالتها') }}</p>
         </div>
         <button type="button" @click="addServiceModalOpen = true" class="bg-navy-900 text-white px-5 py-2.5 rounded-xl font-black text-xs hover:bg-navy-800 transition-all shrink-0">
-            + إضافة خدمة جديدة
+            {{ __('+ إضافة خدمة جديدة') }}
         </button>
     </div>
 
     {{-- شرائط الحالة --}}
     <div class="flex flex-wrap gap-2">
         <a href="{{ route('admin.xp-redemptions.index') }}" class="px-4 py-2 rounded-xl text-xs font-black transition {{ !$status ? 'bg-navy-900 text-white' : 'bg-white border border-slate-100 text-slate-500 hover:bg-slate-50' }}">
-            الكل
+            {{ __('الكل') }}
         </a>
         <a href="{{ route('admin.xp-redemptions.index', ['status' => 'pending']) }}" class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 {{ $status === 'pending' ? 'bg-amber-500 text-white' : 'bg-white border border-slate-100 text-slate-500 hover:bg-slate-50' }}">
-            قيد الانتظار <span class="opacity-80">({{ $counts['pending'] }})</span>
+            {{ __('قيد الانتظار') }} <span class="opacity-80">({{ $counts['pending'] }})</span>
         </a>
         <a href="{{ route('admin.xp-redemptions.index', ['status' => 'in_progress']) }}" class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 {{ $status === 'in_progress' ? 'bg-sky-500 text-white' : 'bg-white border border-slate-100 text-slate-500 hover:bg-slate-50' }}">
-            جاري العمل <span class="opacity-80">({{ $counts['in_progress'] }})</span>
+            {{ __('جاري العمل') }} <span class="opacity-80">({{ $counts['in_progress'] }})</span>
         </a>
         <a href="{{ route('admin.xp-redemptions.index', ['status' => 'completed']) }}" class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 {{ $status === 'completed' ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-100 text-slate-500 hover:bg-slate-50' }}">
-            مكتملة <span class="opacity-80">({{ $counts['completed'] }})</span>
+            {{ __('مكتملة') }} <span class="opacity-80">({{ $counts['completed'] }})</span>
         </a>
         <a href="{{ route('admin.xp-redemptions.index', ['status' => 'rejected']) }}" class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 {{ $status === 'rejected' ? 'bg-rose-500 text-white' : 'bg-white border border-slate-100 text-slate-500 hover:bg-slate-50' }}">
-            مرفوضة <span class="opacity-80">({{ $counts['rejected'] }})</span>
+            {{ __('مرفوضة') }} <span class="opacity-80">({{ $counts['rejected'] }})</span>
         </a>
     </div>
 
@@ -69,12 +69,12 @@
             <table class="w-full text-right">
                 <thead class="bg-slate-50/50">
                     <tr class="border-b border-slate-100">
-                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">الطالب</th>
-                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">الخدمة</th>
-                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">التكلفة</th>
-                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">الحالة</th>
-                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">تاريخ الطلب</th>
-                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">إجراء</th>
+                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الطالب') }}</th>
+                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الخدمة') }}</th>
+                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('التكلفة') }}</th>
+                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('الحالة') }}</th>
+                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('تاريخ الطلب') }}</th>
+                        <th class="p-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">{{ __('إجراء') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
@@ -115,14 +115,14 @@
                                 <button type="button"
                                         @click="openStatusFor({{ $req->id }}, @js($req->user->name ?? 'طالب محذوف'), @js($req->service_name_snapshot), {{ $req->xp_cost_snapshot }}, @js($req->admin_notes), @js($req->status))"
                                         class="px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-black hover:bg-navy-800 transition">
-                                    تحديث الحالة
+                                    {{ __('تحديث الحالة') }}
                                 </button>
-                                <a href="{{ route('admin.xp-redemptions.show', $req) }}" class="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl text-xs font-black hover:bg-slate-100 transition flex items-center gap-1.5">💬 المحادثة الكاملة</a>
+                                <a href="{{ route('admin.xp-redemptions.show', $req) }}" class="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl text-xs font-black hover:bg-slate-100 transition flex items-center gap-1.5">{{ __('💬 المحادثة الكاملة') }}</a>
                             </div>
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="6" class="p-10 text-center text-slate-400 font-bold text-sm">لا توجد طلبات مطابقة</td></tr>
+                    <tr><td colspan="6" class="p-10 text-center text-slate-400 font-bold text-sm">{{ __('لا توجد طلبات مطابقة') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -132,7 +132,7 @@
 
     {{-- كتالوج الخدمات --}}
     <div>
-        <h3 class="font-black text-slate-800 mb-4">خدمات المتجر ({{ $services->count() }})</h3>
+        <h3 class="font-black text-slate-800 mb-4">{{ __('خدمات المتجر (') }}{{ $services->count() }})</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             @foreach($services as $service)
             <div class="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-5 {{ !$service->is_active ? 'opacity-50' : '' }}">
@@ -151,7 +151,7 @@
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-black text-gold-600">⚡ {{ $service->xp_cost }} XP</span>
                     <button type="button" @click="openServiceFor({{ json_encode($service->toArray()) }})"
-                            class="text-[11px] font-black text-slate-500 hover:text-navy-900 transition">تعديل</button>
+                            class="text-[11px] font-black text-slate-500 hover:text-navy-900 transition">{{ __('تعديل') }}</button>
                 </div>
             </div>
             @endforeach
@@ -165,7 +165,7 @@
             <div x-show="statusModalOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h3 class="font-black text-lg text-slate-900">تحديث حالة الطلب</h3>
+                        <h3 class="font-black text-lg text-slate-900">{{ __('تحديث حالة الطلب') }}</h3>
                         <p class="text-xs font-bold text-slate-400 mt-1" x-text="target.name + ' · ' + target.service + ' · ' + target.cost + ' XP'"></p>
                     </div>
                     <button @click="statusModalOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
@@ -176,21 +176,21 @@
                 <form :action="'{{ url('/admin/xp-redemptions') }}/' + target.id" method="POST" class="p-6 space-y-4">
                     @csrf @method('PATCH')
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الحالة الجديدة</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('الحالة الجديدة') }}</label>
                         <select name="status" x-model="target.status" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
-                            <option value="pending">قيد الانتظار</option>
-                            <option value="in_progress">جاري العمل</option>
-                            <option value="completed">مكتملة</option>
-                            <option value="rejected">مرفوضة (استرجاع تلقائي للنقاط)</option>
+                            <option value="pending">{{ __('قيد الانتظار') }}</option>
+                            <option value="in_progress">{{ __('جاري العمل') }}</option>
+                            <option value="completed">{{ __('مكتملة') }}</option>
+                            <option value="rejected">{{ __('مرفوضة (استرجاع تلقائي للنقاط)') }}</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ملاحظات إدارية (اختياري)</label>
-                        <textarea name="admin_notes" x-model="target.notes" rows="3" placeholder="أي تفاصيل تخص متابعة الطلب..."
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('ملاحظات إدارية (اختياري)') }}</label>
+                        <textarea name="admin_notes" x-model="target.notes" rows="3" placeholder="{{ __('أي تفاصيل تخص متابعة الطلب...') }}"
                                   class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                     </div>
                     <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">
-                        حفظ التحديث
+                        {{ __('حفظ التحديث') }}
                     </button>
                 </form>
             </div>
@@ -203,7 +203,7 @@
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
             <div x-show="serviceModalOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="font-black text-lg text-slate-900">تعديل الخدمة</h3>
+                    <h3 class="font-black text-lg text-slate-900">{{ __('تعديل الخدمة') }}</h3>
                     <button @click="serviceModalOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -212,49 +212,49 @@
                     @csrf @method('PATCH')
                     <div class="grid grid-cols-4 gap-2">
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الأيقونة</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('الأيقونة') }}</label>
                             <input type="text" name="icon" x-model="editingService.icon" maxlength="10" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-3 text-center text-lg focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                         <div class="col-span-3">
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اسم الخدمة</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('اسم الخدمة') }}</label>
                             <input type="text" name="name" x-model="editingService.name" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">صورة مخصصة للأيقونة (اختياري - بتحل محل الإيموجي أعلاه)</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('صورة مخصصة للأيقونة (اختياري - بتحل محل الإيموجي أعلاه)') }}</label>
                         <template x-if="editingService.icon_image">
                             <div class="flex items-center gap-3 mb-2">
                                 <img :src="editingService.icon_image" class="w-10 h-10 rounded-xl object-cover border border-slate-100">
                                 <label class="flex items-center gap-2 text-[11px] font-bold text-rose-500 cursor-pointer">
                                     <input type="checkbox" name="remove_icon_image" value="1" @change="editingService.icon_image = null" class="accent-rose-500">
-                                    إزالة الصورة الحالية
+                                    {{ __('إزالة الصورة الحالية') }}
                                 </label>
                             </div>
                         </template>
-                        <input type="url" name="icon_image_url" placeholder="https://... رابط صورة" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition mb-2">
+                        <input type="url" name="icon_image_url" placeholder="{{ __('https://... رابط صورة') }}" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition mb-2">
                         <input type="file" name="icon_image_file" accept="image/*" class="w-full text-xs font-bold">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('الوصف') }}</label>
                         <textarea name="description" x-model="editingService.description" rows="2" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التكلفة (XP)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('التكلفة (XP)') }}</label>
                             <input type="number" name="xp_cost" x-model="editingService.xp_cost" required min="1" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ترتيب العرض</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('ترتيب العرض') }}</label>
                             <input type="number" name="sort_order" x-model="editingService.sort_order" min="0" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                     </div>
                     <label class="flex items-center gap-3 cursor-pointer">
                         <input type="checkbox" name="is_active" x-model="editingService.is_active" class="peer sr-only">
                         <div class="w-10 h-6 bg-slate-200 peer-checked:bg-emerald-500 rounded-full transition-all relative after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-4"></div>
-                        <span class="text-xs font-black text-slate-600">مفعّلة (تظهر للطلاب)</span>
+                        <span class="text-xs font-black text-slate-600">{{ __('مفعّلة (تظهر للطلاب)') }}</span>
                     </label>
                     <button type="submit" class="w-full bg-gold-600 text-white py-3.5 rounded-xl font-black text-sm hover:bg-gold-700 shadow-lg shadow-gold-100 transition-all">
-                        حفظ التعديلات
+                        {{ __('حفظ التعديلات') }}
                     </button>
                 </form>
             </div>
@@ -267,7 +267,7 @@
         <div class="fixed inset-0 flex items-center justify-center p-4 z-10 pointer-events-none">
             <div x-show="addServiceModalOpen" class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto pointer-events-auto">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="font-black text-lg text-slate-900">إضافة خدمة جديدة</h3>
+                    <h3 class="font-black text-lg text-slate-900">{{ __('إضافة خدمة جديدة') }}</h3>
                     <button @click="addServiceModalOpen = false" class="p-2 hover:bg-slate-50 rounded-xl transition">
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
@@ -276,39 +276,39 @@
                     @csrf
                     <div class="grid grid-cols-4 gap-2">
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الأيقونة</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('الأيقونة') }}</label>
                             <input type="text" name="icon" maxlength="10" placeholder="🎁" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-3 py-3 text-center text-lg focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                         <div class="col-span-3">
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">اسم الخدمة</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('اسم الخدمة') }}</label>
                             <input type="text" name="name" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">صورة مخصصة للأيقونة (اختياري - بتحل محل الإيموجي أعلاه)</label>
-                        <input type="url" name="icon_image_url" placeholder="https://... رابط صورة" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition mb-2">
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('صورة مخصصة للأيقونة (اختياري - بتحل محل الإيموجي أعلاه)') }}</label>
+                        <input type="url" name="icon_image_url" placeholder="{{ __('https://... رابط صورة') }}" dir="ltr" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition mb-2">
                         <input type="file" name="icon_image_file" accept="image/*" class="w-full text-xs font-bold">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">مفتاح فريد (بالإنجليزي، بدون مسافات)</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('مفتاح فريد (بالإنجليزي، بدون مسافات)') }}</label>
                         <input type="text" name="key" required placeholder="e.g. essay_review" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition" dir="ltr">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">الوصف</label>
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('الوصف') }}</label>
                         <textarea name="description" rows="2" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition"></textarea>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">التكلفة (XP)</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('التكلفة (XP)') }}</label>
                             <input type="number" name="xp_cost" required min="1" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">ترتيب العرض</label>
+                            <label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">{{ __('ترتيب العرض') }}</label>
                             <input type="number" name="sort_order" min="0" value="0" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-black text-slate-800 focus:border-gold-500 focus:bg-white outline-none transition">
                         </div>
                     </div>
                     <button type="submit" class="w-full bg-navy-900 text-white py-3.5 rounded-xl font-black text-sm hover:bg-navy-800 transition-all">
-                        إضافة الخدمة
+                        {{ __('إضافة الخدمة') }}
                     </button>
                 </form>
             </div>

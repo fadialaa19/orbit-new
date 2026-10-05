@@ -12,13 +12,13 @@
 
         @if(session('success'))
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)" class="mb-6 p-4 bg-emerald-500 text-white rounded-2xl text-sm font-bold flex items-center gap-2">
-            ✅ {{ session('success') }}
+            ✅ {{ __(session('success')) }}
         </div>
         @endif
 
         @if(session('error'))
         <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)" class="mb-6 p-4 bg-rose-500 text-white rounded-2xl text-sm font-bold flex items-center gap-2">
-            ⚠️ {{ session('error') }}
+            ⚠️ {{ __(session('error')) }}
         </div>
         @endif
 

@@ -24,7 +24,7 @@ class StudentScholarshipCheckoutController extends Controller
         if ($hasPaid) {
             return redirect()
                 ->route('dashboard.scholarships.show', $scholarship->id)
-                ->with('success', 'تم الدفع سابقاً — استمرار التقديم');
+                ->with('success', __('تم الدفع سابقاً — استمرار التقديم'));
         }
 
         $setting = \App\Models\Setting::firstOrCreate(['id' => 1]);
@@ -43,7 +43,7 @@ class StudentScholarshipCheckoutController extends Controller
             if ($existing && $existing->status === 'paid') {
                 return redirect()
                     ->route('dashboard.scholarships.show', $scholarship->id)
-                    ->with('success', 'تم الدفع سابقاً — استمرار التقديم');
+                    ->with('success', __('تم الدفع سابقاً — استمرار التقديم'));
             }
 
             if (!$existing || $existing->status !== 'paid') {
@@ -61,7 +61,7 @@ class StudentScholarshipCheckoutController extends Controller
 
                     return redirect()
                         ->route('dashboard.scholarships.show', $scholarship->id)
-                        ->with('success', 'تم تفعيل المنحة مجاناً بنجاح');
+                        ->with('success', __('تم تفعيل المنحة مجاناً بنجاح'));
                 }
 
                 Order::create([
@@ -79,7 +79,7 @@ class StudentScholarshipCheckoutController extends Controller
 
                 return redirect()
                     ->route('dashboard.scholarships.show', $scholarship->id)
-                    ->with('success', 'تم تفعيل المنحة مجاناً بنجاح');
+                    ->with('success', __('تم تفعيل المنحة مجاناً بنجاح'));
             }
         }
 
@@ -94,13 +94,13 @@ class StudentScholarshipCheckoutController extends Controller
         if ($existing && $existing->status === 'paid') {
             return redirect()
                 ->route('dashboard.scholarships.show', $scholarship->id)
-                ->with('success', 'تم الدفع سابقاً — استمرار التقديم');
+                ->with('success', __('تم الدفع سابقاً — استمرار التقديم'));
         }
 
         if ($existing && $existing->status === 'pending') {
             return redirect()
                 ->route('dashboard.settings')
-                ->with('error', 'لديك طلب قيد المراجعة لهذه المنحة');
+                ->with('error', __('لديك طلب قيد المراجعة لهذه المنحة'));
         }
 
         $validated = $request->validate([
@@ -134,7 +134,7 @@ class StudentScholarshipCheckoutController extends Controller
 
         return redirect()
             ->route('dashboard.settings')
-            ->with('success', 'تم إرسال بيانات الدفع بنجاح. سيتم مراجعة طلبك من الأدمن');
+            ->with('success', __('تم إرسال بيانات الدفع بنجاح. سيتم مراجعة طلبك من الأدمن'));
     }
 
 }

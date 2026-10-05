@@ -27,7 +27,7 @@ class PasswordResetController extends Controller
         }
 
         return $status === Password::RESET_LINK_SENT
-            ? back()->with('success', 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.')
+            ? back()->with('success', __('تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.'))
             : back()->withErrors(['email' => __($status)]);
     }
 
@@ -59,7 +59,7 @@ class PasswordResetController extends Controller
         );
 
         return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('success', 'تم تغيير كلمة المرور بنجاح، يمكنك تسجيل الدخول الآن.')
+            ? redirect()->route('login')->with('success', __('تم تغيير كلمة المرور بنجاح، يمكنك تسجيل الدخول الآن.'))
             : back()->withErrors(['email' => __($status)]);
     }
 }

@@ -1,4 +1,4 @@
-﻿<div id="groq-chat-widget"
+<div id="groq-chat-widget"
      class="fixed bottom-6 left-6 z-[9999] rtl:font-sans"
      style="font-family:'Cairo',sans-serif;direction:rtl;"
      x-data="{
@@ -188,15 +188,15 @@
                     </svg>
                 </div>
                 <div>
-                    <h4 class="font-black text-sm">مساعد أوربيت الذكي</h4>
-                    <p class="text-[10px] opacity-80 font-bold">مساعدك الشخصي لرحلة المنح</p>
+                    <h4 class="font-black text-sm">{{ __('مساعد أوربيت الذكي') }}</h4>
+                    <p class="text-[10px] opacity-80 font-bold">{{ __('مساعدك الشخصي لرحلة المنح') }}</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
                 <span x-show="!banned" class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
                 <span x-show="banned" class="w-2 h-2 bg-rose-500 rounded-full"></span>
-                <span x-show="!banned" class="text-[10px] font-bold">متصل</span>
-                <span x-show="banned" class="text-[10px] font-bold">مغلق مؤقتاً</span>
+                <span x-show="!banned" class="text-[10px] font-bold">{{ __('متصل') }}</span>
+                <span x-show="banned" class="text-[10px] font-bold">{{ __('مغلق مؤقتاً') }}</span>
             </div>
         </div>
 
@@ -209,7 +209,7 @@
             <div x-show="!banned" class="flex gap-3 items-start">
                 <div class="w-8 h-8 bg-gold-600 rounded-xl flex items-center justify-center text-white text-sm shrink-0">AI</div>
                 <div class="bg-white p-3 rounded-2xl rounded-tr-sm shadow-sm border border-slate-100 text-sm font-bold text-slate-700 leading-relaxed max-w-[85%]">
-                    مرحباً! أنا مساعد أوربيت الذكي، هون لمساعدتك في رحلة المنح الدراسية. كيف بقدر أساعدك اليوم؟ 💡
+                    {{ __('مرحباً! أنا مساعد أوربيت الذكي، هون لمساعدتك في رحلة المنح الدراسية. كيف بقدر أساعدك اليوم؟ 💡') }}
                 </div>
             </div>
 
@@ -217,17 +217,17 @@
             <div x-show="banned" x-cloak x-transition
                  class="absolute inset-0 bg-rose-50/95 backdrop-blur-sm z-10 flex flex-col items-center justify-center p-6 text-center">
                 <div class="text-4xl mb-3">🚫</div>
-                <h3 class="text-base font-black text-rose-800 mb-2">تم إغلاق المحادثة مؤقتاً</h3>
+                <h3 class="text-base font-black text-rose-800 mb-2">{{ __('تم إغلاق المحادثة مؤقتاً') }}</h3>
                 <p class="text-xs font-bold text-rose-600 mb-4 leading-relaxed">
-                    تم إغلاق هذه المحادثة بسبب استخدامك لألفاظ غير لائقة.<br>
-                    إذا كنت تعتقد أن هذا خطأ، يمكنك التواصل مع الدعم الفني.
+                    {{ __('تم إغلاق هذه المحادثة بسبب استخدامك لألفاظ غير لائقة.') }}<br>
+                    {{ __('إذا كنت تعتقد أن هذا خطأ، يمكنك التواصل مع الدعم الفني.') }}
                 </p>
                 <div class="bg-white border border-rose-100 px-5 py-2.5 rounded-xl text-xs font-black text-rose-700 mb-4">
-                    ⏱️ ستُفتح المحادثة تلقائياً خلال <span x-text="remainingLabel"></span>
+                    {{ __('⏱️ ستُفتح المحادثة تلقائياً خلال') }} <span x-text="remainingLabel"></span>
                 </div>
                 <a href="{{ url('/#contact') }}"
                    class="inline-block bg-rose-600 text-white px-5 py-2.5 rounded-xl text-xs font-black hover:bg-rose-700 transition shadow-lg shadow-rose-200">
-                    📞 تواصل مع الدعم الفني
+                    {{ __('📞 تواصل مع الدعم الفني') }}
                 </a>
             </div>
 
@@ -262,21 +262,21 @@
             <div x-show="supportCreated && handoff" x-cloak x-transition
                  class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-center">
                 <div class="text-2xl mb-2">✅</div>
-                <p class="text-sm font-black text-emerald-800 mb-1">تم إنشاء طلب دعم فني</p>
+                <p class="text-sm font-black text-emerald-800 mb-1">{{ __('تم إنشاء طلب دعم فني') }}</p>
                 <p class="text-xs font-bold text-emerald-600 mb-2">
-                    رقم الطلب: <span class="font-black text-emerald-900" x-text="'#' + supportTicketId"></span>
+                    {{ __('رقم الطلب:') }} <span class="font-black text-emerald-900" x-text="'#' + supportTicketId"></span>
                 </p>
                 <p class="text-[10px] text-emerald-500 font-bold mb-3">
-                    سيتواصل معك فريق الدعم الفني في أقرب وقت ممكن.
+                    {{ __('سيتواصل معك فريق الدعم الفني في أقرب وقت ممكن.') }}
                 </p>
                 <div class="flex gap-2 justify-center">
                     <a href="{{ url('/#contact') }}"
                        class="inline-block bg-emerald-500 text-white px-4 py-2 rounded-xl text-[10px] font-black hover:bg-emerald-600 transition">
-                        📞 تواصل معنا
+                        {{ __('📞 تواصل معنا') }}
                     </a>
                     <button @click="clearChat()"
                             class="inline-block bg-white border border-emerald-200 text-emerald-600 px-4 py-2 rounded-xl text-[10px] font-black hover:bg-emerald-50 transition">
-                        محادثة جديدة
+                        {{ __('محادثة جديدة') }}
                     </button>
                 </div>
             </div>
@@ -285,18 +285,18 @@
             <div x-show="handoff && !supportCreated && !isAuthenticated" x-cloak x-transition
                  class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-center">
                 <div class="text-2xl mb-2">🤝</div>
-                <p class="text-sm font-black text-amber-800 mb-1">يبدو أنك تحتاج مساعدة متخصصة</p>
+                <p class="text-sm font-black text-amber-800 mb-1">{{ __('يبدو أنك تحتاج مساعدة متخصصة') }}</p>
                 <p class="text-xs font-bold text-amber-600 mb-3">
-                    يرجى تسجيل الدخول لإنشاء طلب دعم فني، أو استخدم صفحة التواصل.
+                    {{ __('يرجى تسجيل الدخول لإنشاء طلب دعم فني، أو استخدم صفحة التواصل.') }}
                 </p>
                 <div class="flex gap-2 justify-center">
                     <a href="{{ route('login') }}"
                        class="inline-block bg-amber-500 text-white px-4 py-2 rounded-xl text-[10px] font-black hover:bg-amber-600 transition">
-                        🔐 تسجيل الدخول
+                        {{ __('🔐 تسجيل الدخول') }}
                     </a>
                     <a href="{{ url('/#contact') }}"
                        class="inline-block bg-white border border-amber-200 text-amber-600 px-4 py-2 rounded-xl text-[10px] font-black hover:bg-amber-50 transition">
-                        📞 تواصل معنا
+                        {{ __('📞 تواصل معنا') }}
                     </a>
                 </div>
             </div>
@@ -307,7 +307,7 @@
         {{-- Input --}}
         <div x-show="!banned && !supportCreated" class="p-4 bg-white border-t border-slate-100 shrink-0">
             <form @submit.prevent="sendMessage()" class="flex gap-2">
-                <input type="text" x-model="input" placeholder="اكتب سؤالك هنا..."
+                <input type="text" x-model="input" placeholder="{{ __('اكتب سؤالك هنا...') }}"
                        class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-gold-500 focus:bg-white transition-all"
                        :disabled="loading"
                        @keydown.enter.prevent="sendMessage()">
@@ -320,14 +320,14 @@
                 </button>
                 <button type="button" @click="clearChat()"
                         class="bg-slate-100 text-slate-400 w-10 h-10 rounded-xl flex items-center justify-center hover:bg-rose-100 hover:text-rose-500 transition"
-                        title="مسح المحادثة">
+                        title="{{ __('مسح المحادثة') }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
                 </button>
             </form>
-            <p class="text-[9px] text-slate-300 text-center mt-2 font-bold">مساعد أوربيت الذكي · قد يحتوي على أخطاء</p>
+            <p class="text-[9px] text-slate-300 text-center mt-2 font-bold">{{ __('مساعد أوربيت الذكي · قد يحتوي على أخطاء') }}</p>
         </div>
     </div>
 </div>

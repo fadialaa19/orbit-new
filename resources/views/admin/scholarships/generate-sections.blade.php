@@ -1,9 +1,9 @@
-﻿<div x-data="aiSections()" x-show="show" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+<div x-data="aiSections()" x-show="show" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div class="p-8 border-b border-slate-200">
             <h3 class="text-2xl font-black text-slate-800 flex items-center gap-3">
                 <span>✨</span>
-                تم توليد الأقسام بالذكاء الاصطناعي
+                {{ __('تم توليد الأقسام بالذكاء الاصطناعي') }}
             </h3>
         </div>
 
@@ -19,31 +19,31 @@
                         :name="section"
                         rows="8" 
                         class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:border-gold-400 focus:ring-2 focus:ring-gold-100 resize-vertical transition-all placeholder-slate-400"
-                        placeholder="المحتوى سيتم ملؤه هنا..."></textarea>
+                        placeholder="{{ __('المحتوى سيتم ملؤه هنا...') }}"></textarea>
                 </div>
             </template>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-6 bg-slate-50 rounded-2xl border border-slate-200">
                 <div>
-                    <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">القيمة المالية</label>
+                    <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">{{ __('القيمة المالية') }}</label>
                     <input type="text" x-model="financial_value" name="financial_value" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold">
                 </div>
                 <div>
-                    <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">عدد المتقدمين</label>
+                    <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">{{ __('عدد المتقدمين') }}</label>
                     <input type="number" x-model="applicants_count" name="applicants_count" min="0" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold">
                 </div>
                 <div>
-                    <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">الكلمات الموصى بها</label>
+                    <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">{{ __('الكلمات الموصى بها') }}</label>
                     <input type="text" x-model="recommended_tags_str" name="recommended_tags" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-bold text-left">
                 </div>
             </div>
 
             <div class="flex gap-4 pt-6 border-t border-slate-200">
                 <button @click="insertSections()" class="flex-1 bg-emerald-500 text-white py-4 rounded-2xl font-black text-sm hover:bg-emerald-600 shadow-lg shadow-emerald-100 transition-all">
-                    إدراج في النموذج وإغلاق
+                    {{ __('إدراج في النموذج وإغلاق') }}
                 </button>
                 <button @click="show = false" class="px-8 py-4 rounded-2xl font-black text-sm text-slate-500 hover:text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all">
-                    إغلاق
+                    {{ __('إغلاق') }}
                 </button>
             </div>
         </div>

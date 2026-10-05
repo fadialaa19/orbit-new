@@ -67,7 +67,7 @@ class AdminXpRedemptionController extends Controller
             $this->purgeAttachedFiles($redemptionRequest);
         }
 
-        return back()->with('success', 'تم تحديث حالة الطلب بنجاح');
+        return back()->with('success', __('تم تحديث حالة الطلب بنجاح'));
     }
 
     private function purgeAttachedFiles(XpRedemptionRequest $redemptionRequest): void
@@ -106,7 +106,7 @@ class AdminXpRedemptionController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', 'تمت إضافة الخدمة بنجاح');
+        return back()->with('success', __('تمت إضافة الخدمة بنجاح'));
     }
 
     public function updateService(Request $request, XpRedemptionService $service)
@@ -139,7 +139,7 @@ class AdminXpRedemptionController extends Controller
             'is_active' => $request->has('is_active'),
         ]);
 
-        return back()->with('success', 'تم تحديث الخدمة بنجاح');
+        return back()->with('success', __('تم تحديث الخدمة بنجاح'));
     }
 
     /**
@@ -168,13 +168,13 @@ class AdminXpRedemptionController extends Controller
 
         $redemptionRequest->update(['title' => $validated['title'] ?? null]);
 
-        return back()->with('success', 'تم تحديث اسم الطلب');
+        return back()->with('success', __('تم تحديث اسم الطلب'));
     }
 
     public function storeMessage(Request $request, XpRedemptionRequest $redemptionRequest)
     {
         if ($redemptionRequest->status === 'completed') {
-            return back()->with('error', 'لا يمكن إضافة مرفقات أو رسائل إلى طلب مكتمل.');
+            return back()->with('error', __('لا يمكن إضافة مرفقات أو رسائل إلى طلب مكتمل.'));
         }
 
         $validated = $request->validate([
@@ -183,7 +183,7 @@ class AdminXpRedemptionController extends Controller
         ]);
 
         if (empty($validated['message_text']) && !$request->hasFile('file')) {
-            return back()->with('error', 'اكتب رسالة أو أرفق ملف على الأقل.');
+            return back()->with('error', __('اكتب رسالة أو أرفق ملف على الأقل.'));
         }
 
         $redemptionRequest->messages()->create([
@@ -193,7 +193,7 @@ class AdminXpRedemptionController extends Controller
             'file_path' => $request->hasFile('file') ? $request->file('file')->store('xp-redemptions/chat', 'public') : null,
         ]);
 
-        return back()->with('success', 'تم إرسال الرسالة');
+        return back()->with('success', __('تم إرسال الرسالة'));
     }
 
     /**
@@ -216,6 +216,6 @@ class AdminXpRedemptionController extends Controller
             'file_path' => null,
         ]);
 
-        return back()->with('success', 'تم حذف الرسالة');
+        return back()->with('success', __('تم حذف الرسالة'));
     }
 }

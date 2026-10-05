@@ -14,7 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="{{ asset('assets/images/logo-icon.png') . '?v=2' }}" type="image/png">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ __('لوحة التحكم') }} - @yield('title', 'منحي')</title>
+    <title>{{ __('لوحة التحكم') }} - @yield('title', __('منحي'))</title>
     <script>
         @if(\App\Models\Setting::get('dark_mode_enabled', true))
         if (localStorage.getItem('theme') === 'dark') {
@@ -41,6 +41,7 @@
         ::-webkit-scrollbar-track { background: #f8fafc; }
         ::-webkit-scrollbar-thumb { background: #DB8A47; border-radius: 10px; }
     </style>
+    @include('layouts.partials._localization')
 </head>
 <body class="bg-slate-50 dark:bg-navy-950 transition-colors" x-data="studentLayout()">
 

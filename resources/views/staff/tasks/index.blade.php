@@ -1,13 +1,13 @@
 @extends('layouts.staff')
 
-@section('title', 'مهامي')
-@section('breadcrumb', 'مهامي')
+@section('title', __('مهامي'))
+@section('breadcrumb', __('مهامي'))
 
 @section('content')
 <div class="max-w-full mx-auto space-y-5">
     <div>
-        <h1 class="text-xl font-black text-slate-800">مهامي</h1>
-        <p class="text-[11px] text-slate-400 font-bold mt-1">💡 اسحب البطاقة لعمود ثانٍ لتغيير حالتها، أو رتّبها داخل نفس العمود</p>
+        <h1 class="text-xl font-black text-slate-800">{{ __('مهامي') }}</h1>
+        <p class="text-[11px] text-slate-400 font-bold mt-1">{{ __('💡 اسحب البطاقة لعمود ثانٍ لتغيير حالتها، أو رتّبها داخل نفس العمود') }}</p>
     </div>
 
     @php
@@ -40,7 +40,7 @@
                          {{ $statusKey !== 'approved' ? 'draggable=true' : '' }}>
                         <a href="{{ route('staff.tasks.show', $task) }}" class="block p-4">
                             @if($task->is_late)
-                                <span class="absolute top-0 left-0 bg-rose-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-bl-xl">متأخرة ⏰</span>
+                                <span class="absolute top-0 left-0 bg-rose-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-bl-xl">{{ __('متأخرة ⏰') }}</span>
                             @endif
                             <div class="flex items-center gap-2 mb-2">
                                 <span class="w-2 h-2 rounded-full {{ $pr[0] }}"></span>
@@ -50,11 +50,11 @@
                             @if($task->description)
                                 <p class="text-[11px] text-slate-500 font-bold line-clamp-2 mb-3">{{ $task->description }}</p>
                             @endif
-                            <p class="text-[10px] text-slate-400 font-bold">الموعد: {{ $task->deadline_at->format('Y-m-d H:i') }}</p>
+                            <p class="text-[10px] text-slate-400 font-bold">{{ __('الموعد:') }} {{ $task->deadline_at->format('Y-m-d H:i') }}</p>
                         </a>
                     </div>
                 @empty
-                    <p class="text-[10px] text-slate-300 font-bold text-center py-6">لا توجد مهام</p>
+                    <p class="text-[10px] text-slate-300 font-bold text-center py-6">{{ __('لا توجد مهام') }}</p>
                 @endforelse
             </div>
         </div>

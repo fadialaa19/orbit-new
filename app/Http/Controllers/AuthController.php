@@ -67,6 +67,14 @@ class AuthController extends Controller
             'country' => ['nullable', 'string', 'max:255'],
             'field' => ['nullable', 'string', 'max:255'],
             'high_school_gpa' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'privacy_policy_accepted' => ['required', 'accepted'],
+        ], [
+            'privacy_policy_accepted.required' => app()->getLocale() === 'en'
+                ? 'Please agree to the privacy policy and terms of use before registering.'
+                : 'يرجى الموافقة على سياسة الخصوصية وشروط الاستخدام قبل التسجيل.',
+            'privacy_policy_accepted.accepted' => app()->getLocale() === 'en'
+                ? 'Please agree to the privacy policy and terms of use before registering.'
+                : 'يرجى الموافقة على سياسة الخصوصية وشروط الاستخدام قبل التسجيل.',
         ]);
 
         // 🎯 1. جلب معرف الشخص الداعي من الـ Session إذا كان موجوداً

@@ -1178,6 +1178,21 @@
             }
         }
 
+        .orbit-consent { display:flex; align-items:flex-start; gap:10px; margin:16px 0 8px; color:#263246; font-size:12px; line-height:1.9; }
+        .orbit-consent input { margin-top:5px; accent-color:#ff7200; }
+        .orbit-policy-link { color:#c2410c; text-decoration:underline; font-weight:800; }
+        .orbit-policy-dialog { width:min(760px, calc(100% - 32px)); max-height:calc(100dvh - 40px); padding:0; border:1px solid #e4e7eb; border-radius:20px; background:#fff; color:#263246; }
+        .orbit-policy-dialog::backdrop { background:rgba(15,23,42,.65); }
+        .orbit-policy-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px; border-bottom:1px solid #e4e7eb; }
+        .orbit-policy-header h2 { margin:0; font-size:18px; font-weight:900; }
+        .orbit-policy-header button { padding:8px 12px; border-radius:8px; }
+        .orbit-policy-content { padding:24px; max-height:calc(100dvh - 160px); overflow-y:auto; font-size:14px; line-height:2; }
+        .orbit-policy-content section { margin-top:24px; }
+        .orbit-policy-content .policy-title { color:#c2410c; font-weight:900; margin-bottom:8px; }
+        .dark .orbit-consent { color:#cbd5e1; }
+        .dark .orbit-policy-dialog { background:#172033; color:#cbd5e1; border-color:#29364a; }
+        .dark .orbit-policy-header { border-color:#29364a; }
+        .dark .orbit-policy-link, .dark .orbit-policy-content .policy-title { color:#fb923c; }
     </style>
 
 </head>
@@ -1228,7 +1243,7 @@
                     init() {
                         if (this.hasStepErrors(1)) this.step = 1;
                         else if (this.hasStepErrors(2)) this.step = 2;
-                        else if (this.step === 3) this.step = 3;
+                        else if (this.serverErrors.privacy_policy_accepted) this.step = 3;
                     },
 
                     hasStepErrors(stepNum) {
@@ -1432,6 +1447,21 @@
                             </div>
                         </div>
 
+                        <div class="orbit-consent">
+                            <input type="checkbox" id="privacy_policy_accepted" name="privacy_policy_accepted"
+                                   value="1" required :disabled="step !== 3"
+                                   @checked(old('privacy_policy_accepted') == '1')
+                                   @if($errors->has('privacy_policy_accepted')) aria-invalid="true" aria-describedby="privacy-policy-error" @endif>
+                            <div>
+                                <label for="privacy_policy_accepted">{{ app()->getLocale() === 'en' ? 'I agree to the privacy policy and terms of use.' : 'أوافق على سياسة الخصوصية وشروط الاستخدام.' }}</label>
+                                <button type="button" class="orbit-policy-link" @click="$refs.privacyPolicy.showModal()" aria-haspopup="dialog">
+                                    {{ app()->getLocale() === 'en' ? 'Read the policy' : 'عرض السياسات' }}
+                                </button>
+                            </div>
+                        </div>
+                        @error('privacy_policy_accepted')
+                            <p id="privacy-policy-error" class="orbit-error-text" role="alert">{{ $message }}</p>
+                        @enderror
                         <div class="orbit-btn-row">
                             <button type="button" @click="goBack()" class="orbit-btn-secondary">{{ __('السابق') }}</button>
                             <button type="submit" class="orbit-submit" style="flex: 2;">
@@ -1441,6 +1471,18 @@
                     </div>
                 </form>
 
+                <dialog x-ref="privacyPolicy" class="orbit-policy-dialog" aria-labelledby="privacy-policy-title">
+                    <div class="orbit-policy-header">
+                        <h2 id="privacy-policy-title">{{ __('سياسة الخصوصية وشروط الاستخدام') }}</h2>
+                        <button type="button" @click="$refs.privacyPolicy.close()" autofocus>
+                            {{ app()->getLocale() === 'en' ? 'Close' : 'إغلاق' }}
+                        </button>
+                    </div>
+                    <article class="orbit-policy-content">
+                        <p>{{ app()->getLocale() === 'en' ? 'Last updated: September 2026' : 'آخر تحديث: سبتمبر 2026' }}</p>
+                        @include('guest.partials.privacy-policy-content')
+                    </article>
+                </dialog>
                 <!-- LOGIN LINK -->
 
                 <p class="orbit-register">

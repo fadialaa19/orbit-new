@@ -1,0 +1,99 @@
+/* Shared editor and published rich-text styling, after Tailwind's reset. */
+.word-editor-card .ql-container .ql-editor,
+.rich-text-content {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 400;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+:is(.ql-editor, .rich-text-content) :is(strong, b) { font-weight: 700; }
+:is(.ql-editor, .rich-text-content) :is(em, i) { font-style: italic; }
+:is(.ql-editor, .rich-text-content) u { text-decoration: underline; }
+:is(.ql-editor, .rich-text-content) :is(s, del) { text-decoration: line-through; }
+:is(.ql-editor, .rich-text-content) a {
+    color: #2563eb;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+}
+:is(.ql-editor, .rich-text-content) a:hover { text-decoration-thickness: 2px; }
+.dark :is(.ql-editor, .rich-text-content) a { color: #93c5fd; }
+:is(.ql-editor, .rich-text-content) h1 { font-size: 2em; font-weight: 700; }
+:is(.ql-editor, .rich-text-content) h2 { font-size: 1.5em; font-weight: 700; }
+:is(.ql-editor, .rich-text-content) h3 { font-size: 1.17em; font-weight: 700; }
+.rich-text-content :is(h1, h2, h3) { margin: 1em 0 .5em; line-height: 1.4; }
+.rich-text-content p + p { margin-top: .75em; }
+.rich-text-content img { max-width: 100%; height: auto; border-radius: .75rem; margin: 1rem 0; }
+.rich-text-content blockquote { border-inline-start: 4px solid #cbd5e1; padding-inline-start: 1em; margin: 1em 0; }
+.rich-text-content pre { background: #1e293b; color: #f8fafc; padding: 1em; border-radius: .5rem; white-space: pre-wrap; }
+.rich-text-content .ql-align-center { text-align: center; }
+.rich-text-content .ql-align-right { text-align: right; }
+.rich-text-content .ql-align-justify { text-align: justify; }
+.rich-text-content .ql-direction-rtl { direction: rtl; }
+.rich-text-content .ql-size-small { font-size: .75em; }
+.rich-text-content .ql-size-large { font-size: 1.5em; }
+.rich-text-content .ql-size-huge { font-size: 2.5em; }
+.rich-text-content :is(ol, ul) { padding-inline-start: 1.5em; margin: .75em 0; }
+.rich-text-content ul { list-style: disc outside; }
+.rich-text-content ol { list-style: decimal outside; }
+/* Quill 1 represents nested ordered lists with indentation on sibling items. */
+.rich-text-content { counter-reset: rt-list-0 rt-list-1 rt-list-2 rt-list-3 rt-list-4 rt-list-5 rt-list-6 rt-list-7 rt-list-8; }
+.rich-text-content ol { list-style: none; counter-reset: rt-list-0 rt-list-1 rt-list-2 rt-list-3 rt-list-4 rt-list-5 rt-list-6 rt-list-7 rt-list-8; }
+.rich-text-content ol > li { counter-increment: rt-list-0; counter-reset: rt-list-1 rt-list-2 rt-list-3 rt-list-4 rt-list-5 rt-list-6 rt-list-7 rt-list-8; position: relative; }
+.rich-text-content ol > li::before { content: counter(rt-list-0, decimal) '. '; position: absolute; inset-inline-end: 100%; width: 2em; text-align: end; padding-inline-end: .4em; }
+.rich-text-content ul > li { position: relative; }
+.rich-text-content .ql-font-serif { font-family: Georgia, 'Times New Roman', serif; }
+.rich-text-content .ql-font-monospace { font-family: monospace; }
+.word-editor-card .editor-container .ql-container.ql-snow { overflow: visible; max-height: none; }
+.word-editor-card .ql-container .ql-editor { min-height: 180px; max-height: 400px; overflow-y: auto; text-align: start; }
+.word-editor-card .ql-toolbar { direction: ltr; }
+.word-editor-card .ql-toolbar.ql-snow button { transform: none; filter: none; transition: none; }
+.word-editor-card .ql-toolbar .ql-picker-options { z-index: 30; }
+.word-editor-card .ql-snow .ql-tooltip { z-index: 40; direction: ltr; white-space: normal; max-width: 100%; }
+.word-editor-card .ql-snow .ql-tooltip input { max-width: 100%; }
+.rich-text-content .ql-indent-1 { padding-inline-start: 3em; }
+.rich-text-content ol > li.ql-indent-1 { counter-increment: rt-list-1; counter-reset: rt-list-2 rt-list-3 rt-list-4 rt-list-5 rt-list-6 rt-list-7 rt-list-8; }
+.rich-text-content ol > li.ql-indent-1::before { content: counter(rt-list-1, lower-alpha) '. '; inset-inline-start: 1em; inset-inline-end: auto; }
+.rich-text-content .ql-indent-2 { padding-inline-start: 6em; }
+.rich-text-content ol > li.ql-indent-2 { counter-increment: rt-list-2; counter-reset: rt-list-3 rt-list-4 rt-list-5 rt-list-6 rt-list-7 rt-list-8; }
+.rich-text-content ol > li.ql-indent-2::before { content: counter(rt-list-2, lower-roman) '. '; inset-inline-start: 4em; inset-inline-end: auto; }
+.rich-text-content .ql-indent-3 { padding-inline-start: 9em; }
+.rich-text-content ol > li.ql-indent-3 { counter-increment: rt-list-3; counter-reset: rt-list-4 rt-list-5 rt-list-6 rt-list-7 rt-list-8; }
+.rich-text-content ol > li.ql-indent-3::before { content: counter(rt-list-3, decimal) '. '; inset-inline-start: 7em; inset-inline-end: auto; }
+.rich-text-content .ql-indent-4 { padding-inline-start: 12em; }
+.rich-text-content ol > li.ql-indent-4 { counter-increment: rt-list-4; counter-reset: rt-list-5 rt-list-6 rt-list-7 rt-list-8; }
+.rich-text-content ol > li.ql-indent-4::before { content: counter(rt-list-4, lower-alpha) '. '; inset-inline-start: 10em; inset-inline-end: auto; }
+.rich-text-content .ql-indent-5 { padding-inline-start: 15em; }
+.rich-text-content ol > li.ql-indent-5 { counter-increment: rt-list-5; counter-reset: rt-list-6 rt-list-7 rt-list-8; }
+.rich-text-content ol > li.ql-indent-5::before { content: counter(rt-list-5, lower-roman) '. '; inset-inline-start: 13em; inset-inline-end: auto; }
+.rich-text-content .ql-indent-6 { padding-inline-start: 18em; }
+.rich-text-content ol > li.ql-indent-6 { counter-increment: rt-list-6; counter-reset: rt-list-7 rt-list-8; }
+.rich-text-content ol > li.ql-indent-6::before { content: counter(rt-list-6, decimal) '. '; inset-inline-start: 16em; inset-inline-end: auto; }
+.rich-text-content .ql-indent-7 { padding-inline-start: 21em; }
+.rich-text-content ol > li.ql-indent-7 { counter-increment: rt-list-7; counter-reset: rt-list-8; }
+.rich-text-content ol > li.ql-indent-7::before { content: counter(rt-list-7, lower-alpha) '. '; inset-inline-start: 19em; inset-inline-end: auto; }
+.rich-text-content .ql-indent-8 { padding-inline-start: 24em; }
+.rich-text-content ol > li.ql-indent-8 { counter-increment: rt-list-8; counter-reset: none; }
+.rich-text-content ol > li.ql-indent-8::before { content: counter(rt-list-8, lower-roman) '. '; inset-inline-start: 22em; inset-inline-end: auto; }
+
+/* Explicit left/LTR formats must override the Arabic editor's defaults. */
+:is(.ql-editor, .rich-text-content) .ql-align-left { text-align: left; }
+:is(.ql-editor, .rich-text-content) .ql-direction-ltr { direction: ltr; }
+.word-editor-card .editor-container .ql-container .ql-editor :is(ol, ul) {
+    padding-left: 0; padding-right: 0; padding-inline-start: 1.5em;
+}
+.word-editor-card .editor-container .ql-container .ql-editor li {
+    padding-left: 0; padding-right: 0; padding-inline-start: 1.5em;
+}
+.word-editor-card .editor-container .ql-container .ql-editor li::before {
+    margin-left: 0; margin-right: 0;
+    margin-inline-start: -1.5em; margin-inline-end: .3em; text-align: end;
+}
+.word-editor-card .editor-container .ql-container .ql-editor li.ql-indent-1 { padding-left: 0; padding-right: 0; padding-inline-start: 4.5em; }
+.word-editor-card .editor-container .ql-container .ql-editor li.ql-indent-2 { padding-left: 0; padding-right: 0; padding-inline-start: 7.5em; }
+.word-editor-card .editor-container .ql-container .ql-editor li.ql-indent-3 { padding-left: 0; padding-right: 0; padding-inline-start: 10.5em; }
+.word-editor-card .editor-container .ql-container .ql-editor li.ql-indent-4 { padding-left: 0; padding-right: 0; padding-inline-start: 13.5em; }
+.word-editor-card .editor-container .ql-container .ql-editor li.ql-indent-5 { padding-left: 0; padding-right: 0; padding-inline-start: 16.5em; }
+.word-editor-card .editor-container .ql-container .ql-editor li.ql-indent-6 { padding-left: 0; padding-right: 0; padding-inline-start: 19.5em; }
+.word-editor-card .editor-container .ql-container .ql-editor li.ql-indent-7 { padding-left: 0; padding-right: 0; padding-inline-start: 22.5em; }
+.word-editor-card .editor-container .ql-container .ql-editor li.ql-indent-8 { padding-left: 0; padding-right: 0; padding-inline-start: 25.5em; }

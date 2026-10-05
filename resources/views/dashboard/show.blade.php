@@ -1,4 +1,4 @@
-﻿@extends('layouts.dashboard')
+@extends('layouts.dashboard')
 
 @section('title', __('تفاصيل المنحة'))
 
@@ -303,11 +303,12 @@
                             <span class="text-xl">📖</span>
                             <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('نظرة عامة') }}</h3>
                         </div>
-                        <div class="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
+                        <div class="rich-text-content prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->overview)
                                 {!! $scholarship->localized('overview') !!}
                             @elseif($scholarship->description)
-                                {!! nl2br(e($scholarship->localized('description'))) !!}
+                                @php($description = $scholarship->localized('description'))
+                                {!! strip_tags($description) !== $description ? $description : nl2br(e($description)) !!}
                             @else
                                 <p class="text-slate-400 italic">{{ __('لا توجد نظرة عامة متاحة لهذه المنحة') }}</p>
                             @endif
@@ -331,7 +332,7 @@
                             </div>
                         </div>
                         @endif
-                        <div class="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
+                        <div class="rich-text-content prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->conditions)
                                 {!! $scholarship->localized('conditions') !!}
                             @else
@@ -348,7 +349,7 @@
                             <span class="text-xl">📄</span>
                             <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('المستندات المطلوبة') }}</h3>
                         </div>
-                        <div class="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
+                        <div class="rich-text-content prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->documents)
                                 {!! $scholarship->localized('documents') !!}
                             @else
@@ -365,7 +366,7 @@
                             <span class="text-xl">⭐</span>
                             <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('المميزات والمزايا') }}</h3>
                         </div>
-                        <div class="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
+                        <div class="rich-text-content prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->features)
                                 {!! $scholarship->localized('features') !!}
                             @else
@@ -382,7 +383,7 @@
                             <span class="text-xl">🧭</span>
                             <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('آلية التقديم') }}</h3>
                         </div>
-                        <div class="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
+                        <div class="rich-text-content prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
                             @if($scholarship->application_process)
                                 {!! $scholarship->localized('application_process') !!}
                             @else

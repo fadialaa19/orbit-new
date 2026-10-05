@@ -6,6 +6,7 @@
 @section('content')
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script src="{{ asset('assets/js/rich-text-editor.js') }}?v=1"></script>
 <div x-data="{
     showModal: false,
     editMode: false,
@@ -258,37 +259,20 @@ function initAnnouncementQuill() {
     const container = document.querySelector('#announcement_content_editor');
     if (!container || announcementQuill) return;
 
-    announcementQuill = new Quill('#announcement_content_editor', {
-        theme: 'snow',
-        dir: 'rtl',
+    announcementQuill = OrbitRichText.create(container, document.getElementById('announcement_content_input'), {
         placeholder: 'التفاصيل الكاملة للإعلان...',
-        modules: {
-            toolbar: {
-                container: [
-                    [{ 'header': [1, 2, 3, false] }],
-                    ['bold', 'italic', 'underline', 'strike'],
-                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-                    ['link', 'image'],
-                    ['clean']
-                ],
-                handlers: { image: uploadAnnouncementEditorImage }
-            }
-        }
-    });
-
-    announcementQuill.on('text-change', () => {
-        document.querySelector('#announcement_content_input').value = announcementQuill.root.innerHTML;
+        imageHandler: uploadAnnouncementEditorImage
     });
 }
 
 function setAnnouncementQuillHtml(html) {
     initAnnouncementQuill();
     if (!announcementQuill) return;
-    announcementQuill.root.innerHTML = html || '';
-    document.querySelector('#announcement_content_input').value = html || '';
+    OrbitRichText.setHtml(announcementQuill, document.getElementById('announcement_content_input'), html);
 }
 
 function uploadAnnouncementEditorImage() {
+    const range = announcementQuill.getSelection(true) || { index: announcementQuill.getLength() - 1, length: 0 };
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
@@ -302,7 +286,7 @@ function uploadAnnouncementEditorImage() {
             return;
         }
 
-        const range = announcementQuill.getSelection(true);
+
         const formData = new FormData();
         formData.append('image', file);
 
@@ -316,7 +300,7 @@ function uploadAnnouncementEditorImage() {
             if (response.ok && data.url) {
                 announcementQuill.insertEmbed(range.index, 'image', data.url, 'user');
                 announcementQuill.setSelection(range.index + 1);
-                document.querySelector('#announcement_content_input').value = announcementQuill.root.innerHTML;
+                OrbitRichText.sync(announcementQuill, document.getElementById('announcement_content_input'));
             } else {
                 alert(data.message || 'تعذّر رفع الصورة، الرجاء المحاولة مجدداً.');
             }

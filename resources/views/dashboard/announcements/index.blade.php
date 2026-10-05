@@ -70,7 +70,7 @@
                                         </div>
 
                                         @if($announcement->content)
-                                            <div class="prose prose-sm max-w-none text-slate-600 dark:text-navy-200 text-sm font-bold leading-relaxed">
+                                            <div class="rich-text-content prose prose-sm max-w-none text-slate-600 dark:text-navy-200 text-sm font-bold leading-relaxed">
                                                 {!! $announcement->localized('content') !!}
                                             </div>
                                         @else

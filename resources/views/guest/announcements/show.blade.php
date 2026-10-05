@@ -47,11 +47,11 @@
 
             <div class="p-8 md:p-10">
                 @if($announcement->content)
-                    <div class="prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose">
+                    <div class="rich-text-content prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose">
                         {!! $announcement->localized('content') !!}
                     </div>
                 @else
-                    <div class="prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose whitespace-pre-line">
+                    <div class="rich-text-content prose prose-lg max-w-none text-slate-600 dark:text-navy-200 font-bold leading-loose whitespace-pre-line">
                         {{ $announcement->localized('body') }}
                     </div>
                 @endif

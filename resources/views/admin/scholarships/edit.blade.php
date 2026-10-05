@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'تعديل المنحة')
 @section('breadcrumb', 'المنح الدراسية > تعديل')
@@ -7,6 +7,7 @@
 
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script src="{{ asset('assets/js/rich-text-editor.js') }}?v=1"></script>
 
 <div class="max-w-7xl mx-auto space-y-6">
     @if (session('success'))
@@ -297,43 +298,21 @@
 <script>
 const editors = {};
 function initAllEditors() {
-    // أضفنا الـ description هنا ليعمل المحرر الخامس بكفاءة في صفحة التعديل
     const fields = ['description', 'overview', 'conditions', 'documents', 'features', 'application_process'];
-    const toolbarOptions = [
-        [{ 'header': [1, 2, 3, false] }],
-        ['bold', 'italic', 'underline', 'strike'],
-        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-        [{ 'align': [] }],
-        ['link', 'image'],
-        ['clean']
-    ];
-
     fields.forEach(field => {
-        const containerSelector = `#${field}_editor`;
-        const inputSelector = `#${field}_input`;
-
-        if (document.querySelector(containerSelector)) {
-            editors[field] = new Quill(containerSelector, {
-                theme: 'snow',
-                dir: 'rtl',
-                placeholder: `أدخل تفاصيل ${field}...`,
-                modules: { toolbar: { container: toolbarOptions, handlers: { image: () => uploadEditorImage(field) } } }
-            });
-
-            const initialValue = document.querySelector(inputSelector).value;
-            if (initialValue) {
-                editors[field].root.innerHTML = initialValue;
-            }
-
-            editors[field].on('text-change', () => {
-                document.querySelector(inputSelector).value = editors[field].root.innerHTML;
-            });
-        }
+        const container = document.getElementById(field + '_editor');
+        const input = document.getElementById(field + '_input');
+        if (!container || !input || editors[field]) return;
+        editors[field] = OrbitRichText.create(container, input, {
+            placeholder: 'أدخل تفاصيل الحقل...',
+            imageHandler: () => uploadEditorImage(field)
+        });
     });
 }
-
 // رفع صورة من داخل المحرر وإدراجها عند موضع المؤشر بالضبط (تحكم كامل بمكان الصورة)
 function uploadEditorImage(field) {
+    const editor = editors[field];
+    const range = editor.getSelection(true) || { index: editor.getLength() - 1, length: 0 };
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
@@ -341,9 +320,11 @@ function uploadEditorImage(field) {
         const file = input.files[0];
         if (!file) return;
 
-        const editor = editors[field];
-        const range = editor.getSelection(true);
 
+        if (/\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type || '')) {
+            alert('صيغة HEIC/HEIF غير مدعومة. حوّل الصورة إلى JPEG أو PNG ثم أعد رفعها.');
+            return;
+        }
         const formData = new FormData();
         formData.append('image', file);
 
@@ -357,7 +338,7 @@ function uploadEditorImage(field) {
             if (response.ok && data.url) {
                 editor.insertEmbed(range.index, 'image', data.url, 'user');
                 editor.setSelection(range.index + 1);
-                document.querySelector(`#${field}_input`).value = editor.root.innerHTML;
+                OrbitRichText.sync(editor, document.getElementById(field + '_input'));
             } else {
                 alert(data.message || 'تعذّر رفع الصورة، الرجاء المحاولة مجدداً.');
             }

@@ -157,7 +157,7 @@
             </button>
             <div x-show="open === '{{ $key }}'" x-transition x-cloak class="px-6 pb-6">
                 @if($content)
-                    <div class="prose prose-slate max-w-none text-sm text-slate-600 font-medium leading-relaxed">{!! $content !!}</div>
+                    <div class="rich-text-content prose prose-slate max-w-none text-sm text-slate-600 font-medium leading-relaxed">{!! $content !!}</div>
                 @else
                     <p class="text-xs font-bold text-slate-300">لا يوجد محتوى مضاف لهذا القسم.</p>
                 @endif

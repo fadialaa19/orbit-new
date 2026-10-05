@@ -63,7 +63,7 @@
             $groupStudentsActive = request()->is('admin/students*', 'admin/scholarships*');
             $groupSupportActive = request()->is('admin/tickets*', 'admin/document-requests*', 'admin/contact-messages*', 'admin/communities*', 'admin/team-chat*');
             $groupContentActive = request()->is('admin/testimonials*', 'admin/announcements*', 'admin/meets*', 'admin/official-documents*');
-            $groupSystemActive = request()->is('admin/xp*', 'admin/xp-redemptions*', 'admin/service-tickets*', 'admin/staff*', 'admin/finance*', 'admin/admins*', 'admin/settings*');
+            $groupSystemActive = request()->is('admin/xp*', 'admin/xp-redemptions*', 'admin/service-tickets*', 'admin/staff*', 'admin/finance*', 'admin/admins*', 'admin/settings*', 'admin/privacy-policy*');
         @endphp
 
         <nav class="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto" x-data="{
@@ -263,6 +263,9 @@
                     <a href="{{ url('/admin/settings') }}"
                        class="group flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-bold text-sm transition-all {{ request()->is('admin/settings*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">
                         <span>{{ __('الإعدادات') }}</span>
+                    </a>
+                    <a href="{{ route('admin.privacy-policy.edit') }}" class="group flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-bold text-sm transition-all {{ request()->is('admin/privacy-policy*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">
+                        <span>{{ __('سياسات الخصوصية') }}</span>
                     </a>
                     @endif
                 </div>

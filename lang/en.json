@@ -2344,5 +2344,14 @@
     "تم تحديث بيانات ": "Updated details for ",
     "تم تقييد إرسال الرسائل عنك مؤقتاً في هذا المجتمع حتى ": "Your ability to send messages in this community has been temporarily restricted until ",
     "حدث خطأ داخلي: ": "An internal error occurred: ",
-    "خطأ داخلي: ": "Internal error: "
+    "خطأ داخلي: ": "Internal error: ",
+    "تعديل سياسات الخصوصية": "Edit privacy policies",
+    "سياسات الخصوصية": "Privacy policies",
+    "تظهر التعديلات بعد الحفظ في صفحة السياسات ونافذة التسجيل.": "Saved changes appear on the policy page and in the registration dialog.",
+    "معاينة صفحة السياسات": "Preview policy page",
+    "السياسات بالعربية": "Policies in Arabic",
+    "السياسات بالإنجليزية": "Policies in English",
+    "حفظ السياسات": "Save policies",
+    "أدخل نص السياسات قبل الحفظ.": "Enter policy text before saving.",
+    "تم تحديث سياسات الخصوصية بنجاح.": "Privacy policies updated successfully."
 }

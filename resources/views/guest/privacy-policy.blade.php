@@ -6,7 +6,7 @@
 <section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="bg-gradient-to-b from-orange-50/70 via-white to-white dark:from-navy-950 dark:via-navy-950 dark:to-navy-900 py-16 px-6">
     <div class="max-w-4xl mx-auto">
         <div class="text-center mb-10">
-            <span class="inline-flex bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-xs font-black">{{ app()->getLocale() === 'en' ? 'Last updated: September 2026' : 'آخر تحديث: سبتمبر 2026' }}</span>
+            <span class="inline-flex bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-xs font-black">@include('guest.partials.privacy-policy-updated')</span>
             <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mt-5">{{ __('سياسة الخصوصية وشروط الاستخدام') }}</h1>
             <p class="text-slate-500 dark:text-navy-300 mt-4 leading-8">{{ app()->getLocale() === 'en' ? 'Orbit Platform' : 'منصة أوربت (Orbit)' }}</p>
         </div>

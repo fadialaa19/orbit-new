@@ -303,6 +303,8 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
     Route::middleware(['check.permission:admins'])->group(function () {
         Route::resource('admins', AdminAdminController::class);
         Route::resource('settings', AdminSettingsController::class)->only(['index', 'update']);
+        Route::get('/privacy-policy', [\App\Http\Controllers\Admin\AdminPrivacyPolicyController::class, 'edit'])->name('privacy-policy.edit');
+        Route::put('/privacy-policy', [\App\Http\Controllers\Admin\AdminPrivacyPolicyController::class, 'update'])->name('privacy-policy.update');
     });
 
     // 8️⃣ إدارة حسابات نظام مهام الموظفين الداخلي (منفصل تماماً عن حسابات

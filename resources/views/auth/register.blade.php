@@ -1486,7 +1486,7 @@
                         </button>
                     </div>
                     <article class="orbit-policy-content">
-                        <p>{{ app()->getLocale() === 'en' ? 'Last updated: September 2026' : 'آخر تحديث: سبتمبر 2026' }}</p>
+                        <p>@include('guest.partials.privacy-policy-updated')</p>
                         @include('guest.partials.privacy-policy-content')
                     </article>
                 </dialog>

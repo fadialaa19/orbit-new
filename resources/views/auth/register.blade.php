@@ -1182,6 +1182,9 @@
         .orbit-consent input { margin-top:5px; accent-color:#ff7200; }
         .orbit-policy-link { color:#c2410c; text-decoration:underline; font-weight:800; }
         .orbit-policy-dialog { width:min(760px, calc(100% - 32px)); max-height:calc(100dvh - 40px); padding:0; border:1px solid #e4e7eb; border-radius:20px; background:#fff; color:#263246; }
+        @media (min-width:768px) {
+            .orbit-policy-dialog { width:50vw; max-width:50vw; }
+        }
         .orbit-policy-dialog::backdrop { background:rgba(15,23,42,.65); }
         .orbit-policy-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px; border-bottom:1px solid #e4e7eb; }
         .orbit-policy-header h2 { margin:0; font-size:18px; font-weight:900; }

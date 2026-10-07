@@ -38,7 +38,7 @@ class AdminMeetController extends Controller
             'meet_link' => 'required|url|max:1000',
             'scheduled_at' => 'required|date',
             'xp_reward' => 'required|integer|min:0|max:100000',
-            'cover_image' => 'nullable|image|max:4096',
+            'cover_image' => 'nullable|image',
         ]);
 
         $validated['cover_image'] = $request->hasFile('cover_image')
@@ -60,7 +60,7 @@ class AdminMeetController extends Controller
             'scheduled_at' => 'required|date',
             'xp_reward' => 'required|integer|min:0|max:100000',
             'status' => 'required|in:scheduled,completed,cancelled',
-            'cover_image' => 'nullable|image|max:4096',
+            'cover_image' => 'nullable|image',
         ]);
 
         if ($request->hasFile('cover_image')) {

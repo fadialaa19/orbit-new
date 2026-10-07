@@ -25,5 +25,7 @@ RUN mkdir -p storage/framework/sessions storage/framework/views storage/framewor
     && chmod +x docker-entrypoint.sh \
     && cp docker/supervisord.conf /etc/supervisor/conf.d/orbit.conf
 
+COPY docker/uploads.ini /usr/local/etc/php/conf.d/orbit-uploads.ini
+
 EXPOSE 10000
 CMD ["./docker-entrypoint.sh"]

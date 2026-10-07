@@ -156,6 +156,8 @@
 
                         <div x-show="servicesOpen" x-cloak
                              class="absolute right-0 top-full mt-3 w-64 rounded-2xl border border-slate-200/80 dark:border-navy-700 bg-white/95 dark:bg-navy-900/95 p-2 shadow-2xl backdrop-blur-xl">
+                            @if(\App\Models\SupportModuleSetting::options('projects')['enabled'])<a href="{{ route('support.projects.index') }}" class="block rounded-xl px-3 py-3 font-bold hover:bg-orange-50">{{ __('دعم المشاريع') }}</a>@endif
+                            @if(\App\Models\SupportModuleSetting::options('finance')['enabled'] ?? false)<a href="{{ route('support.funds.index') }}" class="block rounded-xl px-3 py-3 font-bold hover:bg-orange-50">{{ __('الدعم المالي') }}</a>@endif
                             <a href="{{ route('guest.services') }}"
                                class="group flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-orange-50 dark:hover:bg-navy-800 transition">
                                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400">✦</span>
@@ -242,6 +244,8 @@
                     <a href="{{ route('guest.scholarships') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('المنح الدراسية') }}</a>
                     <a href="{{ route('guest.services') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الخدمات') }}</a>
                     <a href="{{ route('guest.services.documents') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الأوراق الرسمية') }}</a>
+                    @if(\App\Models\SupportModuleSetting::options('projects')['enabled'])<a href="{{ route('support.projects.index') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('دعم المشاريع') }}</a>@endif
+                    @if(\App\Models\SupportModuleSetting::options('finance')['enabled'] ?? false)<a href="{{ route('support.funds.index') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('الدعم المالي') }}</a>@endif
                     <a href="{{ route('guest.about') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('عن المنصة') }}</a>
                     @if(\App\Models\Setting::get('meets_enabled', true))
                         <a href="{{ route('guest.meets.index') }}" @click="mobileNavOpen = false" class="orbit-mobile-link">{{ __('اللقاءات') }}</a>
@@ -405,5 +409,7 @@
     @include('components.groq-chat')
 @endif
 @include('layouts.partials._deferred-translations')
+@include('layouts.partials._active-usage')
+@include('layouts.partials._student-upload-limit')
 </body>
 </html>

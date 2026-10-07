@@ -17,7 +17,7 @@ class AdminAnnouncementController extends Controller
 
     private function imageValidationRules(): string
     {
-        return 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192';
+        return 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif';
     }
 
     private function imageValidationMessages(): array

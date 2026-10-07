@@ -10,6 +10,7 @@ class StaffTask extends Model
     use HasFactory;
 
     protected $fillable = [
+        'student_id', 'can_edit_student', 'can_upload_student_documents',
         'title',
         'description',
         'attachment_path',
@@ -33,6 +34,8 @@ class StaffTask extends Model
     protected function casts(): array
     {
         return [
+            'can_edit_student' => 'boolean',
+            'can_upload_student_documents' => 'boolean',
             'deadline_at' => 'datetime',
             'submitted_at' => 'datetime',
             'approved_at' => 'datetime',
@@ -44,6 +47,11 @@ class StaffTask extends Model
     public function assignee()
     {
         return $this->belongsTo(StaffMember::class, 'assigned_to');
+    }
+
+    public function student()
+    {
+        return $this->belongsTo(User::class, 'student_id');
     }
 
     public function assigner()

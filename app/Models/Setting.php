@@ -11,6 +11,8 @@ class Setting extends Model
     use HasFactory;
 
     protected $fillable = [
+        'xp_interval_seconds', 'xp_interval_reward', 'document_whatsapp_number',
+        'verification_min_seconds', 'verification_min_completion', 'verification_extra_requirements',
         'site_name',
         'logo_path',
         'favicon_path',
@@ -77,4 +79,3 @@ class Setting extends Model
         self::updateOrCreate(['id' => 1], [$key => $value]);
     }
 }
-

@@ -68,6 +68,7 @@
 
         <nav class="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto">
             <p class="text-xs font-black text-slate-400 mb-4 mt-2 px-4 uppercase tracking-widest">{{ __('القائمة') }}</p>
+            <a href="{{ route('home') }}" class="block px-4 py-3 font-bold text-slate-600">{{ __('صفحة الطلاب') }}</a>
 
             <a href="{{ route('staff.tasks.index') }}"
                class="group flex items-center gap-4 px-4 py-3.5 rounded-[1.3rem] font-bold text-sm transition-all {{ request()->routeIs('staff.tasks.*') ? 'bg-gold-100 text-gold-600' : 'text-slate-600 hover:bg-slate-50' }}">

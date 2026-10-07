@@ -326,9 +326,9 @@
 
                         <div>
 
-                            <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['students'] > 1000 ? '+' . number_format($stats['students']) : $stats['students'] }}</div>
+                            <div dir="ltr" class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['students'] > 1000 ? '+' . number_format($stats['students']) : $stats['students'] }}</div>
 
-                            <div class="text-xs text-slate-500 dark:text-navy-300 mt-0.5">{{ __('طالب حصلوا على منح') }}</div>
+                            <div class="text-xs text-slate-500 dark:text-navy-300 mt-0.5">{{ __('طالب مسجل في المنصة') }}</div>
 
                         </div>
 
@@ -338,7 +338,7 @@
 
                             <div class="font-black text-lg text-slate-900 dark:text-navy-100 flex items-center justify-center gap-1.5">
 
-                                {{ $stats['avgRating'] ? number_format($stats['avgRating'], 1) : '4.9' }}/5
+                                <span dir="ltr">{{ $stats['avgRating'] ? number_format($stats['avgRating'], 1) . '/5' : '—' }}</span>
 
                                 <span class="text-amber-500 text-sm">★★★★★</span>
 
@@ -352,7 +352,7 @@
 
                         <div>
 
-                            <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['countries'] }}+</div>
+                            <div dir="ltr" class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['countries'] }}+</div>
 
                             <div class="text-xs text-slate-500 dark:text-navy-300 mt-0.5">{{ __('دولة حول العالم') }}</div>
 
@@ -362,7 +362,7 @@
 
                         <div>
 
-                            <div class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['scholarships'] > 1000 ? '+' . number_format($stats['scholarships']) : $stats['scholarships'] }}</div>
+                            <div dir="ltr" class="font-black text-lg text-slate-900 dark:text-navy-100">{{ $stats['scholarships'] > 1000 ? '+' . number_format($stats['scholarships']) : $stats['scholarships'] }}</div>
 
                             <div class="text-xs text-slate-500 dark:text-navy-300 mt-0.5">{{ __('منحة دراسية متاحة') }}</div>
 
@@ -716,7 +716,7 @@
 
 {{-- ========================= SUCCESS STORIES ========================= --}}
 
-<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="py-24 px-6 bg-white dark:bg-navy-900" x-data="{ activeStory: 0 }">
+<section dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" class="py-24 px-6 bg-white dark:bg-navy-900" x-data="{ activeStory: 0, touchX: 0, count: {{ $testimonials->count() }}, next() { if(this.count) this.activeStory = (this.activeStory + 1) % this.count; }, previous() { if(this.count) this.activeStory = (this.activeStory - 1 + this.count) % this.count; } }" x-init="if(count > 1) setInterval(() => { if(document.visibilityState === 'visible') next(); }, 15000)" @touchstart.passive="touchX = $event.changedTouches[0].clientX" @touchend.passive="if(Math.abs($event.changedTouches[0].clientX - touchX) > 50) { ($event.changedTouches[0].clientX < touchX) === {{ app()->getLocale() === 'en' ? 'true' : 'false' }} ? next() : previous(); }">
 
     <div class="max-w-7xl mx-auto">
 

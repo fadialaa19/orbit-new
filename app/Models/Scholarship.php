@@ -13,7 +13,9 @@ class Scholarship extends Model
     use HasFactory, ResolvesImageUrl, SoftDeletes;
 
     protected $fillable = [
-'title_ar',
+        'process_enabled', 'process_price', 'process_locked_message',
+'created_by',
+        'title_ar',
 'title_en',
 'main_image',
         'main_image_en',
@@ -74,6 +76,24 @@ class Scholarship extends Model
         'PhD' => 'PhD',
         'Short Course' => 'Short Course',
     ];
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function canReadApplicationProcess(): bool
+    {
+        $user = auth()->user();
+        if ($user?->isAdmin() && $user->status === 'active' && ($user->isSuperAdmin() || in_array('scholarships-process', $user->permissions ?? [], true))) return true;
+        return $this->process_enabled && $user && $user->status === 'active'
+            && \DB::table('scholarship_process_access')->where('scholarship_id', $this->id)->where('user_id', $user->id)->where('status', 'granted')->exists();
+    }
+
+    public function getApplicationProcessAttribute(?string $value): ?string
+    {
+        return $this->canReadApplicationProcess() ? $value : null;
+    }
 
     public static function categoryLabelFor(string $category): string
     {

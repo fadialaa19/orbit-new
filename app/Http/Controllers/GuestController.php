@@ -69,7 +69,9 @@ class GuestController extends Controller
         $serviceEnabled = \App\Models\Setting::get('document_service_enabled', true);
         $documents = $serviceEnabled ? \App\Models\OfficialDocument::active()->ordered()->get() : collect();
 
-        return view('guest.document-services', compact('serviceEnabled', 'documents'));
+        $destinations = \App\Models\DocumentShippingDestination::where('is_active', true)->orderBy('country')->get();
+        $whatsappConfigured = filled(\App\Models\Setting::get('document_whatsapp_number'));
+        return view('guest.document-services', compact('serviceEnabled', 'documents', 'destinations', 'whatsappConfigured'));
     }
 
     public function submitContact(Request $request)

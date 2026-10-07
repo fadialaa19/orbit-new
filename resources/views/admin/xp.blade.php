@@ -17,8 +17,10 @@
     }
 }" class="max-w-full mx-auto space-y-8">
 
+    @include('admin.partials.xp-controls')
+    @if($errors->any())<p role="alert" class="text-rose-600">{{ $errors->first() }}</p>@endif
     @if(session('success'))
-        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
+    <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
              class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] min-w-[300px] p-4 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-2xl flex items-center justify-center gap-3">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
             {{ __(session('success')) }}
@@ -63,7 +65,7 @@
                                             @endif
                                         </div>
                                         <div>
-                                            <p class="font-black text-sm text-slate-800">{{ $student->name }}</p>
+                                            <p class="font-black text-sm text-slate-800">{{ $student->name }} <span dir="ltr">#{{ $student->id }}</span></p>
                                             <p class="text-[11px] text-slate-400 font-bold">{{ $student->email }}</p>
                                         </div>
                                     </div>

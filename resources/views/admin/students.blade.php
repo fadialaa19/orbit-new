@@ -120,7 +120,7 @@
                                         {{ mb_substr($student->name, 0, 1) }}
                                     </div>
                                 @endif
-                                <p class="font-bold text-slate-800 text-sm">{{ $student->name }}</p>
+                                <p class="font-bold text-slate-800 text-sm">{{ $student->name }} @if($student->account_verified_at)<span class="text-blue-500" aria-label="{{ __('حساب موثق') }}">✓</span>@endif</p>
                             </div>
                         </td>
                         <td class="px-6 py-4 text-sm font-bold text-slate-500">{{ $student->email }}</td>
@@ -148,6 +148,7 @@
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-1 justify-end">
+                                <form action="{{ route('admin.verifications.review', $student) }}" method="POST" class="inline">@csrf<input type="hidden" name="status" value="{{ $student->account_verified_at ? 'revoked' : 'approved' }}"><button class="p-2 text-blue-500 font-bold" title="{{ $student->account_verified_at ? __('سحب التوثيق') : __('توثيق الحساب') }}">{{ $student->account_verified_at ? '✓−' : '✓+' }}</button></form>
                                 @unless($student->email_verified_at)
                                 <form action="{{ route('admin.students.verify-email', $student->id) }}" method="POST" class="inline" onsubmit="return confirm('تفعيل حساب هذا الطالب يدوياً بدون تأكيد الإيميل؟')">
                                     @csrf

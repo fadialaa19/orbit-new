@@ -1,0 +1,6 @@
+@foreach(['name' => __('الاسم'), 'public_name' => __('Public display name'), 'email' => __('البريد الإلكتروني'), 'phone' => __('الهاتف'), 'country' => __('الدولة')] as $field => $label)<label class="block">{{ $label }}<input name="{{ $field }}" value="{{ $donor?->{$field} }}" @required($field === 'name') type="{{ $field === 'email' ? 'email' : 'text' }}" class="w-full border rounded-xl p-3"></label>@endforeach
+<select name="type" class="border rounded-xl p-3">@foreach(['individual', 'company', 'foundation', 'organization'] as $type)<option value="{{ $type }}" @selected($donor?->type === $type)>{{ __($type) }}</option>@endforeach</select>
+<textarea name="internal_notes" class="w-full border rounded-xl p-3" placeholder="{{ __('Internal notes') }}">{{ $donor?->internal_notes }}</textarea>
+<label><input name="anonymous" type="checkbox" value="1" @checked($donor?->anonymous)> {{ __('تبرع باسم مجهول') }}</label><label><input name="is_public" type="checkbox" value="1" @checked($donor?->is_public)> {{ __('Public donor profile') }}</label>
+@if(auth()->user()->isSuperAdmin())<label class="block">{{ __('Linked member ID (optional)') }}<input name="user_id" type="number" min="1" value="{{ $donor?->user_id }}" class="border rounded-xl p-3"></label>@endif
+@include('support.finance.confirm')<button class="border rounded-xl p-3">{{ __('حفظ') }}</button>

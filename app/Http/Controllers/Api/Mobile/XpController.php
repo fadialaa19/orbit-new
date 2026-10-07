@@ -40,26 +40,8 @@ class XpController extends Controller
 
     public function heartbeat(Request $request, XpService $xpService)
     {
-        $user = $request->user();
-        $now = now();
-
-        $elapsed = $user->xp_last_heartbeat_at
-            ? min((int) $now->diffInSeconds($user->xp_last_heartbeat_at, true), 400)
-            : 0;
-
-        $user->xp_active_seconds = max(0, (int) $user->xp_active_seconds + $elapsed);
-        $user->total_time_spent_seconds = (int) $user->total_time_spent_seconds + $elapsed;
-        $user->xp_last_heartbeat_at = $now;
-
-        $hoursEarned = intdiv($user->xp_active_seconds, 3600);
-        if ($hoursEarned > 0) {
-            $user->xp_active_seconds -= $hoursEarned * 3600;
-        }
-        $user->save();
-
-        if ($hoursEarned > 0) {
-            $xpService->award($user, $hoursEarned * 25, 'time on site');
-        }
+        $request->validate(['active' => 'sometimes|boolean']);
+        $user = $xpService->heartbeat($request->user(), $request->boolean('active', true));
 
         return response()->json(['success' => true, 'total_time_spent_seconds' => $user->total_time_spent_seconds]);
     }

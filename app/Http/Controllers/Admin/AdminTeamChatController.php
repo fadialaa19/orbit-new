@@ -51,7 +51,7 @@ class AdminTeamChatController extends Controller
 
         $validated = $request->validate([
             'message' => 'nullable|string|max:2000',
-            'file' => 'nullable|file|max:10240',
+            'file' => 'nullable|file',
         ]);
 
         $filePath = null;

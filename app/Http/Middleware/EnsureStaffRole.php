@@ -20,7 +20,10 @@ class EnsureStaffRole
             return redirect()->route('staff.login');
         }
 
-        if (!in_array($member->staff_role, $roles)) {
+        $allowed = (in_array('manager', $roles) && $member->isManager())
+            || (in_array('monitor', $roles) && $member->isMonitor())
+            || (in_array('employee', $roles) && $member->staff_role === 'employee');
+        if (!$allowed) {
             abort(403, 'عذراً، لا تمتلك صلاحية للوصول إلى هذه الصفحة.');
         }
 

@@ -88,7 +88,7 @@ class StaffManageController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
-            'attachment' => 'nullable|file|max:10240|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip',
             'assigned_to' => 'required|exists:staff_members,id',
             'priority' => 'required|in:low,medium,high,urgent',
             'deadline_hours' => 'nullable|integer|min:1|max:720',
@@ -139,7 +139,7 @@ class StaffManageController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
-            'attachment' => 'nullable|file|max:10240|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip',
             'assigned_to' => 'required|exists:staff_members,id',
             'priority' => 'required|in:low,medium,high,urgent',
             'deadline_at' => 'required|date',

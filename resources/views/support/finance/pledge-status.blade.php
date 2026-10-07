@@ -1,0 +1,3 @@
+@if($can('finance-pledges') && $pledge->status !== 'paid')
+<form action="{{ route('admin.funds.pledges.status',$pledge->id) }}" method="POST" class="mt-4 flex flex-wrap gap-3">@csrf<select name="status" class="border p-3 rounded-xl">@foreach(['awaiting_payment','cancelled','expired'] as $status)<option value="{{ $status }}">{{ __(str_replace('_',' ',$status)) }}</option>@endforeach</select><input name="reason" required placeholder="{{ __('سبب القرار') }}" class="border p-3 rounded-xl">@include('support.finance.confirm')<button class="border p-3 rounded-xl">{{ __('حفظ') }}</button></form>
+@endif

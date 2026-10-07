@@ -79,6 +79,8 @@ class GroqChatController extends Controller
         if ($result['trigger_support']) {
             if (Auth::check()) {
                 $supportTicketId = $this->createSupportTicket($userMessage, $history);
+            } else {
+                $result['content'] = __('سجل الدخول أولاً لإرسال طلب إلى فريق الدعم.');
             }
             session()->forget('groq_chat_history');
         } else {
@@ -155,4 +157,3 @@ class GroqChatController extends Controller
         return $ticket->id;
     }
 }
-

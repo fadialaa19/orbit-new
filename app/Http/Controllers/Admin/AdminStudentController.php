@@ -115,16 +115,17 @@ class AdminStudentController extends Controller
         $validated = $request->validate([
             'label' => 'required|string|max:100',
             'category' => 'nullable|in:passport,national_id,high_school_cert,birth_cert,cv,language_cert,courses_cert,recommendation,intent_letter',
-            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx',
         ]);
 
-        $path = $request->file('file')->store('documents', 'public');
+        $path = \App\Services\PrivateSupportStorage::disk()->putFile('private/student-documents', $request->file('file'));
 
         \App\Models\StudentDocument::create([
             'user_id' => $student->id,
             'category' => $validated['category'] ?? null,
             'label' => $validated['label'],
             'file_path' => $path,
+                    'storage_disk' => 'support_private',
             'status' => 'approved',
         ]);
 
@@ -142,13 +143,13 @@ class AdminStudentController extends Controller
         // كان أصلاً مفقوداً) ما لازم يمنع حذف سجل المستند من قاعدة البيانات.
         if ($document->file_path) {
             try {
-                \Storage::disk('public')->delete($document->file_path);
+                $document->disk()->delete($document->file_path);
             } catch (\Throwable $e) {
                 \Log::warning('Failed to delete document file from storage: ' . $e->getMessage());
             }
         }
         $document->delete();
-        $student = User::findOrFail($studentId);
+        $student = User::students()->findOrFail($studentId);
         $student->profile_completion = $student->calculateProfileCompletion();
         $student->save();
 
@@ -184,7 +185,7 @@ class AdminStudentController extends Controller
     
     public function update(Request $request, $id)
     {
-        $user = User::findOrFail($id);
+        $user = User::students()->findOrFail($id);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -227,7 +228,7 @@ class AdminStudentController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'avatar' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+            'avatar' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
             'name_en' => 'nullable|string|max:255',
             'gender' => 'nullable|in:male,female',
             'phone' => 'nullable|string|max:20',
@@ -284,16 +285,23 @@ class AdminStudentController extends Controller
     // دالة الحذف (Destroy)
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
+        $user = User::students()->findOrFail($id);
         $user->delete();
 
         return redirect()->back()->with('success', __('تم حذف الطالب بنجاح'));
     }
 
+    public function toggleStatus(Request $request, User $user)
+    {
+        abort_unless($user->role === 'student', 404);
+        $user->update(['status' => $user->status === 'active' ? 'inactive' : 'active']);
+        return back()->with('success', __('تم تحديث حالة الحساب'));
+    }
+
     // تفعيل يدوي للبريد الإلكتروني (لحالات وصول الإيميل متعثراً أو غير مضمون)
     public function verifyEmail($id)
     {
-        $user = User::findOrFail($id);
+        $user = User::students()->findOrFail($id);
         $user->email_verified_at = now();
         $user->save();
 

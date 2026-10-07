@@ -11,7 +11,7 @@ class ScholarshipRichTextUploadController
     public function uploadImage(Request $request)
     {
         $request->validate([
-            'image' => 'required|image|max:5120', // 5MB
+            'image' => 'required|image', // 5MB
         ]);
 
         $path = ImageOptimizer::store($request->file('image'), 'scholarships/quill-images', 1400);

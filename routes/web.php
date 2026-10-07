@@ -88,6 +88,7 @@ Route::get('/register', function (Request $request) {
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::get('/student-documents/{document}/download', \App\Http\Controllers\StudentDocumentDownloadController::class)->middleware('auth')->name('student-documents.download');
 
 // Forgot / reset password
 Route::middleware('guest')->group(function () {
@@ -119,6 +120,21 @@ Route::get('/services', [App\Http\Controllers\GuestController::class, 'services'
 Route::get('/services/official-documents', [App\Http\Controllers\GuestController::class, 'documentServices'])->name('guest.services.documents');
 Route::get('/contact', [App\Http\Controllers\GuestController::class, 'contact'])->name('guest.contact');
 Route::post('/contact', [App\Http\Controllers\GuestController::class, 'submitContact'])->middleware('throttle:contact-form')->name('guest.contact.submit');
+Route::get('/project-support', [\App\Http\Controllers\ProjectSupportController::class, 'index'])->name('support.projects.index');
+Route::get('/financial-support', [\App\Http\Controllers\FinancialSupportController::class, 'index'])->name('support.funds.index');
+Route::get('/financial-support/my-contributions', [\App\Http\Controllers\FinancialSupportController::class, 'donorPortal'])->middleware('auth')->name('support.funds.portal');
+Route::post('/financial-support/my-contributions/{donation}', [\App\Http\Controllers\FinancialSupportController::class, 'updateDonation'])->middleware(['auth', 'throttle:6,1'])->name('support.funds.update');
+Route::get('/financial-support/my-contributions/report/download', [\App\Http\Controllers\FinancialSupportController::class, 'donorReport'])->middleware('auth')->name('support.funds.report');
+Route::get('/financial-support/receipts/{reference}', [\App\Http\Controllers\FinancialSupportController::class, 'receipt'])->name('support.funds.receipt')->middleware('throttle:30,1');
+Route::get('/financial-support/campaigns/{campaign}', [\App\Http\Controllers\FinancialSupportController::class, 'show'])->name('support.funds.show');
+Route::post('/financial-support/campaigns/{campaign}', [\App\Http\Controllers\FinancialSupportController::class, 'donate'])->name('support.funds.donate')->middleware('throttle:6,1');
+Route::middleware('auth')->prefix('dashboard/fund-campaigns')->name('dashboard.funds.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\FinancialSupportController::class, 'studentCampaigns'])->name('index');
+    Route::post('/', [\App\Http\Controllers\FinancialSupportController::class, 'storeStudentCampaign'])->name('store')->middleware('throttle:6,1');
+    Route::post('{campaign}/amend', [\App\Http\Controllers\FinancialSupportController::class, 'amend'])->name('amend');
+});
+Route::get('/project-support/resume/{token}', [\App\Http\Controllers\ProjectSupportController::class, 'index'])->name('support.projects.resume')->middleware('throttle:30,1');
+Route::post('/project-support', [\App\Http\Controllers\ProjectSupportController::class, 'store'])->name('support.projects.store')->middleware('throttle:6,1');
 Route::view('/privacy-policy', 'guest.privacy-policy')->name('guest.privacy-policy');
 
 // صفحة إعلان عامة قابلة للمشاركة مع أي زائر - نفس الرابط لكل الطلاب والزوار
@@ -136,8 +152,94 @@ Route::get('/meets/{meet}', [App\Http\Controllers\MeetController::class, 'show']
 | Admin Routes (لوحة تحكم المدراء والصلاحيات المخصصة)
 |--------------------------------------------------------------------------
 */
-Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () {
+Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\EnsureAdministrator::class])->name('admin.')->group(function () {
+    Route::get('/', \App\Http\Controllers\Admin\AdminLandingController::class)->name('entry');
 
+    Route::middleware('check.permission:financial-support')->prefix('financial-support')->name('funds.')->controller(\App\Http\Controllers\Admin\AdminFinancialSupportController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('security', 'security')->name('security');
+        Route::post('security', 'activateSecurity')->name('security.activate')->middleware('throttle:6,1');
+        Route::post('settings', 'settings')->name('settings');
+        Route::post('campaigns', 'storeCampaign')->name('campaigns.store');
+        Route::put('campaigns/{campaign}', 'updateCampaign')->name('campaigns.update');
+        Route::get('donations/{donation}', 'donation')->name('donations.show');
+        Route::put('methods/{method}', 'updateMethod')->name('methods.update');
+        Route::put('accounts/{account}', 'updateAccount')->name('accounts.update');
+        Route::post('campaigns/{campaign}/milestones', 'milestone')->name('campaigns.milestones');
+        Route::post('donations/{donation}/approve', 'approve')->name('donations.approve');
+        Route::post('donations/{donation}/review', 'reviewDonation')->name('donations.review');
+        Route::post('donations/{donation}/duplicate', 'resolveDuplicate')->name('donations.duplicate');
+        Route::post('donations/{donation}/refund', 'refund')->name('donations.refund');
+        Route::post('donations/{donation}/allocate', 'allocate')->name('donations.allocate');
+        Route::get('donations/{donation}/evidence', 'evidence')->name('donations.evidence');
+        Route::post('methods', 'storeMethod')->name('methods.store');
+        Route::post('accounts', 'storeAccount')->name('accounts.store');
+        Route::post('holds', 'hold')->name('holds.store');
+        Route::post('holds/{hold}/remove', 'removeHold')->name('holds.remove');
+        Route::post('amendments/{amendment}', 'amendment')->name('amendments.review');
+    });
+    Route::middleware('check.permission:financial-support')->prefix('financial-support/operations')->name('funds.')->controller(\App\Http\Controllers\Admin\AdminFundOperationsController::class)->group(function () {
+        Route::get('/', 'index')->name('operations');
+        Route::post('pledges/{pledge}/status','pledgeStatus')->name('pledges.status');
+        Route::put('matching/{program}','updateMatching')->name('matching.update');
+        Route::get('report', 'report')->name('report');
+        Route::post('allocations/{allocation}/spend', 'spend')->name('allocations.spend');
+        Route::post('allocations/{allocation}/impact', 'impact')->name('allocations.impact');
+        Route::post('impact/{impact}/publish', 'publishImpact')->name('impact.publish');
+        Route::get('evidence/{type}/{record}', 'evidence')->name('operations.evidence');
+        Route::post('reconciliations', 'reconcile')->name('reconcile');
+        Route::post('pledges', 'pledge')->name('pledges.store');
+        Route::post('matching', 'matching')->name('matching.store');
+        Route::post('donations/{donation}/link', 'link')->name('donations.link');
+    });
+    Route::middleware('check.permission:financial-support')->prefix('financial-support/governance')->name('funds.')->controller(\App\Http\Controllers\Admin\AdminFundGovernanceController::class)->group(function () {
+        Route::get('/', 'index')->name('governance');
+        Route::get('audit/export', 'auditExport')->name('audit.export');
+        Route::post('donors', 'donor')->name('donors.store');
+        Route::get('donors/{donor}', 'donorDetails')->name('donors.show');
+        Route::put('donors/{donor}', 'donor')->name('donors.update');
+        Route::post('campaigns/{campaign}/updates', 'update')->name('campaigns.updates');
+        Route::post('campaigns/{campaign}/partners', 'partner')->name('campaigns.partners');
+        Route::get('campaigns/{campaign}/documents/{document}', 'campaignDocument')->name('campaigns.documents');
+        Route::post('donations/{donation}/receipts', 'receipt')->name('donations.receipts');
+    });
+
+    Route::middleware('check.permission:project-support,project-review')->prefix('project-support')->name('projects.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'index'])->name('index');
+        Route::get('export', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'export'])->name('export');
+        Route::post('settings', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'settings'])->name('settings');
+        Route::post('rounds', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'round'])->name('rounds.store');
+        Route::put('rounds/{round}', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'updateRound'])->name('rounds.update');
+        Route::get('{application}', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'show'])->name('show');
+        Route::put('{application}', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'update'])->name('update');
+        Route::post('{application}/notes', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'note'])->name('notes.store');
+        Route::post('{application}/reviews', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'review'])->name('reviews.store');
+        Route::post('{application}/contacts', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'contact'])->name('contacts.store');
+        Route::post('{application}/merge', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'merge'])->name('merge');
+        Route::post('{application}/support', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'support'])->name('support');
+        Route::post('{application}/milestones', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'milestone'])->name('milestones.store');
+        Route::post('{application}/milestones/{milestone}', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'completeMilestone'])->name('milestones.complete');
+        Route::post('{application}/activities', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'activity'])->name('activities.store');
+        Route::get('{application}/attachments/{attachment}', [\App\Http\Controllers\Admin\AdminProjectSupportController::class, 'download'])->name('attachments.download');
+    });
+    Route::middleware('check.permission:scholarships-process')->group(function () {
+        Route::get('scholarships/{scholarship}/process-access', [\App\Http\Controllers\ScholarshipProcessController::class, 'index'])->name('scholarships.process.index');
+        Route::put('scholarships/{scholarship}/process-access', [\App\Http\Controllers\ScholarshipProcessController::class, 'update'])->name('scholarships.process.update');
+        Route::post('scholarships/{scholarship}/process-access/{student}', [\App\Http\Controllers\ScholarshipProcessController::class, 'grant'])->name('scholarships.process.grant');
+    });
+    Route::middleware('check.permission:ai-manage')->prefix('ai')->name('ai.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\AdminAiController::class, 'index'])->name('index');
+        Route::put('/', [\App\Http\Controllers\Admin\AdminAiController::class, 'update'])->name('update');
+        Route::post('knowledge', [\App\Http\Controllers\Admin\AdminAiController::class, 'storeKnowledge'])->name('knowledge.store');
+        Route::put('knowledge/{entry}', [\App\Http\Controllers\Admin\AdminAiController::class, 'updateKnowledge'])->name('knowledge.update');
+        Route::delete('knowledge/{entry}', [\App\Http\Controllers\Admin\AdminAiController::class, 'destroyKnowledge'])->name('knowledge.destroy');
+    });
+    Route::middleware('check.permission:students')->group(function () {
+        Route::get('verifications', [\App\Http\Controllers\AccountVerificationController::class, 'index'])->name('verifications.index');
+        Route::post('verifications/settings', [\App\Http\Controllers\AccountVerificationController::class, 'settings'])->name('verifications.settings');
+        Route::post('verifications/{student}', [\App\Http\Controllers\AccountVerificationController::class, 'review'])->name('verifications.review');
+    });
+    Route::post('task-student-access/{task}', [\App\Http\Controllers\Staff\TaskStudentController::class, 'grant'])->name('tasks.student.grant');
     // 1️⃣ لوحة التحكم الرئيسية (متاحة لكل من يملك صلاحية dashboard)
     Route::middleware(['check.permission:dashboard'])->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
@@ -249,6 +351,10 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
 
     // 6️⃣.55 استخراج الأوراق الرسمية (المستندات المتاحة للطلب)
     Route::middleware(['check.permission:official-documents,support'])->group(function () {
+        Route::post('official-documents/settings', [\App\Http\Controllers\Admin\AdminOfficialDocumentController::class, 'settings'])->name('official-documents.settings');
+        Route::post('official-documents/destinations', [\App\Http\Controllers\Admin\AdminOfficialDocumentController::class, 'storeDestination'])->name('official-documents.destinations.store');
+        Route::put('official-documents/destinations/{destination}', [\App\Http\Controllers\Admin\AdminOfficialDocumentController::class, 'updateDestination'])->name('official-documents.destinations.update');
+        Route::delete('official-documents/destinations/{destination}', [\App\Http\Controllers\Admin\AdminOfficialDocumentController::class, 'destroyDestination'])->name('official-documents.destinations.destroy');
         Route::resource('official-documents', \App\Http\Controllers\Admin\AdminOfficialDocumentController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::patch('official-documents/{official_document}/toggle', [\App\Http\Controllers\Admin\AdminOfficialDocumentController::class, 'toggleStatus'])->name('official-documents.toggle');
     });
@@ -270,6 +376,7 @@ Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function () 
 
     // 6️⃣.6 التحكم بنقاط XP للطلاب
     Route::middleware(['check.permission:xp'])->group(function () {
+        Route::post('xp/settings', [\App\Http\Controllers\Admin\AdminXpController::class, 'settings'])->name('xp.settings');
         Route::get('xp', [\App\Http\Controllers\Admin\AdminXpController::class, 'index'])->name('xp.index');
         Route::post('xp/{student}/adjust', [\App\Http\Controllers\Admin\AdminXpController::class, 'adjust'])->name('xp.adjust');
     });
@@ -360,6 +467,8 @@ Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.stude
     Route::get('/scholarships/{scholarship}', [StudentDashboardController::class, 'show'])->name('scholarships.show');
     Route::post('/scholarships/{scholarship}/favorite', [StudentDashboardController::class, 'toggleFavorite'])->name('scholarships.favorite');
     Route::post('/scholarships/match-scores', [StudentDashboardController::class, 'computeMatchScores'])->middleware('throttle:match-scores')->name('scholarships.match-scores');
+    Route::post('/scholarships/{scholarship}/process-access', [\App\Http\Controllers\ScholarshipProcessController::class, 'request'])->name('scholarships.process.request');
+    Route::post('/verification-request', [\App\Http\Controllers\AccountVerificationController::class, 'request'])->name('verification.request');
     Route::post('/xp-heartbeat', [StudentDashboardController::class, 'xpHeartbeat'])->middleware('throttle:xp-heartbeat')->name('xp-heartbeat');
     Route::get('/xp', [StudentDashboardController::class, 'xp'])->name('xp');
     Route::post('/xp/redeem', [StudentDashboardController::class, 'redeemXp'])->name('xp.redeem');
@@ -387,8 +496,8 @@ Route::prefix('dashboard')->middleware(['auth', 'verified.ensure', 'ensure.stude
     Route::put('/testimonial', [StudentDashboardController::class, 'updateTestimonial'])->name('testimonial.update');
     Route::get('/community', [StudentDashboardController::class, 'community'])->name('community');
     Route::get('/announcements', [\App\Http\Controllers\StudentAnnouncementController::class, 'index'])->name('announcements');
-    Route::get('/document-requests', [StudentDashboardController::class, 'documentRequests'])->name('document-requests');
-    Route::post('/document-requests', [StudentDashboardController::class, 'submitDocumentRequest'])->name('document-requests.submit');
+    Route::get('/document-requests', [\App\Http\Controllers\OfficialDocumentRequestController::class, 'show'])->name('document-requests');
+    Route::post('/document-requests', [\App\Http\Controllers\OfficialDocumentRequestController::class, 'confirm'])->name('document-requests.submit');
 
     // Scholarship Premium Checkout (orders)
     Route::get('/scholarships/{scholarship}/pay', [\App\Http\Controllers\StudentScholarshipCheckoutController::class, 'show'])
@@ -475,10 +584,14 @@ Route::prefix('staff')->name('staff.')->group(function () {
     Route::post('login', [StaffAuthController::class, 'login'])->name('login.attempt');
     Route::post('logout', [StaffAuthController::class, 'logout'])->name('logout');
 
-    Route::middleware('auth:staff')->group(function () {
+    Route::middleware(['auth:staff', \App\Http\Middleware\EnsureStaffActive::class])->group(function () {
         // مهامي - لكل موظف بغض النظر عن دوره
         Route::get('tasks', [StaffTaskController::class, 'index'])->name('tasks.index');
         Route::post('tasks/reorder', [StaffTaskController::class, 'reorder'])->name('tasks.reorder');
+        Route::get('tasks/{task}/student', [\App\Http\Controllers\Staff\TaskStudentController::class, 'show'])->name('tasks.student.show');
+        Route::get('tasks/{task}/student/documents/{document}', [\App\Http\Controllers\Staff\TaskStudentController::class, 'download'])->name('tasks.student.documents.download');
+        Route::put('tasks/{task}/student', [\App\Http\Controllers\Staff\TaskStudentController::class, 'update'])->name('tasks.student.update');
+        Route::post('tasks/{task}/student/documents', [\App\Http\Controllers\Staff\TaskStudentController::class, 'upload'])->name('tasks.student.upload');
         Route::get('tasks/{task}', [StaffTaskController::class, 'show'])->name('tasks.show');
         Route::post('tasks/{task}/start', [StaffTaskController::class, 'startWork'])->name('tasks.start');
         Route::post('tasks/{task}/move', [StaffTaskController::class, 'move'])->name('tasks.move');

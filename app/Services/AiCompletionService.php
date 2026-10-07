@@ -22,7 +22,7 @@ class AiCompletionService
 
     public function __construct()
     {
-        $this->groqKey = config('services.groq.key');
+        $this->groqKey = config('services.groq.key') ?: \App\Models\Setting::get('ai_api_key');
         $this->groqModel = config('services.groq.model', 'llama-3.3-70b-versatile');
         $this->geminiKey = config('services.gemini.key');
         $this->geminiModel = config('services.gemini.model', 'gemini-2.0-flash');
@@ -83,9 +83,11 @@ class AiCompletionService
                 return $this->fail('Groq: ' . $response->body());
             }
 
+            $content = trim((string) $response->json('choices.0.message.content', ''));
+            if ($content === '') return $this->fail('Groq returned an empty response.');
             return [
                 'success' => true,
-                'content' => $response->json('choices.0.message.content', ''),
+                'content' => $content,
                 'provider' => 'groq',
                 'finish_reason' => $response->json('choices.0.finish_reason'),
                 'error' => null,

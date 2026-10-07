@@ -27,11 +27,11 @@ class DocumentController extends Controller
         $validated = $request->validate([
             'label' => 'required|string|max:100',
             'category' => 'nullable|string|max:50',
-            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:3072',
         ]);
 
         $user = $request->user();
-        $path = $request->file('file')->store('documents', 'public');
+        $path = \App\Services\PrivateSupportStorage::disk()->putFile('private/student-documents', $request->file('file'));
 
         if (!empty($validated['category'])) {
             $existing = StudentDocument::where('user_id', $user->id)
@@ -40,12 +40,13 @@ class DocumentController extends Controller
 
             if ($existing) {
                 try {
-                    Storage::disk('public')->delete($existing->file_path);
+                    $existing->disk()->delete($existing->file_path);
                 } catch (\Throwable $e) {
                 }
                 $existing->update([
                     'label' => $validated['label'],
                     'file_path' => $path,
+                    'storage_disk' => 'support_private',
                     'status' => 'pending',
                     'admin_note' => null,
                 ]);
@@ -61,6 +62,7 @@ class DocumentController extends Controller
             'category' => $validated['category'] ?? null,
             'label' => $validated['label'],
             'file_path' => $path,
+                    'storage_disk' => 'support_private',
         ]);
 
         $this->refreshProfileCompletionAndReferral($user);
@@ -86,7 +88,7 @@ class DocumentController extends Controller
         abort_unless($document->user_id === $request->user()->id, 403);
 
         try {
-            Storage::disk('public')->delete($document->file_path);
+            $document->disk()->delete($document->file_path);
         } catch (\Throwable $e) {
         }
         $document->delete();

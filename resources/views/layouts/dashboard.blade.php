@@ -73,6 +73,11 @@
                     ['route' => 'dashboard.xp', 'is' => 'dashboard/xp*', 'label' => __('نقاطي'), 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
                 ];
 
+                if (\App\Models\SupportModuleSetting::options('finance')['enabled'] ?? false) {
+                    $navLinks[] = ['route' => 'support.funds.index', 'is' => 'financial-support*', 'label' => __('الدعم المالي'), 'icon' => 'M12 8v8m-4-4h8'];
+                    $navLinks[] = ['route' => 'dashboard.funds.index', 'is' => 'dashboard/fund-campaigns*', 'label' => __('حملاتي المالية'), 'icon' => 'M12 8v8m-4-4h8'];
+                }
+
                 // إخفاء رابط "الأوراق الرسمية" بالكامل من القائمة الجانبية لو الأدمن
                 // أوقف خدمة استخراج الأوراق من الإعدادات.
                 if (!\App\Models\Setting::get('document_service_enabled', true)) {
@@ -335,22 +340,12 @@
         };
     }
 
-    // نبضة XP لمكافأة وقت التصفح الفعلي بالموقع - كل 5 دقائق طالما الصفحة مرئية ونشطة
-    (function () {
-        function sendHeartbeat() {
-            if (document.visibilityState !== 'visible') return;
-            const token = document.querySelector('meta[name="csrf-token"]')?.content;
-            if (!token) return;
-            fetch('{{ route('dashboard.xp-heartbeat') }}', {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': token },
-            }).catch(() => {});
-        }
-        sendHeartbeat();
-        setInterval(sendHeartbeat, 5 * 60 * 1000);
-    })();
+
+
 </script>
 
 @include('layouts.partials._deferred-translations')
+@include('layouts.partials._active-usage')
+@include('layouts.partials._student-upload-limit')
 </body>
 </html>

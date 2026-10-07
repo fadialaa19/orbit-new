@@ -65,7 +65,7 @@ class ProfileController extends Controller
             'languages' => 'nullable|array',
             'languages.*.name' => 'nullable|string|max:50',
             'languages.*.level' => 'nullable|string|max:100',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:3072',
         ];
 
         $validated = $request->validate($rules);

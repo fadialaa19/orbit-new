@@ -61,6 +61,7 @@
                     {{ __('تسجيل الدخول') }}
                 </button>
             </form>
+            @auth('staff')<a href="{{ route('login') }}" class="block text-center mt-4">{{ __('صفحة الطلاب') }}</a>@endauth
         </div>
     </div>
 </body>

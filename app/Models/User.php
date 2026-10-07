@@ -15,6 +15,12 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
+    protected static function booted(): void
+    {
+        static::updating(function (User $user) {
+            if ($user->isDirty('phone')) $user->phone_verified_at = null;
+        });
+    }
     use ResolvesImageUrl, HasApiTokens;
 
     /**
@@ -152,6 +158,7 @@ protected $fillable = [
      * @var list<string>
      */
     protected $hidden = [
+        'finance_totp_secret', 'finance_totp_confirmed_at',
         'password',
         'remember_token',
         'verification_code_hash',
@@ -165,6 +172,10 @@ protected $fillable = [
     protected function casts(): array
     {
         return [
+            'finance_totp_secret' => 'encrypted',
+            'finance_totp_confirmed_at' => 'datetime',
+            'account_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'birthdate' => 'date',
@@ -197,12 +208,12 @@ protected $fillable = [
 
     public function scopeAdmins($query)
     {
-        return $query->whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin']);
+        return $query->whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin', 'admin']);
     }
 
     public function isAdmin(): bool
     {
-        return in_array($this->role, ['super_admin', 'scholarship_admin', 'support_admin'], true);
+        return in_array($this->role, ['super_admin', 'scholarship_admin', 'support_admin', 'admin'], true);
     }
 
     public function isSuperAdmin(): bool
@@ -258,14 +269,7 @@ protected $fillable = [
         $requiredDocKeys = ['passport', 'national_id', 'high_school_cert', 'birth_cert', 'cv'];
         $uploadedCategories = $this->documents()->pluck('category');
         $requiredDocsFilled = $uploadedCategories->intersect($requiredDocKeys)->unique()->count();
-        $completion += match ($requiredDocsFilled) {
-            0 => 0,
-            1 => 10,
-            2 => 20,
-            3 => 30,
-            4 => 40,
-            default => 51,
-        };
+        $completion += (int) round(($requiredDocsFilled / count($requiredDocKeys)) * 51);
 
         return min(100, $completion);
     }

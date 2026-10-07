@@ -4,6 +4,10 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use App\Models\Scholarship;
 use Illuminate\Support\Facades\Schedule;
+Schedule::command('orbit:support-reminders')->hourly()->withoutOverlapping();
+Schedule::command('orbit:backup-support --retention=30')->dailyAt('02:00')->withoutOverlapping()->onFailure(function () {
+    \App\Services\SupportNotices::managers('finance-settings', __('Backup failed'), __('Review the server backup log.'), route('admin.funds.operations'));
+});
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

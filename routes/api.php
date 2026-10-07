@@ -16,6 +16,7 @@ use App\Http\Controllers\CommunicationsController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DashboardApiController;
 use Illuminate\Support\Facades\Route;
+Route::get('/v1/documents/{document}/download', \App\Http\Controllers\StudentDocumentDownloadController::class)->middleware(['auth:sanctum', 'mobile.account.active'])->name('api.mobile.documents.download');
 
 Route::post('/admin/scholarships', [AdminScholarshipIngestController::class, 'store'])
     ->middleware(['scholarship.admin.api', 'throttle:20,1']);

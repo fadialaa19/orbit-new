@@ -23,7 +23,7 @@ class AdminCommunityController extends Controller
             'description' => 'nullable|string|max:1000',
             'type' => 'required|in:announcement,discussion',
             'icon' => 'nullable|string|max:10',
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image',
             'image_url' => 'nullable|url|max:500',
         ]);
 
@@ -44,7 +44,7 @@ class AdminCommunityController extends Controller
             'description' => 'nullable|string|max:1000',
             'type' => 'required|in:announcement,discussion',
             'icon' => 'nullable|string|max:10',
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image',
             'image_url' => 'nullable|url|max:500',
         ]);
 

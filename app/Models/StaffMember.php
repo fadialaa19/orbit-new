@@ -141,6 +141,10 @@ class StaffMember extends Authenticatable
 
     public function isManager(): bool
     {
+        if ($this->linked_admin_user_id) {
+            $admin = $this->linkedAdmin;
+            return $admin && $admin->status === 'active' && ($admin->isSuperAdmin() || in_array('staff-tasks-manage', $admin->permissions ?? [], true));
+        }
         return $this->staff_role === 'manager';
     }
 

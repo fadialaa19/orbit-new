@@ -25,6 +25,11 @@ class AdminAdminController extends Controller
         'students-documents', 'applications', 'support', 'communities', 'official-documents',
         'announcements', 'meets', 'contacts', 'xp', 'xp-requests', 'service-tickets', 'archive-manage', 'staff-accounts', 'export-reports', 'admins',
         'financial-reports',
+        'scholarships-delete', 'scholarships-process', 'ai-manage', 'project-support', 'financial-support', 'project-review', 'project-export',
+        'finance-review', 'finance-approve', 'finance-second-approve', 'finance-refund', 'finance-allocate', 'finance-evidence', 'finance-payments', 'finance-holds', 'finance-campaigns', 'finance-settings',
+        'finance-spend', 'finance-impact', 'finance-publish-impact', 'finance-reconcile', 'finance-pledges', 'finance-matching', 'finance-reports',
+        'staff-tasks-manage',
+        'finance-donors', 'finance-audit', 'finance-receipts',
     ];
 
     private function isProtectedFromOthers(User $admin): bool
@@ -91,15 +96,17 @@ class AdminAdminController extends Controller
 
     public function store(Request $request)
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403);
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6',
             'role' => 'required|in:super_admin,scholarship_admin,support_admin,custom',
             'permissions' => 'nullable|array',
+            'permissions.*' => ['string', \Illuminate\Validation\Rule::in(self::ALL_PERMISSIONS)],
             'job_title' => 'nullable|string|max:255',
             'team_bio' => 'nullable|string|max:1000',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
             'instagram_url' => 'nullable|url|max:500',
             'facebook_url' => 'nullable|url|max:500',
             'telegram_url' => 'nullable|url|max:500',
@@ -153,16 +160,21 @@ class AdminAdminController extends Controller
 
     public function update(Request $request, $id)
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403);
         // ✅ تصحيح: تم تغييرها من Admin::findOrFail إلى User::findOrFail
         $admin = User::findOrFail($id);
+        abort_unless($admin->isAdmin(), 404);
 
         if ($this->isProtectedFromOthers($admin)) {
             return redirect()->back()->with('error', __('هذا الحساب محمي - لا يمكن لأي مدير آخر تعديله أو تغيير صلاحياته أو حالته.'));
         }
 
         // إذا كان الطلب فقط لتغيير الحالة (Active/Inactive) من الجدول
-        if ($request->has('status') && $request->count() == 5) { 
+        if ($request->has('status') && !$request->has('name')) {
+            $request->validate(['status' => 'required|in:active,inactive']);
+            abort_if($admin->id === auth()->id() && $request->status !== 'active', 422, 'لا يمكنك تعطيل حسابك الحالي.');
             $admin->update(['status' => $request->status]);
+            StaffMember::where('linked_admin_user_id', $admin->id)->update(['status' => $request->status]);
             return redirect()->back()->with('success', __('تم تغيير حالة المدير بنجاح'));
         }
 
@@ -172,10 +184,11 @@ class AdminAdminController extends Controller
             'email' => 'required|string|email|max:255|unique:users,email,'.$id,
             'role' => 'required|in:super_admin,scholarship_admin,support_admin,custom',
             'permissions' => 'nullable|array',
+            'permissions.*' => ['string', \Illuminate\Validation\Rule::in(self::ALL_PERMISSIONS)],
             'password' => 'nullable|string|min:6',
             'job_title' => 'nullable|string|max:255',
             'team_bio' => 'nullable|string|max:1000',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
             'instagram_url' => 'nullable|url|max:500',
             'facebook_url' => 'nullable|url|max:500',
             'telegram_url' => 'nullable|url|max:500',
@@ -227,6 +240,8 @@ class AdminAdminController extends Controller
 
     public function destroy(User $admin)
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403);
+        abort_unless($admin->isAdmin(), 404);
         if (auth()->id() === $admin->id) {
             return redirect()->back()->with('error', __('لا يمكنك حذف حسابك الشخصي!'));
         }
@@ -235,6 +250,7 @@ class AdminAdminController extends Controller
             return redirect()->back()->with('error', __('هذا الحساب محمي - لا يمكن لأي مدير آخر حذفه.'));
         }
 
+        StaffMember::where('linked_admin_user_id', $admin->id)->update(['status' => 'inactive']);
         $admin->delete();
         return redirect()->back()->with('success', __('تم حذف المدير بنجاح'));
     }

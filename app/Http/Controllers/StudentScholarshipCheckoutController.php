@@ -108,7 +108,7 @@ class StudentScholarshipCheckoutController extends Controller
             'transaction_id' => 'required|string|max:120',
             'bank_name' => 'required|string|max:120',
             'transfer_from' => 'required|string|max:120',
-            'receipt_image' => 'nullable|image|max:5120',
+            'receipt_image' => 'nullable|image|max:3072',
             'admin_notes' => 'nullable|string|max:1000',
         ]);
 

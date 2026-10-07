@@ -17,7 +17,7 @@ class AdminXpController extends Controller
 
         $students = User::where('role', 'student')
             ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%");
+                $q->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")->orWhere('id', preg_replace('/^ORB-?/i', '', $search));
             }))
             ->orderByDesc('xp')
             ->paginate(15)
@@ -43,5 +43,15 @@ class AdminXpController extends Controller
         $xpService->award($student, (int) $validated['amount'], $validated['reason'], Auth::user());
 
         return back()->with('success', __('تم تعديل رصيد نقاط الطالب بنجاح'));
+    }
+
+    public function settings(Request $request)
+    {
+        $data = $request->validate([
+            'xp_interval_seconds' => 'required|integer|min:60|max:2592000',
+            'xp_interval_reward' => 'required|integer|min:0|max:100000',
+        ]);
+        foreach ($data as $key => $value) \App\Models\Setting::set($key, $value);
+        return back()->with('success', __('تم حفظ إعدادات النقاط'));
     }
 }

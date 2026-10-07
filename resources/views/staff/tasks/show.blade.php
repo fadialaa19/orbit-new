@@ -4,6 +4,21 @@
 @section('breadcrumb', __('تفاصيل المهمة'))
 
 @section('content')
+@if($task->student_id && (int)$task->assigned_to === (int)auth('staff')->id() && $task->status !== 'approved')
+<a href="{{ route('staff.tasks.student.show', $task) }}" class="block p-4 text-orange-500 font-bold">{{ __('بيانات الطالب للمهمة') }} #{{ $task->student_id }}</a>
+@endif
+@auth('web')
+@if(auth('web')->user()->isSuperAdmin())
+<form action="{{ route('admin.tasks.student.grant', $task) }}" method="POST" class="p-6 border rounded-2xl bg-white space-y-3">
+    @csrf
+    <label>{{ __('رقم الطالب المرتبط بالمهمة') }}<input type="number" min="1" name="student_id" value="{{ $task->student_id }}" class="border rounded-xl p-3"></label>
+    <label><input type="checkbox" name="can_edit_student" @checked($task->can_edit_student)> {{ __('تعديل بيانات الطالب') }}</label>
+    <label><input type="checkbox" name="can_upload_student_documents" @checked($task->can_upload_student_documents)> {{ __('إضافة مستندات الطالب') }}</label>
+    <button class="bg-orange-500 text-white p-3 rounded-xl">{{ __('حفظ صلاحيات المهمة') }}</button>
+</form>
+@endif
+@endauth
+
 <div class="max-w-3xl mx-auto space-y-6" x-data="{ preview: null }">
     @php
         $member = auth()->guard('staff')->user();

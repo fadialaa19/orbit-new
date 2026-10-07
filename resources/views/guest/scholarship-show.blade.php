@@ -210,7 +210,9 @@
                 <button @click="activeTab = 'conditions'" :class="activeTab === 'conditions' ? 'pb-4 border-b-2 border-orange-500 text-orange-500 font-black text-sm' : 'pb-4 text-slate-400 dark:text-navy-300 font-bold text-sm hover:text-slate-600 dark:hover:text-navy-100 transition'" class="cursor-pointer">{{ __('الشروط') }}</button>
                 <button @click="activeTab = 'documents'" :class="activeTab === 'documents' ? 'pb-4 border-b-2 border-orange-500 text-orange-500 font-black text-sm' : 'pb-4 text-slate-400 dark:text-navy-300 font-bold text-sm hover:text-slate-600 dark:hover:text-navy-100 transition'" class="cursor-pointer">{{ __('المستندات') }}</button>
                 <button @click="activeTab = 'features'" :class="activeTab === 'features' ? 'pb-4 border-b-2 border-orange-500 text-orange-500 font-black text-sm' : 'pb-4 text-slate-400 dark:text-navy-300 font-bold text-sm hover:text-slate-600 dark:hover:text-navy-100 transition'" class="cursor-pointer">{{ __('المميزات') }}</button>
+@if($scholarship->process_enabled)
                 <button @click="activeTab = 'application_process'" :class="activeTab === 'application_process' ? 'pb-4 border-b-2 border-orange-500 text-orange-500 font-black text-sm' : 'pb-4 text-slate-400 dark:text-navy-300 font-bold text-sm hover:text-slate-600 dark:hover:text-navy-100 transition'" class="cursor-pointer">{{ __('آلية التقديم') }}</button>
+@endif
             </div>
 
             <div class="space-y-6" x-cloak>
@@ -297,7 +299,9 @@
                             <h3 class="text-xl font-black text-slate-800 dark:text-navy-100">{{ __('آلية التقديم') }}</h3>
                         </div>
                         <div class="rich-text-content prose prose-slate max-w-none text-slate-600 dark:text-navy-300 font-medium leading-relaxed">
-                            @if($scholarship->application_process)
+                            @if(!$scholarship->canReadApplicationProcess())
+                                @include('scholarships.process-access')
+                            @elseif($scholarship->application_process)
                                 {!! $scholarship->localized('application_process') !!}
                             @else
                                 <p class="text-slate-400 italic">{{ __('آلية التقديم ستُحدد قريباً من قبل الإدارة') }}</p>

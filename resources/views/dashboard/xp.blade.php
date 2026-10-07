@@ -83,7 +83,7 @@
                 <div class="bg-slate-50 dark:bg-navy-900 rounded-3xl p-6 border border-slate-100 dark:border-navy-700">
                     <span class="w-12 h-12 rounded-2xl bg-gold-100 text-gold-600 flex items-center justify-center text-xl mb-4">🤝</span>
                     <p class="font-black text-slate-800 dark:text-navy-100 mb-2">{{ __('+25 XP لكل دعوة ناجحة') }}</p>
-                    <p class="text-xs font-bold text-slate-500 dark:text-navy-300 leading-relaxed">{{ __('لما تدعو صديق ويسجل من رابطك، بتاخد 25 نقطة - بس بعد ما يكمّل صديقك 50% من ملفه الشخصي (اسمه، بياناته، مستنداته)، مش لمجرد إنه سجّل. هيك منضمن إنه الدعوة حقيقية ومش حساب فاضي.') }}</p>
+                    <p class="text-xs font-bold text-slate-500 dark:text-navy-300 leading-relaxed">{{ __('لما تدعو صديق ويسجل من رابطك، بتاخد 25 نقطة - بس بعد ما يكمّل صديقك 100% من ملفه الشخصي (اسمه، بياناته، مستنداته)، مش لمجرد إنه سجّل. هيك منضمن إنه الدعوة حقيقية ومش حساب فاضي.') }}</p>
                 </div>
                 <div class="bg-slate-50 dark:bg-navy-900 rounded-3xl p-6 border border-slate-100 dark:border-navy-700">
                     <span class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mb-4">⏱️</span>

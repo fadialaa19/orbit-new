@@ -11,7 +11,7 @@ class AnnouncementRichTextUploadController
     public function uploadImage(Request $request)
     {
         $request->validate([
-            'image' => 'required|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
+            'image' => 'required|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
         ], [
             'image.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
         ]);

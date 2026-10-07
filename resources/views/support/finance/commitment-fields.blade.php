@@ -1,0 +1,2 @@
+<select name="campaign_id" required class="border rounded-xl p-3">@foreach($campaigns as $campaign)<option value="{{ $campaign->id }}">{{ $campaign->title }} · {{ $campaign->currency }}</option>@endforeach</select>
+<select name="donor_id" required class="border rounded-xl p-3">@foreach($donors as $donor)<option value="{{ $donor->id }}">{{ $donor->name }} · {{ $donor->reference }}</option>@endforeach</select>

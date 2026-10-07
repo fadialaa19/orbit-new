@@ -21,6 +21,7 @@ class AdminStaffController extends Controller
 
     public function store(Request $request)
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:staff_members,email',
@@ -50,6 +51,7 @@ class AdminStaffController extends Controller
 
     public function update(Request $request, StaffMember $staff)
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:staff_members,email,' . $staff->id,
@@ -85,6 +87,7 @@ class AdminStaffController extends Controller
 
     public function destroy(StaffMember $staff)
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403);
         $staff->delete();
 
         return redirect()->route('admin.staff.index')->with('success', __('تم حذف الموظف بنجاح'));

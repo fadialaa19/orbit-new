@@ -96,7 +96,7 @@ class AdminFinanceController extends Controller
             'recipient' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:2000',
             'occurred_at' => 'required|date',
-            'attachment' => 'nullable|file|max:10240|mimes:pdf,jpg,jpeg,png,webp',
+            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp',
         ]);
 
         $validated['currency'] = 'ILS';
@@ -134,7 +134,7 @@ class AdminFinanceController extends Controller
             'recipient' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:2000',
             'occurred_at' => 'required|date',
-            'attachment' => 'nullable|file|max:10240|mimes:pdf,jpg,jpeg,png,webp',
+            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp',
         ]);
 
         $validated['currency'] = 'ILS';

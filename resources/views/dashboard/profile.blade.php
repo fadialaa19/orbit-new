@@ -5,6 +5,7 @@
 @section('header_search', '')
 
 @section('content')
+@include('dashboard.partials.verification')
 <div class="bg-slate-50 dark:bg-navy-900 min-h-screen py-8 px-4 md:px-10" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" x-data="profileData()" x-init="initProfile()">
     <div class="max-w-6xl mx-auto">
 
@@ -613,6 +614,7 @@ function profileData() {
         async uploadCategoryDocument(category, label, event) {
             const file = event.target.files[0];
             if (!file) return;
+            if (file.size > 3 * 1024 * 1024) { event.target.value = ''; this.showToast('error', {{ Js::from(__('لا يمكن رفع ملف أكبر من 3 ميغا.')) }}); return; }
             const formData = new FormData();
             formData.append('label', label);
             formData.append('category', category);
@@ -650,11 +652,12 @@ function profileData() {
 
         async submitDocumentForm(url, formData) {
             try {
-                await fetch(url, {
+                const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                     body: formData,
                 });
+                if (!response.ok) { this.showToast('error', {{ Js::from(__('تعذر رفع المستند. تأكد من النوع وأن الحجم لا يتجاوز 3 ميغا.')) }}); return; }
                 window.location.reload();
             } catch (e) {
                 this.showToast('error', {{ Js::from(__('حدث خطأ، حاول مرة أخرى')) }});
@@ -685,17 +688,6 @@ function profileData() {
             if (pct >= 70) return '⭐ ' + {{ Js::from(__('جيد جداً')) }};
             if (pct >= 50) return '👍 ' + {{ Js::from(__('جيد')) }};
             return '📈 ' + {{ Js::from(__('تحتاج تحسين')) }};
-        },
-
-        calculateProgressBoost() {
-            let boost = 0;
-            // Simple form fill detection
-            const filledFields = document.querySelectorAll('input:not([readonly])[value]:not([value=""])').length;
-            boost += Math.min(filledFields * 2, 20);
-            // Documents
-            const requiredKeys = this.requiredCategories.map(c => c.key);
-            boost += this.documents.filter(d => requiredKeys.includes(d.category)).length * 3;
-            return boost;
         },
 
         updateCompletionOnInput() {

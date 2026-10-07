@@ -91,7 +91,7 @@ class AdminXpRedemptionController extends Controller
             'xp_cost' => 'required|integer|min:1|max:1000000',
             'icon' => 'nullable|string|max:10',
             'icon_image_url' => 'nullable|url|max:2000',
-            'icon_image_file' => 'nullable|image|max:2048',
+            'icon_image_file' => 'nullable|image',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
@@ -117,7 +117,7 @@ class AdminXpRedemptionController extends Controller
             'xp_cost' => 'required|integer|min:1|max:1000000',
             'icon' => 'nullable|string|max:10',
             'icon_image_url' => 'nullable|url|max:2000',
-            'icon_image_file' => 'nullable|image|max:2048',
+            'icon_image_file' => 'nullable|image',
             'remove_icon_image' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
         ]);
@@ -179,7 +179,7 @@ class AdminXpRedemptionController extends Controller
 
         $validated = $request->validate([
             'message_text' => 'nullable|string|max:2000',
-            'file' => 'nullable|file|max:8192',
+            'file' => 'nullable|file',
         ]);
 
         if (empty($validated['message_text']) && !$request->hasFile('file')) {

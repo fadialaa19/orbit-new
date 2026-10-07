@@ -46,7 +46,7 @@ class AdminServiceTicketController extends Controller
             'title' => 'required|string|max:255',
             'student_site_id' => 'required|string|max:50',
             'service_price' => 'nullable|integer|min:0|max:1000000',
-            'student_data_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp,zip|max:8192',
+            'student_data_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp,zip',
             'extra_link' => 'nullable|url|max:500',
             'admin_notes' => 'nullable|string|max:5000',
             'deadline_at' => 'nullable|date',

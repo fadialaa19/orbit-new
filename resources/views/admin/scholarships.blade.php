@@ -89,7 +89,7 @@
                                     <div class="w-10 h-10 rounded-xl bg-gold-100 text-gold-500 font-black flex items-center justify-center text-xs">🎓</div>
                                 @endif
                                 <div>
-                                    <div class="font-black text-slate-800 text-sm">{{ $item->title_ar }}</div>
+                                    <div class="font-black text-slate-800 text-sm">{{ $item->title_ar }}</div><p class="text-xs text-slate-500">{{ __('نشر بواسطة') }}: {{ $item->creator?->name ?? __('غير مسجل') }}</p>
                                     <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ $item->university }}</div>
                                 </div>
                             </div>
@@ -120,11 +120,16 @@
                                 </button>
                                 <a href="{{ route('admin.scholarships.show', $item) }}" class="p-2 bg-slate-50 hover:bg-navy-100 hover:text-navy-700 text-slate-400 rounded-xl border transition-all" title="{{ __('عرض التفاصيل الكاملة') }}">👁️</a>
                                 @if($canEditScholarships)
+                                @if(auth()->user()->isSuperAdmin() || in_array('scholarships-process', auth()->user()->permissions ?? []))
+                                    <a href="{{ route('admin.scholarships.process.index', $item) }}" class="p-2 border rounded-xl" title="{{ __('آلية التقديم') }}">🔐</a>
+                                @endif
                                 <a href="{{ route('admin.scholarships.edit', $item) }}" class="p-2 bg-slate-50 hover:bg-gold-100 hover:text-gold-600 text-slate-400 rounded-xl border transition-all">✏️</a>
+                                @if(auth()->user()->isSuperAdmin() || in_array('scholarships-delete', auth()->user()->permissions ?? []))
                                 <form action="{{ route('admin.scholarships.destroy', $item) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذه المنحة نهائياً؟')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="p-2 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 text-slate-400 rounded-xl border transition-all">🗑️</button>
                                 </form>
+                                @endif
                                 @endif
                             </div>
                         </td>
@@ -306,13 +311,15 @@
                             <div class="editor-container"><div id="features_editor" class="quill-editor"></div></div>
                         </div>
 
-                        <div class="word-editor-card space-y-2">
+                        @if(auth()->user()->isSuperAdmin() || in_array('scholarships-process', auth()->user()->permissions ?? []))
+<div class="word-editor-card space-y-2">
                             <label class="text-xs font-black text-slate-700 flex items-center gap-2">
                                 <span class="p-1.5 bg-emerald-50 text-emerald-500 rounded-lg text-xs">🧭</span> {{ __('آلية التقديم على المنحة خطوة بخطوة') }}
                             </label>
                             <input type="hidden" name="application_process" id="application_process_input">
                             <div class="editor-container"><div id="application_process_editor" class="quill-editor"></div></div>
                         </div>
+@endif
                     </div>
                 </div>
 

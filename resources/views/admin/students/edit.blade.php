@@ -66,8 +66,8 @@
                         <label class="block text-slate-500 font-bold mb-2 text-sm">{{ __('الجنس') }}</label>
                         <select name="gender" class="w-full bg-slate-50 border-0 rounded-2xl p-4 text-slate-700 font-bold focus:ring-2 focus:ring-gold-500">
                             <option value="">{{ __('غير محدد') }}</option>
-                            <option value="male" @selected(old('gender', $student->{{ __('gender) === \'male\')>ذكر') }}</option>
-                            <option value="female" @selected(old('gender', $student->{{ __('gender) === \'female\')>أنثى') }}</option>
+                            <option value="male" @selected(old('gender', $student->gender) === 'male')>{{ __('ذكر') }}</option>
+                            <option value="female" @selected(old('gender', $student->gender) === 'female')>{{ __('أنثى') }}</option>
                         </select>
                     </div>
                     <div>

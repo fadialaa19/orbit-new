@@ -65,7 +65,7 @@ class StaffArchiveController extends Controller
             'title' => 'required|string|max:255',
             'category_id' => 'required|exists:archive_categories,id',
             'staff_member_id' => 'required|exists:staff_members,id',
-            'file' => 'nullable|file|max:10240',
+            'file' => 'nullable|file',
             'external_link' => 'nullable|url|max:1000',
             'worked_at' => 'nullable|date',
             'rating' => 'nullable|integer|min:1|max:5',
@@ -148,7 +148,7 @@ class StaffArchiveController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:archive_categories,name',
             'description' => 'nullable|string|max:1000',
-            'cover_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,avif|max:4096',
+            'cover_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,avif',
         ]);
 
         $coverPath = $request->hasFile('cover_image')
@@ -173,7 +173,7 @@ class StaffArchiveController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:archive_categories,name,' . $category->id,
             'description' => 'nullable|string|max:1000',
-            'cover_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,avif|max:4096',
+            'cover_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,avif',
         ]);
 
         if ($request->hasFile('cover_image')) {

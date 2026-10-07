@@ -33,7 +33,7 @@ class AdminProfileController extends Controller
             'email' => 'required|email|max:255|unique:users,email,' . $admin->id,
             'job_title' => 'nullable|string|max:255',
             'team_bio' => 'nullable|string|max:1000',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
             'instagram_url' => 'nullable|url|max:500',
             'facebook_url' => 'nullable|url|max:500',
             'telegram_url' => 'nullable|url|max:500',

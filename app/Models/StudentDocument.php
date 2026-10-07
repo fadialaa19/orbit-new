@@ -11,6 +11,7 @@ class StudentDocument extends Model
         'category',
         'label',
         'file_path',
+        'storage_disk',
         'status',
         'admin_note',
     ];
@@ -22,6 +23,8 @@ class StudentDocument extends Model
 
     public function getUrlAttribute(): string
     {
-        return \Storage::disk('public')->url($this->file_path);
+        return route(request()->is('api/*') ? 'api.mobile.documents.download' : 'student-documents.download', $this);
     }
+
+    public function disk() { return $this->storage_disk === 'support_private' ? \App\Services\PrivateSupportStorage::disk() : \Storage::disk('public'); }
 }

@@ -196,28 +196,10 @@ class StudentDashboardController extends Controller
      * الفارق الزمني الحقيقي بين آخر نبضة والآن (ومحدود بحد أقصى) بدل الثقة بقيمة
      * ثابتة من العميل، لمنع تلاعب أي طالب بإرسال طلبات متكررة بسرعة لتضخيم النقاط.
      */
-    public function xpHeartbeat(\App\Services\XpService $xpService)
+    public function xpHeartbeat(Request $request, \App\Services\XpService $xpService)
     {
-        $user = Auth::user();
-        $now = now();
-
-        $elapsed = $user->xp_last_heartbeat_at
-            ? min((int) $now->diffInSeconds($user->xp_last_heartbeat_at, true), 400)
-            : 0;
-
-        $user->xp_active_seconds = max(0, (int) $user->xp_active_seconds + $elapsed);
-        $user->total_time_spent_seconds = (int) $user->total_time_spent_seconds + $elapsed;
-        $user->xp_last_heartbeat_at = $now;
-
-        $hoursEarned = intdiv($user->xp_active_seconds, 3600);
-        if ($hoursEarned > 0) {
-            $user->xp_active_seconds -= $hoursEarned * 3600;
-        }
-        $user->save();
-
-        if ($hoursEarned > 0) {
-            $xpService->award($user, $hoursEarned * 25, 'time on site');
-        }
+        $request->validate(['active' => 'sometimes|boolean']);
+        $user = $xpService->heartbeat(Auth::user(), $request->boolean('active', true));
 
         return response()->json(['success' => true, 'total_time_spent_seconds' => $user->total_time_spent_seconds]);
     }
@@ -312,7 +294,7 @@ class StudentDashboardController extends Controller
 
         $validated = $request->validate([
             'message_text' => 'nullable|string|max:2000',
-            'file' => 'nullable|file|max:8192',
+            'file' => 'nullable|file|max:3072',
         ]);
 
         if (empty($validated['message_text']) && !$request->hasFile('file')) {
@@ -389,10 +371,10 @@ class StudentDashboardController extends Controller
         $validated = $request->validate([
             'label' => 'required|string|max:100',
             'category' => 'nullable|string|max:50',
-            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:3072',
         ]);
 
-        $path = $request->file('file')->store('documents', 'public');
+        $path = \App\Services\PrivateSupportStorage::disk()->putFile('private/student-documents', $request->file('file'));
 
         if (!empty($validated['category'])) {
             $existing = StudentDocument::where('user_id', Auth::id())
@@ -401,12 +383,13 @@ class StudentDashboardController extends Controller
 
             if ($existing) {
                 try {
-                    Storage::disk('public')->delete($existing->file_path);
+                    $existing->disk()->delete($existing->file_path);
                 } catch (\Throwable $e) {
                 }
                 $existing->update([
                     'label' => $validated['label'],
                     'file_path' => $path,
+                    'storage_disk' => 'support_private',
                     'status' => 'pending',
                     'admin_note' => null,
                 ]);
@@ -422,6 +405,7 @@ class StudentDashboardController extends Controller
             'category' => $validated['category'] ?? null,
             'label' => $validated['label'],
             'file_path' => $path,
+                    'storage_disk' => 'support_private',
         ]);
 
         $this->refreshProfileCompletionAndReferral();
@@ -460,7 +444,7 @@ class StudentDashboardController extends Controller
         abort_unless($document->user_id === Auth::id(), 403);
 
         try {
-            Storage::disk('public')->delete($document->file_path);
+            $document->disk()->delete($document->file_path);
         } catch (\Throwable $e) {
         }
         $document->delete();
@@ -508,7 +492,7 @@ class StudentDashboardController extends Controller
             'languages' => 'nullable|array',
             'languages.*.name' => 'nullable|string|max:50',
             'languages.*.level' => 'nullable|string|max:100',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:3072',
         ];
 
         $validated = $request->validate($rules);
@@ -563,7 +547,7 @@ class StudentDashboardController extends Controller
         if ($formType === 'profile') {
             $request->validate([
                 'name' => 'required|string|max:255',
-                'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+                'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:3072',
                 'current_password' => 'nullable|required_with:new_password|string',
                 'new_password' => 'nullable|string|min:8|confirmed',
             ]);
@@ -668,54 +652,6 @@ class StudentDashboardController extends Controller
         abort_unless(\App\Models\Setting::get('communities_enabled', true), 404);
 
         return view('dashboard.community');
-    }
-
-    public function documentRequests()
-    {
-        $serviceEnabled = \App\Models\Setting::get('document_service_enabled', true);
-        $documents = $serviceEnabled ? \App\Models\OfficialDocument::active()->ordered()->get() : collect();
-
-        // نميّز تذاكر طلب المستندات عن باقي تذاكر الدعم الفني بادئة ثابتة بالعنوان
-        $myRequests = SupportTicket::where('user_id', Auth::id())
-            ->where('subject', 'like', '📄 طلب استخراج مستند:%')
-            ->latest()
-            ->get();
-
-        return view('dashboard.document-requests', compact('documents', 'myRequests', 'serviceEnabled'));
-    }
-
-    public function submitDocumentRequest(Request $request)
-    {
-        if (!\App\Models\Setting::get('document_service_enabled', true)) {
-            return redirect()->route('dashboard.document-requests')
-                ->with('error', __('خدمة استخراج الأوراق متوقفة مؤقتاً حالياً.'));
-        }
-
-        $activeTitles = \App\Models\OfficialDocument::active()->pluck('title')->toArray();
-
-        $request->validate([
-            'document_type' => 'required|string|in:' . implode(',', $activeTitles),
-            'notes' => 'nullable|string|max:1000',
-        ]);
-
-        $user = Auth::user();
-        $ticket = SupportTicket::create([
-            'user_id' => $user->id,
-            'subject' => '📄 طلب استخراج مستند: ' . $request->document_type,
-            'priority' => 'medium',
-            'status' => 'pending',
-            'ai_summary' => "طلب الطالب {$user->name} استخراج مستند رسمي: {$request->document_type}."
-                . ($request->filled('notes') ? "\n\nملاحظات إضافية من الطالب:\n{$request->notes}" : ''),
-        ]);
-
-        try {
-            User::admins()->get()->each->notify(new \App\Notifications\NewTicketNotification($ticket));
-        } catch (\Exception $e) {
-            \Log::warning('Failed to notify admins of document request: ' . $e->getMessage());
-        }
-
-        return redirect()->route('dashboard.document-requests')
-            ->with('success', __('تم إرسال طلبك بنجاح! فريقنا رح يتواصل معك قريباً عبر مركز التواصل.'));
     }
 
     public function storeTestimonial(Request $request)

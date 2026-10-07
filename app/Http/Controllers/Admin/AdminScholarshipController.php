@@ -20,7 +20,7 @@ class AdminScholarshipController extends Controller
             ->where('deadline', '<', now()->startOfDay())
             ->update(['status' => 'closed']);
 
-        $query = Scholarship::orderBy('priority')->latest();
+        $query = Scholarship::with('creator')->orderBy('priority')->latest();
 
         if (filled($search)) {
             $query->where(function ($q) use ($search) {
@@ -89,11 +89,11 @@ class AdminScholarshipController extends Controller
         'application_url' => 'nullable|url|max:500',
         'apply_via_us_link' => 'nullable|url|max:500',
         'price' => 'nullable|numeric|min:0|max:99999999.99',
-        'main_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
-        'main_image_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
-        'main_image_mobile' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
-        'main_image_mobile_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
-        'logo_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:4096',
+        'main_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
+        'main_image_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
+        'main_image_mobile' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
+        'main_image_mobile_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
+        'logo_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
         'main_image_url' => 'nullable|url|max:500',
         'main_image_mobile_url' => 'nullable|url|max:500',
         'logo_image_url' => 'nullable|url|max:500',
@@ -107,7 +107,10 @@ class AdminScholarshipController extends Controller
         'logo_image.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
     ]);
 
-    $data = $request->all();
+    $data = $request->except(['created_by', 'process_enabled', 'process_price', 'process_locked_message']);
+    if (!auth()->user()->isSuperAdmin() && !in_array('scholarships-process', auth()->user()->permissions ?? [], true)) {
+        unset($data['application_process']);
+    }
 
     // منحة ممكن تشمل أكثر من مرحلة دراسية - category المفرد بيبقى أول
     // عنصر من القائمة فقط لتوافق أي كود قديم لسا بيقرأه مباشرة.
@@ -177,7 +180,7 @@ class AdminScholarshipController extends Controller
         // منحة جديدة تاخد آخر أولوية (آخر الصف) تلقائياً، عشان ما تقفز
         // فوق منح موجودة أصلاً بدون قصد.
         $nextPriority = (int) Scholarship::max('priority') + 1;
-        Scholarship::create(array_merge($data, ['status' => 'active', 'priority' => $nextPriority]));
+        Scholarship::create(array_merge($data, ['status' => 'active', 'priority' => $nextPriority, 'created_by' => auth()->id()]));
     } catch (\Throwable $e) {
         Log::error('Failed to create scholarship: ' . $e->getMessage());
         return redirect()->back()->withInput()->withErrors([
@@ -254,11 +257,11 @@ public function update(Request $request, Scholarship $scholarship)
         'apply_via_us_link' => 'nullable|url|max:500',
         'price' => 'nullable|numeric|min:0|max:99999999.99',
         'status' => 'required|in:active,closed',
-        'main_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
-        'main_image_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
-        'main_image_mobile' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
-        'main_image_mobile_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:8192',
-        'logo_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif|max:4096',
+        'main_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
+        'main_image_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
+        'main_image_mobile' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
+        'main_image_mobile_en' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
+        'logo_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,bmp,webp,svg,avif',
         'main_image_url' => 'nullable|url|max:500',
         'main_image_mobile_url' => 'nullable|url|max:500',
         'logo_image_url' => 'nullable|url|max:500',
@@ -272,7 +275,10 @@ public function update(Request $request, Scholarship $scholarship)
         'logo_image.mimes' => 'صيغة هذه الصورة غير مدعومة (مثلاً HEIC من آيفون). حوّلها إلى JPEG أو PNG أو WebP أولاً ثم أعد رفعها.',
     ]);
 
-    $data = $request->all();
+    $data = $request->except(['created_by', 'process_enabled', 'process_price', 'process_locked_message']);
+    if (!auth()->user()->isSuperAdmin() && !in_array('scholarships-process', auth()->user()->permissions ?? [], true)) {
+        unset($data['application_process']);
+    }
 
     // منحة ممكن تشمل أكثر من مرحلة دراسية - category المفرد بيبقى أول
     // عنصر من القائمة فقط لتوافق أي كود قديم لسا بيقرأه مباشرة.
@@ -357,6 +363,7 @@ public function update(Request $request, Scholarship $scholarship)
 }
     public function destroy(Scholarship $scholarship)
     {
+        abort_unless(auth()->user()->isSuperAdmin() || in_array('scholarships-delete', auth()->user()->permissions ?? [], true), 403);
         $scholarship->delete();
         return redirect()->route('admin.scholarships.index')->with('success', __('تم حذف المنحة بنجاح!'));
     }
@@ -369,6 +376,7 @@ public function update(Request $request, Scholarship $scholarship)
 
     public function deleteExpired()
     {
+        abort_unless(auth()->user()->isSuperAdmin() || in_array('scholarships-delete', auth()->user()->permissions ?? [], true), 403);
         $expired = Scholarship::whereNotNull('deadline')->where('deadline', '<', now()->startOfDay())->get();
         $count = $expired->count();
         foreach ($expired as $scholarship) $scholarship->delete();
@@ -383,12 +391,14 @@ public function update(Request $request, Scholarship $scholarship)
 
     public function forceDelete($id)
     {
+        abort_unless(auth()->user()->isSuperAdmin() || in_array('scholarships-delete', auth()->user()->permissions ?? [], true), 403);
         Scholarship::onlyTrashed()->findOrFail($id)->forceDelete();
         return back()->with('success', __('تم حذف المنحة نهائيًا'));
     }
 
     public function emptyTrash()
     {
+        abort_unless(auth()->user()->isSuperAdmin() || in_array('scholarships-delete', auth()->user()->permissions ?? [], true), 403);
         $count = Scholarship::onlyTrashed()->count();
         Scholarship::onlyTrashed()->forceDelete();
         return back()->with('success', "تم حذف {$count} منحة نهائيًا من السلة");

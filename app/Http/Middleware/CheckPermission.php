@@ -17,6 +17,8 @@ class CheckPermission
         }
 
         // 2. إذا كان مدير عام (super_admin) يمر تلقائياً بدون فحص
+        abort_unless($user->isAdmin() && $user->status === 'active', 403);
+
         if ($user->role === 'super_admin') {
             return $next($request);
         }

@@ -36,8 +36,8 @@ class AuthController extends Controller
             Log::info('User logged in: ' . Auth::user()->email);
 
             $user = Auth::user();
-            if (in_array($user->role, ['super_admin', 'scholarship_admin', 'support_admin'])) {
-                return redirect('/admin/dashboard');
+            if ($user->isAdmin()) {
+                return redirect()->route('admin.entry');
             }
             
             return redirect()->intended('/dashboard/student');

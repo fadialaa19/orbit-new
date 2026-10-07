@@ -109,7 +109,7 @@ class ChatController extends Controller
 
         $request->validate([
             'message' => 'required|string|max:2000',
-            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png,gif|max:5120',
+            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png,gif' . (auth()->user()->isAdmin() ? '' : '|max:3072'),
         ]);
 
         $filePath = null;

@@ -8,7 +8,7 @@
 
 @section('content')
 <div class="bg-slate-50/70 dark:bg-navy-950 min-h-screen py-10 px-4 md:px-10" x-data="{ copied: false }">
-    <div class="max-w-3xl mx-auto">
+    <div class="max-w-7xl mx-auto">
 
         <a href="{{ auth()->check() ? route('dashboard.announcements') : url('/') }}" class="inline-flex items-center gap-2 text-xs font-black text-slate-400 hover:text-orange-500 transition-colors mb-6 group">
             <svg class="w-4 h-4 {{ app()->getLocale() === 'en' ? '' : 'rotate-180' }} transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>

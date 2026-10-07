@@ -10,6 +10,25 @@ use Illuminate\Support\Facades\DB;
 
 class FundCampaignGovernance
 {
+    public static function studentOptions(array $options, User $student): array
+    {
+        $override = DB::table('fund_student_limit_overrides')->where('student_id', $student->id)
+            ->whereNull('revoked_at')->where('expires_at', '>', now())->latest('id')->first();
+        if (! $override) {
+            return $options;
+        }
+        foreach (['maximum_minor' => 'student_maximum_minor', 'max_active' => 'student_max_active', 'max_yearly' => 'student_max_yearly'] as $field => $option) {
+            if ($override->$field !== null) {
+                $options[$option] = (int) $override->$field;
+            }
+        }
+        if ($override->maximum_minor !== null) {
+            $options['type_limits_minor'] = [];
+        }
+
+        return $options;
+    }
+
     public static function maximum(array $options, string $category): int
     {
         $global = (int) ($options['student_maximum_minor'] ?? 100000);

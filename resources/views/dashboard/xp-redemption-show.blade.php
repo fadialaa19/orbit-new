@@ -24,7 +24,7 @@
                 <div class="flex flex-col {{ $fromStudent ? 'items-end' : 'items-start' }}">
                     <div class="max-w-[75%] rounded-2xl px-5 py-3 {{ $fromStudent ? 'bg-orange-600 text-white rounded-br-sm' : 'bg-slate-100 dark:bg-navy-900 text-slate-800 dark:text-white rounded-bl-sm' }}">
                         @if($message->message_text)<p class="text-sm font-bold whitespace-pre-wrap leading-7">{{ $message->message_text }}</p>@endif
-                        @if($message->file_path)<a href="{{ Storage::disk('public')->url($message->file_path) }}" target="_blank" download class="inline-block mt-2 text-xs font-black underline">{{ __('تنزيل الملف المرفق') }}</a>@endif
+                        @if($message->file_path)<a href="{{ URL::temporarySignedRoute('xp-attachments.download', now()->addMinutes(10), ['message' => $message->id]) }}" target="_blank" download class="inline-block mt-2 text-xs font-black underline">{{ __('تنزيل الملف المرفق') }}</a>@endif
                     </div>
                     <span class="text-[10px] text-slate-400 font-bold mt-1">{{ $fromStudent ? __('أنت') : __('فريق Orbit') }} · {{ $message->created_at->diffForHumans() }}</span>
                 </div>

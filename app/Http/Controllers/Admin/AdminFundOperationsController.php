@@ -13,6 +13,7 @@ use App\Services\FundMoney;
 use App\Services\FundWorkflow;
 use App\Services\PrivateSupportStorage;
 use App\Services\SpreadsheetExport;
+use App\Services\SupportNotices;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +43,11 @@ class AdminFundOperationsController extends Controller
         $alerts['campaign_deadlines'] = FundCampaign::where('type', 'student')->where('status', 'active')->whereBetween('ends_at', [now(), now()->addDays(3)])->count();
         $alerts['matching_ending'] = DB::table('fund_matching_programs')->where('is_active', true)->whereBetween('ends_at', [now(), now()->addDays(3)])->count();
         $alerts['duplicate_transactions'] = FundDonation::where('duplicate_resolved', false)->whereIn('status', ['pending_review', 'under_review', 'waiting_second_approval'])->whereExists(function ($q) {
-            $q->selectRaw('1')->from('fund_donations as other')->whereColumn('other.id', '!=', 'fund_donations.id')->whereNotIn('other.status', ['rejected', 'cancelled'])->where(fn ($q) => $q->whereColumn('other.evidence_hash', 'fund_donations.evidence_hash')->orWhere(fn ($q) => $q->whereColumn('other.receiving_account_id', 'fund_donations.receiving_account_id')->whereColumn('other.transaction_reference', 'fund_donations.transaction_reference')));
+            $q->selectRaw('1')->from('fund_donations as other')->whereColumn('other.id', '!=', 'fund_donations.id')->whereNotIn('other.status', ['rejected', 'cancelled'])->where(function ($q) {
+                $q->where(fn ($q) => $q->whereNotNull('fund_donations.evidence_hash')->where('fund_donations.evidence_hash', '!=', '')->whereColumn('other.evidence_hash', 'fund_donations.evidence_hash'))
+                    ->orWhere(fn ($q) => $q->where('fund_donations.transaction_reference', '!=', '')->whereColumn('other.receiving_account_id', 'fund_donations.receiving_account_id')->whereColumn('other.transaction_reference', 'fund_donations.transaction_reference'))
+                    ->orWhere(fn ($q) => $q->whereNotNull('fund_donations.sender_account')->where('fund_donations.sender_account', '!=', '')->whereColumn('other.sender_account', 'fund_donations.sender_account')->whereColumn('other.claimed_minor', 'fund_donations.claimed_minor')->whereColumn('other.original_currency', 'fund_donations.original_currency')->whereColumn('other.transfer_date', 'fund_donations.transfer_date')->whereExists(fn ($method) => $method->selectRaw('1')->from('fund_receiving_accounts as origin_account')->join('fund_receiving_accounts as other_account', 'origin_account.payment_method_id', '=', 'other_account.payment_method_id')->whereColumn('origin_account.id', 'fund_donations.receiving_account_id')->whereColumn('other_account.id', 'other.receiving_account_id')));
+            });
         })->count();
         $alerts['matching_near_limit'] = DB::table('fund_matching_programs')->where('is_active', true)->whereRaw('(SELECT COALESCE(SUM(converted_minor),0) FROM fund_donations WHERE matching_program_id = fund_matching_programs.id AND approved_at IS NOT NULL) >= maximum_minor * 0.9')->count();
         $alerts['disabled_payment_methods'] = FundPaymentMethod::where('is_active', false)->count();
@@ -68,6 +73,9 @@ class AdminFundOperationsController extends Controller
                 $donation = FundDonation::whereKey($row->donation_id)->lockForUpdate()->firstOrFail();
                 $row = DB::table('fund_allocations')->where('id', $allocation)->lockForUpdate()->firstOrFail();
                 $workflow->assertNoHold($donation);
+                if (DB::table('fund_holds')->where('entity_type', 'campaign')->where('entity_id', $row->campaign_id)->whereNull('removed_at')->exists()) {
+                    throw ValidationException::withMessages(['finance' => __('يوجد تجميد مالي يمنع هذه العملية.')]);
+                }
                 if (DB::table('fund_disbursements')->where('idempotency_key', $data['idempotency_key'])->exists()) {
                     return;
                 }
@@ -100,6 +108,10 @@ class AdminFundOperationsController extends Controller
         $path = $request->hasFile('evidence') ? PrivateSupportStorage::disk()->putFile('private/fund-impact', $request->file('evidence')) : null;
         $id = DB::table('fund_impact_records')->insertGetId(['reference' => FundWorkflow::reference('IMP'), 'allocation_id' => $allocation, 'summary' => $data['summary'], 'public_summary' => $data['public_summary'] ?? null, 'evidence_path' => $path, 'visibility' => 'internal', 'created_by' => auth()->id(), 'created_at' => now(), 'updated_at' => now()]);
         FundWorkflow::audit('impact_created', 'impact', $id);
+        SupportNotices::managers('finance-impact', __('Impact recorded'), '#'.$id, route('admin.funds.operations'));
+        if ($donation = FundDonation::find(DB::table('fund_allocations')->where('id', $allocation)->value('donation_id'))) {
+            SupportNotices::donor($donation, __('An impact update was recorded for your contribution'));
+        }
 
         return back()->with('success', __('Impact recorded'));
     }
@@ -107,11 +119,38 @@ class AdminFundOperationsController extends Controller
     public function publishImpact(Request $request, int $impact)
     {
         $this->authorize($request, 'finance-publish-impact');
-        $row = DB::table('fund_impact_records')->where('id', $impact)->firstOrFail();
-        abort_if(blank($row->public_summary), 422);
-        $public = $request->boolean('publish');
-        DB::table('fund_impact_records')->where('id', $impact)->update(['visibility' => $public ? 'public' : 'internal', 'verified_at' => $public ? now() : null, 'updated_at' => now()]);
-        FundWorkflow::audit('impact_visibility', 'impact', $impact, ['visibility' => $row->visibility], ['visibility' => $public ? 'public' : 'internal']);
+
+        $data = $request->validate(['redacted_evidence' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp', 'redaction_confirmed' => 'required_with:redacted_evidence|accepted']);
+        $path = null;
+        try {
+            DB::transaction(function () use ($request, $impact, &$path) {
+                $row = DB::table('fund_impact_records')->where('id', $impact)->lockForUpdate()->firstOrFail();
+                $public = $request->boolean('publish');
+                abort_if($public && blank($row->public_summary), 422);
+                $values = ['visibility' => $public ? 'public' : 'internal', 'verified_at' => $public ? now() : null, 'updated_at' => now()];
+                if ($request->hasFile('redacted_evidence')) {
+                    $file = $request->file('redacted_evidence');
+                    $path = PrivateSupportStorage::disk()->putFile('private/fund-impact-redacted', $file);
+                    if (! $path) {
+                        throw new \RuntimeException('Redacted evidence storage failed');
+                    }
+                    $values += ['public_evidence_path' => $path, 'public_evidence_hash' => hash_file('sha256', $file->getRealPath()), 'public_evidence_reviewed_by' => $request->user()->id, 'public_evidence_reviewed_at' => now()];
+                }
+                DB::table('fund_impact_records')->where('id', $impact)->update($values);
+                FundWorkflow::audit('impact_visibility', 'impact', $impact, ['visibility' => $row->visibility, 'public_evidence_hash' => $row->public_evidence_hash], $values);
+                if ($public && $row->visibility !== 'public') {
+                    $donationId = DB::table('fund_allocations')->where('id', $row->allocation_id)->value('donation_id');
+                    if ($donation = FundDonation::find($donationId)) {
+                        SupportNotices::donor($donation, __('Verified impact published for your contribution'));
+                    }
+                }
+            });
+        } catch (\Throwable $exception) {
+            if ($path) {
+                PrivateSupportStorage::disk()->delete($path);
+            }
+            throw $exception;
+        }
 
         return back()->with('success', __('Impact visibility updated'));
     }
@@ -290,7 +329,7 @@ class AdminFundOperationsController extends Controller
             $query->chunkById(200, function ($rows) use ($file) {
                 foreach ($rows as $row) {
                     $values = [$row->reference, $row->donor->name, $row->campaign->title, $row->status, FundMoney::display($row->claimed_minor), FundMoney::display($row->verified_minor ?? 0), $row->original_currency, FundMoney::display($row->converted_minor ?? 0), $row->campaign->currency];
-                    fputcsv($file,array_map(fn ($v) => preg_match('/^[=+@\-\t\r]/',(string) $v) ? "'".$v : $v,$values));
+                    fputcsv($file, array_map(fn ($v) => preg_match('/^[=+@\-\t\r]/', (string) $v) ? "'".$v : $v, $values));
                 }
             });
             fclose($file);

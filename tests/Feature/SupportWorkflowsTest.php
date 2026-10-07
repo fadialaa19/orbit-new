@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendGuestPledgeReminder;
 use App\Models\FundCampaign;
 use App\Models\FundDonation;
 use App\Models\FundDonor;
@@ -11,7 +12,10 @@ use App\Models\ProjectApplication;
 use App\Models\StudentDocument;
 use App\Models\SupportModuleSetting;
 use App\Models\User;
+use App\Models\XpRedemptionRequest;
+use App\Models\XpRedemptionService;
 use App\Services\FinanceSecurity;
+use App\Services\FundCampaignGovernance;
 use App\Services\FundMoney;
 use App\Services\FundWorkflow;
 use App\Services\PrivateSupportStorage;
@@ -19,7 +23,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -59,6 +65,89 @@ class SupportWorkflowsTest extends TestCase
         $this->assertDatabaseCount('fund_ledger_entries', 1);
         $this->assertDatabaseCount('fund_receipts', 1);
         $this->assertSame(60000, $donation->campaign->totals()['raised']);
+    }
+
+    public function test_duplicate_sender_amount_date_blocks_approval_even_with_new_reference_and_evidence(): void
+    {
+        $donation = $this->donation();
+        $donation->update(['sender_account' => 'SENDER-001']);
+        $other = $donation->replicate();
+        $other->fill(['reference' => Str::uuid(), 'idempotency_key' => Str::uuid(), 'transaction_reference' => 'NEW-REFERENCE', 'evidence_hash' => hash('sha256', 'another scan')]);
+        $other->save();
+        $workflow = app(FundWorkflow::class);
+        $this->assertTrue($workflow->duplicateQuery($donation)->whereKey($other->id)->exists());
+        $other->update(['original_currency' => 'USD']);
+        $this->assertFalse($workflow->duplicateQuery($donation)->exists());
+        $other->update(['original_currency' => 'ILS']);
+        $admin = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        try {
+            $workflow->approve($donation, $admin, '600', '1');
+            $this->fail('A possible duplicate was approved without review');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('finance', $exception->errors());
+        }
+        $this->assertDatabaseCount('fund_ledger_entries', 0);
+        $this->assertDatabaseCount('fund_receipts', 0);
+        $this->actingAs($admin)->get(route('admin.funds.operations'))->assertOk()->assertViewHas('alerts', fn ($alerts) => $alerts['duplicate_transactions'] === 2);
+    }
+
+    public function test_finance_accounts_student_campaigns_and_limit_overrides_need_separate_permissions(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active', 'permissions' => ['financial-support', 'finance-payments', 'finance-campaigns', 'finance-settings']]);
+        $donation = $this->donation();
+        $campaign = $donation->campaign;
+        $campaign->update(['type' => 'student']);
+        $this->actingAs($admin)->post(route('admin.funds.accounts.store'))->assertForbidden();
+        $this->put(route('admin.funds.accounts.update', $donation->account))->assertForbidden();
+        $this->put(route('admin.funds.campaigns.update', $campaign))->assertForbidden();
+        $this->post(route('admin.funds.student-overrides.store'))->assertForbidden();
+        $admin->update(['permissions' => ['financial-support', 'finance-accounts', 'finance-student-campaigns', 'finance-student-limits']]);
+        $this->post(route('admin.funds.methods.store'))->assertForbidden();
+        $this->post(route('admin.funds.campaigns.store'))->assertForbidden();
+        $this->post(route('admin.funds.settings'))->assertForbidden();
+    }
+
+    public function test_guest_pledge_reminders_are_queued_once_per_day_and_respect_email_setting(): void
+    {
+        Queue::fake();
+        $donation = $this->donation();
+        $payload = ['reference' => Str::uuid(), 'idempotency_key' => Str::uuid(), 'campaign_id' => $donation->campaign_id, 'donor_id' => $donation->donor_id, 'amount_minor' => 50000, 'currency' => 'ILS', 'status' => 'pledged', 'due_at' => today(), 'created_at' => now(), 'updated_at' => now()];
+        $pledge = DB::table('fund_pledges')->insertGetId($payload);
+        $this->artisan('orbit:support-reminders')->assertSuccessful();
+        $this->artisan('orbit:support-reminders')->assertSuccessful();
+        Queue::assertPushed(SendGuestPledgeReminder::class, 1);
+        $this->assertDatabaseHas('guest_support_notice_deliveries', ['donor_id' => $donation->donor_id, 'notice_key' => 'pledge:'.$pledge]);
+        SupportModuleSetting::updateOrCreate(['module' => 'finance'], ['options' => ['notification_email' => false]]);
+        DB::table('fund_pledges')->insert(array_replace($payload, ['reference' => Str::uuid(), 'idempotency_key' => Str::uuid()]));
+        $this->artisan('orbit:support-reminders')->assertSuccessful();
+        Queue::assertPushed(SendGuestPledgeReminder::class, 1);
+    }
+
+    public function test_xp_attachment_migration_preserves_bytes_and_limits_download_and_deletion(): void
+    {
+        Storage::fake('public');
+        Storage::fake('support_private');
+        $student = User::factory()->create(['role' => 'student', 'status' => 'active']);
+        $other = User::factory()->create(['role' => 'student', 'status' => 'active']);
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active', 'permissions' => ['xp-requests']]);
+        $service = XpRedemptionService::create(['key' => 'qa-review', 'name' => 'Review', 'xp_cost' => 25, 'is_active' => true]);
+        $request = XpRedemptionRequest::create(['service_id' => $service->id, 'user_id' => $student->id, 'service_name_snapshot' => 'Review', 'xp_cost_snapshot' => 25, 'status' => 'pending']);
+        Storage::disk('public')->put('xp-redemptions/chat/old.pdf', 'Private attachment original bytes');
+        $message = $request->messages()->create(['sender_id' => $student->id, 'sender_type' => 'user', 'file_path' => 'xp-redemptions/chat/old.pdf', 'message_text' => 'File']);
+        $this->artisan('orbit:privatize-student-documents')->assertSuccessful();
+        $message->refresh();
+        Storage::disk('public')->assertMissing('xp-redemptions/chat/old.pdf');
+        $this->assertSame('support_private', $message->storage_disk);
+        $this->assertSame('Private attachment original bytes', Storage::disk('support_private')->get($message->file_path));
+        $link = URL::temporarySignedRoute('xp-attachments.download', now()->addMinutes(10), ['message' => $message->id]);
+        $this->actingAs($student)->get($link)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->actingAs($other)->get($link)->assertForbidden();
+        $this->actingAs($admin)->get($link)->assertOk();
+        $path = $message->file_path;
+        $this->delete(route('admin.xp-redemptions.messages.destroy', $message))->assertRedirect();
+        Storage::disk('support_private')->assertMissing($path);
+        $this->get($link)->assertNotFound();
+        $this->assertTrue($message->fresh()->is_removed);
     }
 
     public function test_refund_preserves_voided_receipt_and_creates_remaining_amount_version(): void
@@ -311,5 +400,111 @@ class SupportWorkflowsTest extends TestCase
         $this->assertStringNotContainsString('<f>', $xml);
         $this->assertNotFalse(simplexml_load_string($xml));
         unlink($path);
+    }
+
+    public function test_excess_transfer_allocation_and_split_refund_preserve_money(): void
+    {
+        SupportModuleSetting::create(['module' => 'finance', 'options' => ['dual_approval' => false]]);
+        $actor = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        $donation = $this->donation();
+        $target = FundCampaign::create(['reference' => Str::uuid(), 'title' => 'Other education', 'description' => 'Support', 'currency' => 'ILS', 'goal_minor' => 100000, 'status' => 'active', 'approved_at' => now()]);
+        $donation->campaign->update(['goal_minor' => 40000, 'overflow_rule' => 'transfer_campaign', 'overflow_campaign_id' => $target->id]);
+        $workflow = app(FundWorkflow::class);
+        $workflow->approve($donation, $actor, '600', '1');
+        $workflow->approve($donation, $actor, '600', '1');
+        $this->assertDatabaseCount('fund_campaign_transfers', 1);
+        $this->assertSame(40000, $donation->campaign->fresh()->totals()['raised']);
+        $this->assertSame(20000, $target->totals()['raised']);
+        $workflow->allocate($donation, $actor, '50', 'University', 'Tuition', (string) Str::uuid(), $target->id);
+        $key = (string) Str::uuid();
+        $workflow->refund($donation, $actor, '500', 'Bank return', $key);
+        $workflow->refund($donation, $actor, '500', 'Bank return', $key);
+        $this->assertSame(0, $donation->campaign->fresh()->totals()['available']);
+        $this->assertSame(5000, $target->totals()['available']);
+        $this->assertSame(10000, (int) DB::table('fund_ledger_entries')->whereIn('kind', ['donation', 'transfer_in', 'transfer_out', 'refund'])->sum('delta_minor'));
+        $this->assertDatabaseCount('fund_refunds', 1);
+        $this->assertDatabaseCount('fund_allocations', 1);
+        $this->expectException(ValidationException::class);
+        $workflow->refund($donation, $actor, '100', 'Cannot refund allocated money', (string) Str::uuid());
+    }
+
+    public function test_held_excess_destination_rolls_back_approval_and_receipt(): void
+    {
+        SupportModuleSetting::create(['module' => 'finance', 'options' => ['dual_approval' => false]]);
+        $actor = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        $donation = $this->donation();
+        $target = FundCampaign::create(['reference' => Str::uuid(), 'title' => 'Held fund', 'description' => 'Support', 'currency' => 'ILS', 'goal_minor' => 100000, 'status' => 'active', 'approved_at' => now()]);
+        $donation->campaign->update(['goal_minor' => 40000, 'overflow_rule' => 'transfer_campaign', 'overflow_campaign_id' => $target->id]);
+        DB::table('fund_holds')->insert(['entity_type' => 'campaign', 'entity_id' => $target->id, 'reason' => 'Investigation', 'created_at' => now(), 'updated_at' => now()]);
+        try {
+            app(FundWorkflow::class)->approve($donation, $actor, '600', '1');
+            $this->fail('Held destination accepted');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('finance', $e->errors());
+        }
+        $this->assertDatabaseCount('fund_ledger_entries', 0);
+        $this->assertDatabaseCount('fund_receipts', 0);
+        $this->assertDatabaseCount('fund_campaign_transfers', 0);
+        $this->assertSame('pending_review', $donation->fresh()->status);
+    }
+
+    public function test_student_limit_override_expires_and_does_not_bypass_eligibility(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'status' => 'active']);
+        $actor = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        $options = ['student_maximum_minor' => 100000, 'student_max_active' => 1, 'student_max_yearly' => 3, 'type_limits_minor' => ['device' => 50000], 'student_min_age_days' => 30];
+        $id = DB::table('fund_student_limit_overrides')->insertGetId(['student_id' => $student->id, 'maximum_minor' => 200000, 'max_active' => 2, 'max_yearly' => null, 'expires_at' => now()->addHour(), 'reason' => 'Documented special case', 'created_by' => $actor->id, 'created_at' => now(), 'updated_at' => now()]);
+        $effective = FundCampaignGovernance::studentOptions($options, $student);
+        $this->assertSame(200000, FundCampaignGovernance::maximum($effective, 'device'));
+        $this->assertSame(2, $effective['student_max_active']);
+        $this->assertSame(30, $effective['student_min_age_days']);
+        $this->assertSame($options, FundCampaignGovernance::studentOptions($options, $actor));
+        $this->travel(2)->hours();
+        $this->assertSame($options, FundCampaignGovernance::studentOptions($options, $student));
+    }
+
+    public function test_public_impact_download_exposes_only_reviewed_redacted_evidence_and_can_be_revoked(): void
+    {
+        Storage::fake('local');
+        SupportModuleSetting::create(['module' => 'finance', 'options' => ['enabled' => true, 'dual_approval' => false]]);
+        $actor = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        $donation = $this->donation();
+        $workflow = app(FundWorkflow::class);
+        $workflow->approve($donation, $actor, '600', '1');
+        $workflow->allocate($donation, $actor, '50', 'University', 'Fees', (string) Str::uuid());
+        PrivateSupportStorage::disk()->put('private/internal.pdf', 'PRIVATE_BANK_DETAILS');
+        PrivateSupportStorage::disk()->put('private/redacted.pdf', 'SAFE_PUBLIC_IMPACT');
+        $id = DB::table('fund_impact_records')->insertGetId(['reference' => 'ORB-IMP-PRIVATE-TEST', 'allocation_id' => DB::table('fund_allocations')->value('id'), 'summary' => 'Private applicant details', 'public_summary' => 'Educational impact', 'evidence_path' => 'private/internal.pdf', 'public_evidence_path' => 'private/redacted.pdf', 'public_evidence_hash' => hash('sha256', 'SAFE_PUBLIC_IMPACT'), 'public_evidence_reviewed_by' => $actor->id, 'public_evidence_reviewed_at' => now(), 'visibility' => 'internal', 'created_by' => $actor->id, 'created_at' => now(), 'updated_at' => now()]);
+        $url = route('support.funds.impact.evidence', 'ORB-IMP-PRIVATE-TEST');
+        $this->get($url)->assertNotFound();
+        DB::table('fund_impact_records')->where('id', $id)->update(['visibility' => 'public', 'verified_at' => now()]);
+        $this->get($url)->assertOk()->assertSee('SAFE_PUBLIC_IMPACT')->assertDontSee('PRIVATE_BANK_DETAILS');
+        $this->get(route('support.funds.show', $donation->campaign))->assertOk()->assertSee('Educational impact')->assertDontSee('Private applicant details');
+        DB::table('fund_impact_records')->where('id', $id)->update(['visibility' => 'internal']);
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_guest_can_follow_and_correct_only_a_signed_contribution_and_get_private_receipt(): void
+    {
+        Storage::fake('local');
+        Queue::fake();
+        SupportModuleSetting::create(['module' => 'finance', 'options' => ['enabled' => true, 'dual_approval' => false]]);
+        $donation = $this->donation();
+        $donation->update(['status' => 'needs_update']);
+        $url = URL::temporarySignedRoute('support.funds.guest.status', now()->addDays(7), ['reference' => $donation->reference]);
+        $this->get(route('support.funds.guest.status', $donation->reference))->assertForbidden();
+        $this->get($url)->assertOk()->assertSee($donation->reference);
+        $update = URL::temporarySignedRoute('support.funds.guest.update', now()->addMinutes(30), ['donation' => $donation]);
+        $this->post($update, ['update_key' => (string) Str::uuid(), 'amount' => '600', 'transaction_reference' => 'UPDATED-GUEST-REFERENCE', 'transfer_date' => today()->toDateString(), 'evidence' => UploadedFile::fake()->create('transfer.pdf', 30, 'application/pdf')])->assertRedirect();
+        $this->assertSame('pending_review', $donation->fresh()->status);
+        $actor = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        app(FundWorkflow::class)->approve($donation, $actor, '600', '1');
+        $reference = DB::table('fund_receipts')->value('reference');
+        $signedReceipt = URL::temporarySignedRoute('support.funds.receipt', now()->addMinutes(30), ['reference' => $reference]);
+        $this->get($signedReceipt)->assertOk()->assertSee('Private Donor')->assertSee('UPDATED-GUEST-REFERENCE');
+        $this->get(route('support.funds.receipt', $reference))->assertOk()->assertDontSee('Private Donor')->assertDontSee('UPDATED-GUEST-REFERENCE');
+        $this->travel(8)->days();
+        $this->get($url)->assertForbidden();
+        $this->get($signedReceipt)->assertOk()->assertDontSee('Private Donor');
     }
 }

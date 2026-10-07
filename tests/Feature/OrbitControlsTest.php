@@ -11,6 +11,7 @@ use App\Models\StaffMember;
 use App\Models\StaffTask;
 use App\Models\User;
 use App\Services\AiCompletionService;
+use App\Services\FinanceSecurity;
 use App\Services\GroqChatService;
 use App\Services\PrivateSupportStorage;
 use App\Services\XpService;
@@ -185,5 +186,20 @@ class OrbitControlsTest extends TestCase
         $this->assertSame('Helpful answer', $result['content']);
         $this->assertFalse($result['trigger_support']);
         $this->assertFalse($service->chat([['role' => 'user', 'content' => 'official documents']])['trigger_support']);
+    }
+
+    public function test_changing_admin_permissions_requires_password_and_totp_and_audits_the_change(): void
+    {
+        $secret = FinanceSecurity::secret();
+        $owner = User::factory()->create(['role' => 'super_admin', 'status' => 'active', 'password' => 'Password-2026!', 'finance_totp_secret' => $secret, 'finance_totp_confirmed_at' => now()]);
+        $manager = User::factory()->create(['role' => 'support_admin', 'status' => 'active', 'permissions' => ['dashboard']]);
+        $data = ['name' => $manager->name, 'email' => $manager->email, 'role' => 'support_admin', 'permissions' => ['dashboard', 'financial-support', 'finance-review']];
+        $this->actingAs($owner)->patch(route('admin.admins.update', $manager), $data)->assertSessionHasErrors('current_password');
+        $this->assertSame(['dashboard'], $manager->fresh()->permissions);
+        $data += ['current_password' => 'Password-2026!', 'totp_code' => FinanceSecurity::code($secret, intdiv(now()->timestamp, 30))];
+        $this->patch(route('admin.admins.update', $manager), $data)->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertContains('finance-review', $manager->fresh()->permissions);
+        $this->assertDatabaseHas('fund_audit_events', ['action' => 'admin_permissions_changed', 'entity_id' => $manager->id, 'user_id' => $owner->id]);
+        $this->get(route('admin.admins.index'))->assertOk()->assertDontSee('<input type="hidden" name="name"', false);
     }
 }

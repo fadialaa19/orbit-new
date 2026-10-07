@@ -2,9 +2,12 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\SendGuestPledgeReminder;
+use App\Models\FundCampaign;
 use App\Models\FundDonation;
 use App\Models\FundDonor;
 use App\Models\ProjectApplication;
+use App\Models\SupportModuleSetting;
 use App\Models\User;
 use App\Services\SupportNotices;
 use Illuminate\Console\Command;
@@ -48,8 +51,27 @@ class SupportReminders extends Command
             $user = $donor?->user_id ? User::find($donor->user_id) : null;
             if ($user && $user->status === 'active') {
                 SupportNotices::daily($user, 'pledge:'.$pledge->id, __('Pledge reminder'), $pledge->reference, route('support.funds.portal'));
+            } elseif ($donor && ! $donor->user_id && $donor->email && (SupportModuleSetting::options('finance')['notification_email'] ?? true)) {
+                DB::transaction(function () use ($donor, $pledge) {
+                    if (DB::table('guest_support_notice_deliveries')->insertOrIgnore(['donor_id' => $donor->id, 'notice_key' => 'pledge:'.$pledge->id, 'cycle' => today()->toDateString(), 'created_at' => now()])) {
+                        SendGuestPledgeReminder::dispatch($pledge->id)->onConnection('database');
+                    }
+                });
             }
         }
+        FundCampaign::where('type', 'student')->where('status', 'active')->whereBetween('ends_at', [now(), now()->addDays(3)])->chunkById(100, function ($campaigns) use ($admins) {
+            foreach ($campaigns as $campaign) {
+                foreach ($admins as $admin) {
+                    if ($admin->isSuperAdmin() || (in_array('financial-support', $admin->permissions ?? [], true) && in_array('finance-student-campaigns', $admin->permissions ?? [], true))) {
+                        SupportNotices::daily($admin, 'campaign-deadline:'.$campaign->id, __('Student campaign deadline approaching'), $campaign->reference, route('admin.funds.index'));
+                    }
+                }
+                $student = User::where('status', 'active')->find($campaign->student_id);
+                if ($student) {
+                    SupportNotices::daily($student, 'campaign-deadline:'.$campaign->id, __('Student campaign deadline approaching'), $campaign->reference, route('dashboard.funds.index'));
+                }
+            }
+        });
         foreach (DB::table('fund_matching_programs')->where('is_active', true)->whereBetween('ends_at', [now(), now()->addDays(3)])->get() as $program) {
             foreach ($admins as $user) {
                 if ($user->isSuperAdmin() || (in_array('financial-support', $user->permissions ?? [], true) && in_array('finance-matching', $user->permissions ?? [], true))) {

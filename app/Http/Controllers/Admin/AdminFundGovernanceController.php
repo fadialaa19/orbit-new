@@ -22,9 +22,9 @@ class AdminFundGovernanceController extends Controller
         $can = fn ($permission) => $request->user()->isSuperAdmin() || in_array($permission, $request->user()->permissions ?? [], true);
         $donors = $can('finance-donors') ? FundDonor::when($request->filled('q'), fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$request->q.'%')->orWhere('reference', 'like', '%'.$request->q.'%')))->latest()->paginate(20, ['*'], 'donor_page') : null;
         $audit = $can('finance-audit') ? DB::table('fund_audit_events')->latest('id')->paginate(30, ['*'], 'audit_page') : null;
-        $campaigns = $can('finance-campaigns') ? FundCampaign::orderBy('title')->get(['id', 'title']) : collect();
+        $campaigns = ($can('finance-campaigns') || $can('finance-student-campaigns')) ? FundCampaign::orderBy('title')->get(['id', 'title']) : collect();
         $partners = $can('finance-donors') ? DB::table('fund_campaign_partners')->latest('id')->paginate(20, ['*'], 'partner_page') : null;
-        $updates = $can('finance-campaigns') ? DB::table('fund_campaign_updates')->latest('id')->paginate(20, ['*'], 'update_page') : null;
+        $updates = ($can('finance-campaigns') || $can('finance-student-campaigns')) ? DB::table('fund_campaign_updates')->latest('id')->paginate(20, ['*'], 'update_page') : null;
 
         return view('support.finance.governance', compact('donors', 'audit', 'campaigns', 'partners', 'updates', 'can'));
     }
@@ -64,7 +64,7 @@ class AdminFundGovernanceController extends Controller
 
     public function update(Request $request, FundCampaign $campaign)
     {
-        FundWorkflow::permission($request->user(), 'finance-campaigns');
+        FundWorkflow::permission($request->user(), $campaign->type === 'student' ? 'finance-student-campaigns' : 'finance-campaigns');
         FinanceSecurity::confirm($request);
         $data = $request->validate(['title' => 'required|string|max:255', 'body' => 'required|string|max:10000']);
         $id = DB::table('fund_campaign_updates')->insertGetId($data + ['campaign_id' => $campaign->id, 'is_public' => $request->boolean('is_public'), 'created_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now()]);

@@ -5,10 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\StaffMember;
 use App\Models\User;
+use App\Services\FinanceSecurity;
+use App\Services\FundWorkflow;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminAdminController extends Controller
 {
@@ -29,7 +34,7 @@ class AdminAdminController extends Controller
         'finance-review', 'finance-approve', 'finance-second-approve', 'finance-refund', 'finance-allocate', 'finance-evidence', 'finance-payments', 'finance-holds', 'finance-campaigns', 'finance-settings',
         'finance-spend', 'finance-impact', 'finance-publish-impact', 'finance-reconcile', 'finance-pledges', 'finance-matching', 'finance-reports',
         'staff-tasks-manage',
-        'finance-donors', 'finance-audit', 'finance-receipts',
+        'finance-donors', 'finance-audit', 'finance-receipts', 'finance-accounts', 'finance-student-campaigns', 'finance-student-limits',
     ];
 
     private function isProtectedFromOthers(User $admin): bool
@@ -61,6 +66,7 @@ class AdminAdminController extends Controller
         $existing = StaffMember::whereNull('linked_admin_user_id')->where('email', $admin->email)->first();
         if ($existing) {
             $existing->update(['linked_admin_user_id' => $admin->id]);
+
             return;
         }
 
@@ -80,9 +86,9 @@ class AdminAdminController extends Controller
         $query = User::whereIn('role', ['super_admin', 'scholarship_admin', 'support_admin'])->where('is_hidden', false);
 
         if ($request->search) {
-            $query->where(function($q) use ($request) {
+            $query->where(function ($q) use ($request) {
                 $q->where('name', 'like', "%{$request->search}%")
-                  ->orWhere('email', 'like', "%{$request->search}%");
+                    ->orWhere('email', 'like', "%{$request->search}%");
             });
         }
 
@@ -103,7 +109,7 @@ class AdminAdminController extends Controller
             'password' => 'required|string|min:6',
             'role' => 'required|in:super_admin,scholarship_admin,support_admin,custom',
             'permissions' => 'nullable|array',
-            'permissions.*' => ['string', \Illuminate\Validation\Rule::in(self::ALL_PERMISSIONS)],
+            'permissions.*' => ['string', Rule::in(self::ALL_PERMISSIONS)],
             'job_title' => 'nullable|string|max:255',
             'team_bio' => 'nullable|string|max:1000',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
@@ -119,6 +125,10 @@ class AdminAdminController extends Controller
         $permissions = $request->role === 'super_admin'
             ? self::ALL_PERMISSIONS
             : $request->input('permissions', []);
+
+        if ($permissions) {
+            FinanceSecurity::confirm($request);
+        }
 
         // "مخصص" مجرد خيار واجهة يعني "لا تطبّق صلاحيات افتراضية جاهزة"، وليس
         // قيمة فعلية مسموح بها في عمود role (enum). التخصيص الحقيقي يظل في
@@ -149,7 +159,7 @@ class AdminAdminController extends Controller
         ]);
 
         if ($request->hasFile('avatar')) {
-            $admin->avatar = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
+            $admin->avatar = ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
             $admin->save();
         }
 
@@ -170,11 +180,12 @@ class AdminAdminController extends Controller
         }
 
         // إذا كان الطلب فقط لتغيير الحالة (Active/Inactive) من الجدول
-        if ($request->has('status') && !$request->has('name')) {
+        if ($request->has('status') && ! $request->has('name')) {
             $request->validate(['status' => 'required|in:active,inactive']);
             abort_if($admin->id === auth()->id() && $request->status !== 'active', 422, 'لا يمكنك تعطيل حسابك الحالي.');
             $admin->update(['status' => $request->status]);
             StaffMember::where('linked_admin_user_id', $admin->id)->update(['status' => $request->status]);
+
             return redirect()->back()->with('success', __('تم تغيير حالة المدير بنجاح'));
         }
 
@@ -184,7 +195,7 @@ class AdminAdminController extends Controller
             'email' => 'required|string|email|max:255|unique:users,email,'.$id,
             'role' => 'required|in:super_admin,scholarship_admin,support_admin,custom',
             'permissions' => 'nullable|array',
-            'permissions.*' => ['string', \Illuminate\Validation\Rule::in(self::ALL_PERMISSIONS)],
+            'permissions.*' => ['string', Rule::in(self::ALL_PERMISSIONS)],
             'password' => 'nullable|string|min:6',
             'job_title' => 'nullable|string|max:255',
             'team_bio' => 'nullable|string|max:1000',
@@ -200,6 +211,16 @@ class AdminAdminController extends Controller
         $permissions = $request->role === 'super_admin'
             ? self::ALL_PERMISSIONS
             : $request->input('permissions', []);
+
+        $oldPermissions = $admin->permissions ?? [];
+        $oldSorted = $oldPermissions;
+        $newSorted = $permissions;
+        sort($oldSorted);
+        sort($newSorted);
+        $permissionsChanged = $oldSorted !== $newSorted || ($request->role === 'super_admin' && $admin->role !== 'super_admin') || ($admin->role === 'super_admin' && $request->role !== 'super_admin');
+        if ($permissionsChanged) {
+            FinanceSecurity::confirm($request);
+        }
 
         // "مخصص" خيار واجهة فقط، مش قيمة صالحة في عمود role (enum) - راجع نفس الشرح في store()
         $role = $request->role === 'custom' ? 'scholarship_admin' : $request->role;
@@ -228,10 +249,16 @@ class AdminAdminController extends Controller
             if ($admin->getRawOriginal('avatar')) {
                 Storage::disk('public')->delete($admin->getRawOriginal('avatar'));
             }
-            $data['avatar'] = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
+            $data['avatar'] = ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
         }
 
-        $admin->update($data);
+        $oldRole = $admin->role;
+        DB::transaction(function () use ($admin, $data, $permissionsChanged, $oldPermissions, $oldRole, $permissions, $role) {
+            $admin->update($data);
+            if ($permissionsChanged) {
+                FundWorkflow::audit('admin_permissions_changed', 'user', $admin->id, ['permissions' => $oldPermissions, 'role' => $oldRole], ['permissions' => $permissions, 'role' => $role]);
+            }
+        });
 
         $this->ensureLinkedStaffAccount($admin);
 
@@ -252,6 +279,7 @@ class AdminAdminController extends Controller
 
         StaffMember::where('linked_admin_user_id', $admin->id)->update(['status' => 'inactive']);
         $admin->delete();
+
         return redirect()->back()->with('success', __('تم حذف المدير بنجاح'));
     }
 }

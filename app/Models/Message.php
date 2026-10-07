@@ -12,17 +12,19 @@ class Message extends Model
     protected $table = 'chat_messages';
 
     protected $fillable = [
-    'messageable_id',
-    'messageable_type',
-    'sender_id',
-    'sender_type',
-    'reply_to_message_id',
-    'message_text',
-    'file_path',
-    'is_removed',
-    'removed_by',
-    'removed_at',
-];
+        'messageable_id',
+        'messageable_type',
+        'sender_id',
+        'sender_type',
+        'reply_to_message_id',
+        'message_text',
+        'file_path',
+        'storage_disk',
+        'legacy_public_path',
+        'is_removed',
+        'removed_by',
+        'removed_at',
+    ];
 
     protected $casts = [
         'created_at' => 'datetime',
@@ -53,8 +55,7 @@ class Message extends Model
     public function scopeForMessageable($query, $messageable)
     {
         return $query->where('messageable_id', $messageable->id)
-                     ->where('messageable_type', get_class($messageable))
-                     ->orderBy('created_at');
+            ->where('messageable_type', get_class($messageable))
+            ->orderBy('created_at');
     }
 }
-

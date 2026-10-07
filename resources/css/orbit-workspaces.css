@@ -12,6 +12,11 @@
     min-width: 0;
 }
 .orbit-ui *, .orbit-ui *::before, .orbit-ui *::after { box-sizing: border-box; }
+.orbit-ui [class~="border"] { border-color: var(--orbit-line); }
+.orbit-ui progress { appearance: none; width: 100%; height: .75rem; overflow: hidden; border: 0; border-radius: 999px; background: var(--orbit-line); }
+.orbit-ui progress::-webkit-progress-bar { background: var(--orbit-line); border-radius: 999px; }
+.orbit-ui progress::-webkit-progress-value { background: linear-gradient(90deg, #f59e0b, #ea580c); border-radius: 999px; }
+.orbit-ui progress::-moz-progress-bar { background: linear-gradient(90deg, #f59e0b, #ea580c); border-radius: 999px; }
 .orbit-ui h1 { font-weight: 900; letter-spacing: -.025em; line-height: 1.4; }
 .orbit-ui h2, .orbit-ui h3, .orbit-ui legend { font-weight: 800; line-height: 1.6; }
 .orbit-ui p { overflow-wrap: anywhere; }

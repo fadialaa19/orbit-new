@@ -2,6 +2,7 @@
 @section('title', __('Financial governance'))
 @section('content')
 <div class="orbit-ui">
+@include('support.finance.navigation')
 <div class="space-y-6">
 <header class="flex flex-wrap justify-between gap-3"><h1 class="font-black text-2xl">{{ __('Financial governance') }}</h1><a class="text-gold-600" href="{{ route('admin.funds.index') }}">{{ __('الدعم المالي') }}</a></header>
 @include('layouts.partials._flash')
@@ -11,7 +12,7 @@
 @foreach($donors as $donor)<article class="border rounded-xl p-4"><a href="{{ route('admin.funds.donors.show', $donor) }}" class="text-gold-600">{{ $donor->reference }} · {{ $donor->name }}</a><p>{{ __($donor->type) }} · {{ $donor->country }}</p></article>@endforeach {{ $donors->links() }}
 <details class="border rounded-xl p-5"><summary>{{ __('Add donor') }}</summary><form action="{{ route('admin.funds.donors.store') }}" method="POST" class="space-y-3">@csrf @include('support.finance.donor-fields', ['donor' => null])</form></details></section>
 @endif
-@if($can('finance-campaigns'))
+@if($can('finance-campaigns') || $can('finance-student-campaigns'))
 <section class="space-y-4"><h2 class="font-black text-xl">{{ __('Campaign updates') }}</h2><form method="POST" action="{{ route('admin.funds.campaigns.updates', $campaigns->first()?->id ?? 0) }}" class="border rounded-xl p-5 space-y-3" onchange="if(event.target.name === 'campaign_choice') this.action = event.target.selectedOptions[0].dataset.url">@csrf
 <select name="campaign_choice" class="border rounded-xl p-3">@foreach($campaigns as $campaign)<option data-url="{{ route('admin.funds.campaigns.updates', $campaign) }}">{{ $campaign->title }}</option>@endforeach</select><input name="title" required class="w-full border rounded-xl p-3" placeholder="{{ __('العنوان') }}"><textarea name="body" required class="w-full border rounded-xl p-3" placeholder="{{ __('المحتوى') }}"></textarea><label><input type="checkbox" name="is_public" value="1"> {{ __('ظاهر للعامة') }}</label>@include('support.finance.confirm')<button class="border rounded-xl p-3">{{ __('حفظ') }}</button></form>
 @foreach($updates as $update)<article class="border rounded-xl p-4">{{ $update->title }} · #{{ $update->campaign_id }}<p class="whitespace-pre-line">{{ $update->body }}</p></article>@endforeach {{ $updates->links() }}</section>

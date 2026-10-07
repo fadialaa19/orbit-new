@@ -36,6 +36,13 @@
             </div>
         @endif
 
+        @if($fundCampaigns->isNotEmpty())
+            <section class="orbit-ui bg-white dark:bg-navy-800 rounded-[2.5rem] p-6 border border-slate-100 dark:border-navy-700 mb-8">
+                <h2 class="font-black text-xl mb-4">{{ __('حملاتي المالية') }}</h2>
+                <div class="grid sm:grid-cols-2 gap-4">@foreach($fundCampaigns as $fundCampaign)<article class="orbit-record"><h3>{{ $fundCampaign->title }}</h3><p>{{ __('campaign_'.$fundCampaign->status) }}</p><a class="border rounded-xl p-3" href="{{ $fundCampaign->approved_at && $fundCampaign->is_visible && in_array($fundCampaign->status, ['active','completed']) ? route('support.funds.show', $fundCampaign) : route('dashboard.funds.index') }}">{{ __('View campaign') }}</a></article>@endforeach</div>
+            </section>
+        @endif
+
         <form action="{{ route('dashboard.profile.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')

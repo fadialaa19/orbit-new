@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Jobs\SendGuestDonationEmail;
 use App\Models\FundCampaign;
 use App\Models\FundDonation;
+use App\Models\SupportModuleSetting;
 use App\Models\User;
 use App\Notifications\SupportWorkflowNotification;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,8 @@ class SupportNotices
         $user = $donation->donor->user_id ? User::find($donation->donor->user_id) : null;
         if ($user && $user->status === 'active') {
             $user->notify(new SupportWorkflowNotification($title, $donation->reference, route('support.funds.portal')));
+        } elseif (! $donation->donor->user_id && $donation->donor->email && (SupportModuleSetting::options('finance')['notification_email'] ?? true)) {
+            SendGuestDonationEmail::dispatch($donation->id, $title)->onConnection('database');
         }
     }
 

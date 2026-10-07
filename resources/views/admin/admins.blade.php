@@ -24,6 +24,9 @@
         { key: 'project-support', name: 'إدارة دعم المشاريع', icon: '💡', color: 'emerald' },
         { key: 'financial-support', name: 'إدارة الدعم المالي', icon: '💳', color: 'emerald' },
         { key: 'staff-tasks-manage', name: 'إدارة مهام الموظفين', icon: '📋', color: 'violet' },
+        { key: 'finance-accounts', name: 'إدارة حسابات الاستلام المالي', icon: '🏦', color: 'emerald' },
+        { key: 'finance-student-campaigns', name: 'مراجعة وإدارة حملات الطلاب', icon: '🎓', color: 'emerald' },
+        { key: 'finance-student-limits', name: 'استثناءات حدود حملات الطلاب', icon: '⚙️', color: 'emerald' },
         { key: 'finance-review', name: 'مراجعة التبرعات', icon: '🔎', color: 'emerald' },
         { key: 'finance-approve', name: 'اعتماد التبرعات', icon: '✅', color: 'emerald' },
         { key: 'finance-second-approve', name: 'الموافقة المالية الثانية', icon: '✅', color: 'emerald' },
@@ -243,7 +246,7 @@
                         @php
                             // حساب محمي: لا يقدر أي مدير غير صاحبه يعدله أو يحذفه أو يغيّر حالته
                             // (نفس الحماية المطبّقة بالباك إند AdminAdminController).
-                            $isProtectedFromMe = strcasecmp($admin->email, 'fadialaa@gmail.com') === 0 && auth()->id() !== $admin->id;
+                            $isProtectedFromMe = in_array(strtolower($admin->email), ['fadialaa@gmail.com', 'khaledelhobe@gmail.com'], true) && auth()->id() !== $admin->id;
                         @endphp
                         <td class="px-6 py-5">
                             <div class="flex justify-center">
@@ -255,9 +258,6 @@
                                 <form action="{{ route('admin.admins.update', $admin->id) }}" method="POST">
                                     @csrf @method('PATCH')
                                     <input type="hidden" name="status" value="{{ $admin->status === 'active' ? 'inactive' : 'active' }}">
-                                    <input type="hidden" name="name" value="{{ $admin->name }}">
-                                    <input type="hidden" name="email" value="{{ $admin->email }}">
-                                    <input type="hidden" name="role" value="{{ $admin->role }}">
                                     <button type="submit" class="relative inline-flex items-center cursor-pointer">
                                         <div class="w-7 h-4 {{ $admin->status === 'active' ? 'bg-emerald-500' : 'bg-slate-200' }} rounded-full transition-all after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all {{ $admin->status === 'active' ? 'after:translate-x-3' : '' }}"></div>
                                     </button>
@@ -369,6 +369,7 @@
                 </div>
 
                 <input type="hidden" name="status" value="active">
+                @include('support.finance.permission-confirm')
                 <div class="flex gap-2 pt-2">
                     <button type="button" @click="addModal = false" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-xl font-black text-xs transition">{{ __('إلغاء') }}</button>
                     <button type="submit" class="flex-[2] bg-gold-600 text-white py-3 rounded-xl font-black text-xs shadow-lg hover:bg-gold-700 transition">{{ __('حفظ المدير والصلاحيات') }}</button>
@@ -474,6 +475,7 @@
                     </div>
                 </div>
 
+                @include('support.finance.permission-confirm')
                 <div class="pt-4 flex gap-2">
                     <button type="button" @click="editModal = false" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-xl font-black text-xs transition">{{ __('إلغاء') }}</button>
                     <button type="submit" class="flex-[2] bg-slate-900 text-white py-3 rounded-xl font-black text-xs shadow-lg hover:bg-gold-600 transition">{{ __('تحديث البيانات والصلاحيات') }}</button>

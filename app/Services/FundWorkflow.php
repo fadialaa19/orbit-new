@@ -44,7 +44,20 @@ class FundWorkflow
 
     public function duplicateQuery(FundDonation $donation)
     {
-        return FundDonation::whereKeyNot($donation->id)->whereNotIn('status', ['cancelled', 'rejected'])->where(fn ($q) => $q->where('evidence_hash', $donation->evidence_hash)->orWhere(fn ($q) => $q->where('receiving_account_id', $donation->receiving_account_id)->where('transaction_reference', $donation->transaction_reference)));
+        return FundDonation::whereKeyNot($donation->id)->whereNotIn('status', ['cancelled', 'rejected'])->where(function ($query) use ($donation) {
+            $query->whereRaw('1 = 0');
+            if (filled($donation->evidence_hash)) {
+                $query->orWhere('evidence_hash', $donation->evidence_hash);
+            }
+            if (filled($donation->transaction_reference)) {
+                $query->orWhere(fn ($q) => $q->where('receiving_account_id', $donation->receiving_account_id)->where('transaction_reference', $donation->transaction_reference));
+            }
+            if (filled($donation->sender_account) && $donation->transfer_date) {
+                $query->orWhere(fn ($q) => $q->whereHas('account', fn ($account) => $account->where('payment_method_id', $donation->account->payment_method_id))
+                    ->where('sender_account', $donation->sender_account)->where('claimed_minor', $donation->claimed_minor)
+                    ->where('original_currency', $donation->original_currency)->whereDate('transfer_date', $donation->transfer_date));
+            }
+        });
     }
 
     private function post(FundDonation $donation, string $key, string $kind, int $delta, int $amount, User $actor, array $metadata = []): void
@@ -142,7 +155,9 @@ class FundWorkflow
                 throw ValidationException::withMessages(['finance' => __('المبلغ يتجاوز هدف الحملة وقاعدة الحملة تمنع ذلك.')]);
             }
             $donation->fill(['status' => 'approved', 'approved_by' => $actor->id, 'approved_at' => now()])->save();
+            $excess = max(0, $campaign->totals()['raised'] + $converted - $campaign->goal_minor);
             $this->post($donation, 'donation:'.$donation->id, 'donation', $converted, $converted, $actor);
+            app(FundDistribution::class)->transferOverflow($donation, $campaign, $excess, $actor);
             DB::table('fund_campaign_milestones')->where('campaign_id', $campaign->id)->whereNull('achieved_at')->where('amount_minor', '<=', $campaign->totals()['raised'])->update(['achieved_at' => now(), 'updated_at' => now()]);
             $receipt = $this->receipt($donation, $actor);
             SupportNotices::donor($donation, __('Donation approved; receipt issued'));
@@ -152,7 +167,7 @@ class FundWorkflow
             self::audit('approved', 'donation', $donation->id, null, ['receipt_id' => $receipt, 'converted_minor' => $converted], null, $actor->id);
 
             return $donation;
-        });
+        }, 3);
     }
 
     public function refund(FundDonation $donation, User $actor, string $amount, string $reason, string $key): void
@@ -177,11 +192,11 @@ class FundWorkflow
             }
             $converted = $original === $remaining ? (int) $donation->converted_minor - $convertedRefunds : FundMoney::convert($original, (int) $donation->exchange_rate_micros);
             $allocated = (int) DB::table('fund_allocations')->where('donation_id', $donation->id)->sum('amount_minor');
-            if ($converted > (int) $donation->converted_minor - $convertedRefunds - $allocated || $converted > $campaign->totals()['available']) {
+            if ($converted > (int) $donation->converted_minor - $convertedRefunds - $allocated || $converted > array_sum(app(FundDistribution::class)->balances($donation))) {
                 throw ValidationException::withMessages(['amount' => __('المبلغ مخصص للدعم أو غير متاح للاسترداد.')]);
             }
             $refund = DB::table('fund_refunds')->insertGetId(['reference' => self::reference('REF'), 'idempotency_key' => $key, 'donation_id' => $donation->id, 'original_minor' => $original, 'campaign_minor' => $converted, 'reason' => $reason, 'created_by' => $actor->id, 'created_at' => now(), 'updated_at' => now()]);
-            $this->post($donation, 'refund:'.$refund, 'refund', -$converted, $converted, $actor, ['reason' => $reason]);
+            app(FundDistribution::class)->refundPostings($donation, $refund, $converted, $reason, $actor);
             $donation->update(['status' => $original === $remaining ? 'refunded' : 'partially_refunded']);
             if ($donation->pledge_id) {
                 $pledge = DB::table('fund_pledges')->where('id', $donation->pledge_id)->lockForUpdate()->firstOrFail();
@@ -196,7 +211,7 @@ class FundWorkflow
             }
             SupportNotices::donor($donation, __('Donation refunded; receipt updated'));
             self::audit('refunded', 'donation', $donation->id, null, ['refund_id' => $refund], $reason, $actor->id);
-        });
+        }, 3);
     }
 
     private function pledgePaid(int $pledgeId): int
@@ -206,13 +221,16 @@ class FundWorkflow
         return (int) (clone $donations)->sum('converted_minor') - (int) DB::table('fund_refunds')->whereIn('donation_id', $donations->select('id'))->sum('campaign_minor');
     }
 
-    public function allocate(FundDonation $donation, User $actor, string $amount, string $beneficiary, string $category, string $key): void
+    public function allocate(FundDonation $donation, User $actor, string $amount, string $beneficiary, string $category, string $key, ?int $campaignId = null): void
     {
         self::permission($actor, 'finance-allocate');
-        DB::transaction(function () use ($donation, $actor, $amount, $beneficiary, $category, $key) {
+        DB::transaction(function () use ($donation, $actor, $amount, $beneficiary, $category, $key, $campaignId) {
             $donation = FundDonation::whereKey($donation->id)->lockForUpdate()->firstOrFail();
-            $campaign = FundCampaign::whereKey($donation->campaign_id)->lockForUpdate()->firstOrFail();
+            $campaign = FundCampaign::whereKey($campaignId ?? $donation->campaign_id)->lockForUpdate()->firstOrFail();
             $this->assertNoHold($donation);
+            if (DB::table('fund_holds')->where('entity_type', 'campaign')->where('entity_id', $campaign->id)->whereNull('removed_at')->exists()) {
+                throw ValidationException::withMessages(['finance' => __('يوجد تجميد مالي يمنع هذه العملية.')]);
+            }
             if (DB::table('fund_allocations')->where('idempotency_key', $key)->exists()) {
                 return;
             }
@@ -220,13 +238,13 @@ class FundWorkflow
                 throw ValidationException::withMessages(['finance' => __('لا يمكن تخصيص تبرع غير معتمد.')]);
             }
             $minor = FundMoney::minor($amount);
-            $available = (int) DB::table('fund_ledger_entries')->where('donation_id', $donation->id)->sum('delta_minor');
+            $available = (int) DB::table('fund_ledger_entries')->where('donation_id', $donation->id)->where('campaign_id', $campaign->id)->sum('delta_minor');
             if ($minor < 1 || $minor > $available || $minor > $campaign->totals()['available']) {
                 throw ValidationException::withMessages(['amount' => __('المبلغ يتجاوز الرصيد المتاح.')]);
             }
             $id = DB::table('fund_allocations')->insertGetId(['reference' => self::reference('ALC'), 'idempotency_key' => $key, 'donation_id' => $donation->id, 'campaign_id' => $campaign->id, 'beneficiary' => $beneficiary, 'category' => $category, 'amount_minor' => $minor, 'status' => 'allocated', 'created_by' => $actor->id, 'created_at' => now(), 'updated_at' => now()]);
-            $this->post($donation, 'allocation:'.$id, 'allocation', -$minor, $minor, $actor, ['allocation_id' => $id]);
+            DB::table('fund_ledger_entries')->insert(['reference' => self::reference('LED'), 'posting_key' => 'allocation:'.$id, 'campaign_id' => $campaign->id, 'donation_id' => $donation->id, 'kind' => 'allocation', 'delta_minor' => -$minor, 'amount_minor' => $minor, 'currency' => $campaign->currency, 'created_by' => $actor->id, 'metadata' => json_encode(['allocation_id' => $id]), 'created_at' => now()]);
             self::audit('allocated', 'donation', $donation->id, null, ['allocation_id' => $id, 'amount_minor' => $minor], null, $actor->id);
-        });
+        }, 3);
     }
 }

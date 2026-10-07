@@ -1,6 +1,6 @@
 @if($donation->status === 'needs_update')
 <p class="mt-3">{{ $donation->review_note }}</p>
-<form method="POST" action="{{ route('support.funds.update', $donation) }}" enctype="multipart/form-data" class="mt-4 space-y-3">
+<form method="POST" action="{{ $updateUrl ?? route('support.funds.update', $donation) }}" enctype="multipart/form-data" class="mt-4 space-y-3">
 @csrf <input name="update_key" type="hidden" value="{{ \Illuminate\Support\Str::uuid() }}">
 <label>{{ __('المبلغ المرسل فعلياً') }}<input name="amount" value="{{ \App\Services\FundMoney::display($donation->claimed_minor) }}" required class="border p-3 rounded-xl"></label>
 <label>{{ __('رقم مرجع التحويل') }}<input name="transaction_reference" value="{{ $donation->transaction_reference }}" required class="border p-3 rounded-xl"></label>

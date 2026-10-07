@@ -3,13 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Models\FundCampaign;
+use App\Models\Order;
 use App\Models\Scholarship;
+use App\Models\ScholarshipMatchScore;
+use App\Models\Setting;
 use App\Models\StudentDocument;
+use App\Models\SupportModuleSetting;
 use App\Models\SupportTicket;
+use App\Models\Testimonial;
 use App\Models\User;
+use App\Models\XpRedemptionRequest;
+use App\Models\XpRedemptionService;
+use App\Notifications\NewXpRedemptionRequestNotification;
+use App\Services\ImageOptimizer;
+use App\Services\PrivateSupportStorage;
+use App\Services\ScholarshipMatchService;
+use App\Services\XpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class StudentDashboardController extends Controller
@@ -18,24 +32,24 @@ class StudentDashboardController extends Controller
     {
         $student = Auth::user();
 
-        $announcements = \App\Models\Setting::get('announcements_enabled', true)
+        $announcements = Setting::get('announcements_enabled', true)
             ? Announcement::active()->where('show_in_banner', true)->ordered()->get()
             : collect();
 
         $profileCompletion = $student->calculateProfileCompletion();
-        
+
         // جلب الإحصائيات الحقيقية من قاعدة البيانات
         $favoritesCount = $student->favoriteScholarships()->count();
-        
+
         // الطلبات النشطة (pending)
         $applicationsCount = $student->orders()->where('status', 'pending')->count();
-        
+
         // الطلبات المكتملة (paid)
         $completedCount = $student->orders()->where('status', 'paid')->count();
-        
+
         // قيد المراجعة (pending_review)
         $reviewCount = $student->orders()->where('status', 'pending_review')->count();
-        
+
         $stats = [
             'favorites' => $favoritesCount,
             'applications' => $applicationsCount,
@@ -102,32 +116,32 @@ class StudentDashboardController extends Controller
         $coverages = $request->get('coverage');  // مصفوفة مزايا التمويل (JSON Array) القادمة من الـ Blade الجديد
 
         $query = Scholarship::active()
-    ->where(function($q) {
-        $q->where('deadline', '>=', now()->startOfDay())
-          ->orWhereNull('deadline');
-    })
+            ->where(function ($q) {
+                $q->where('deadline', '>=', now()->startOfDay())
+                    ->orWhereNull('deadline');
+            })
             // 1. البحث النصي المشترك
             ->when($search, function ($query, $search) {
-                return $query->where(function($q) use ($search) {
+                return $query->where(function ($q) use ($search) {
                     $q->where('title_ar', 'like', "%{$search}%")
-                      ->orWhere('title_en', 'like', "%{$search}%")
-                      ->orWhere('country', 'like', "%{$search}%")
-                      ->orWhere('university', 'like', "%{$search}%")
-                      ->orWhereJsonContains('tags', $search);
+                        ->orWhere('title_en', 'like', "%{$search}%")
+                        ->orWhere('country', 'like', "%{$search}%")
+                        ->orWhere('university', 'like', "%{$search}%")
+                        ->orWhereJsonContains('tags', $search);
                 });
             })
             // 2. فلتر المستوى الأكاديمي المتعدد - منحة توافق لو أي مرحلة من مراحلها تطابق أي فلتر مختار
-            ->when($categories, function($q) use ($categories) {
-                return $q->where(function($subQuery) use ($categories) {
-                    foreach ((array)$categories as $categoryItem) {
+            ->when($categories, function ($q) use ($categories) {
+                return $q->where(function ($subQuery) use ($categories) {
+                    foreach ((array) $categories as $categoryItem) {
                         $subQuery->orWhereJsonContains('categories', $categoryItem);
                     }
                 });
             })
             // 3. فلتر مزايا التمويل الذكي المحدث ليتعامل مع حقول الـ JSON Array (coverage) بدقة
-            ->when($coverages, function($q) use ($coverages) {
-                return $q->where(function($subQuery) use ($coverages) {
-                    foreach ((array)$coverages as $coverItem) {
+            ->when($coverages, function ($q) use ($coverages) {
+                return $q->where(function ($subQuery) use ($coverages) {
+                    foreach ((array) $coverages as $coverItem) {
                         $subQuery->orWhereJsonContains('coverage', $coverItem);
                     }
                 });
@@ -153,7 +167,7 @@ class StudentDashboardController extends Controller
      */
     private function getCachedMatchScores($user, $scholarships): array
     {
-        $cachedScores = \App\Models\ScholarshipMatchScore::where('user_id', $user->id)
+        $cachedScores = ScholarshipMatchScore::where('user_id', $user->id)
             ->whereIn('scholarship_id', collect($scholarships)->pluck('id'))
             ->get()
             ->keyBy('scholarship_id');
@@ -172,7 +186,7 @@ class StudentDashboardController extends Controller
         return [$matchScores, $matchMissing];
     }
 
-    public function computeMatchScores(Request $request, \App\Services\ScholarshipMatchService $matchService)
+    public function computeMatchScores(Request $request, ScholarshipMatchService $matchService)
     {
         $validated = $request->validate([
             'scholarship_ids' => 'required|array|max:20',
@@ -196,7 +210,7 @@ class StudentDashboardController extends Controller
      * الفارق الزمني الحقيقي بين آخر نبضة والآن (ومحدود بحد أقصى) بدل الثقة بقيمة
      * ثابتة من العميل، لمنع تلاعب أي طالب بإرسال طلبات متكررة بسرعة لتضخيم النقاط.
      */
-    public function xpHeartbeat(Request $request, \App\Services\XpService $xpService)
+    public function xpHeartbeat(Request $request, XpService $xpService)
     {
         $request->validate(['active' => 'sometimes|boolean']);
         $user = $xpService->heartbeat(Auth::user(), $request->boolean('active', true));
@@ -206,7 +220,7 @@ class StudentDashboardController extends Controller
 
     public function xp()
     {
-        if (!\App\Models\Setting::get('xp_enabled', true)) {
+        if (! Setting::get('xp_enabled', true)) {
             return redirect()->route('dashboard.student');
         }
 
@@ -219,8 +233,8 @@ class StudentDashboardController extends Controller
 
         $transactions = $user->xpTransactions()->with('admin:id,name')->latest()->paginate(15);
 
-        $redemptionServices = \App\Models\XpRedemptionService::where('is_active', true)->orderBy('sort_order')->get();
-        $redemptionRequests = \App\Models\XpRedemptionRequest::where('user_id', $user->id)->with(['service:id,name,icon', 'messages.sender:id,name'])->latest()->get();
+        $redemptionServices = XpRedemptionService::where('is_active', true)->orderBy('sort_order')->get();
+        $redemptionRequests = XpRedemptionRequest::where('user_id', $user->id)->with(['service:id,name,icon', 'messages.sender:id,name'])->latest()->get();
 
         return view('dashboard.xp', compact('user', 'currentLevel', 'xpInCurrentLevel', 'xpRemaining', 'progressPercentage', 'transactions', 'redemptionServices', 'redemptionRequests'));
     }
@@ -230,9 +244,9 @@ class StudentDashboardController extends Controller
      * ذاتية/خطاب نية/خطاب توصية). ينخصم السعر فوراً وقت الطلب (زي أي عملية
      * شراء بنقاط) لمنع الطلب المتكرر لنفس الرصيد قبل ما الإدارة تعالجه.
      */
-    public function redeemXp(Request $request, \App\Services\XpService $xpService)
+    public function redeemXp(Request $request, XpService $xpService)
     {
-        if (!\App\Models\Setting::get('xp_enabled', true)) {
+        if (! Setting::get('xp_enabled', true)) {
             abort(404);
         }
 
@@ -242,13 +256,13 @@ class StudentDashboardController extends Controller
         ]);
 
         $user = Auth::user();
-        $service = \App\Models\XpRedemptionService::where('is_active', true)->findOrFail($validated['service_id']);
+        $service = XpRedemptionService::where('is_active', true)->findOrFail($validated['service_id']);
 
         if ($user->xp < $service->xp_cost) {
             return back()->with('error', __('رصيدك من نقاط XP غير كافٍ لطلب هذه الخدمة.'));
         }
 
-        $redemptionRequest = \App\Models\XpRedemptionRequest::create([
+        $redemptionRequest = XpRedemptionRequest::create([
             'user_id' => $user->id,
             'service_id' => $service->id,
             'service_name_snapshot' => $service->name,
@@ -257,17 +271,17 @@ class StudentDashboardController extends Controller
             'student_notes' => $validated['notes'] ?? null,
         ]);
 
-        $xpService->award($user, -$service->xp_cost, 'استبدال نقاط: ' . $service->name);
+        $xpService->award($user, -$service->xp_cost, 'استبدال نقاط: '.$service->name);
 
         try {
             $admins = User::where('role', 'super_admin')
                 ->orWhereJsonContains('permissions', 'xp-requests')
                 ->get();
             foreach ($admins as $admin) {
-                $admin->notify(new \App\Notifications\NewXpRedemptionRequestNotification($redemptionRequest));
+                $admin->notify(new NewXpRedemptionRequestNotification($redemptionRequest));
             }
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::warning('Failed to notify admins of new XP redemption request: ' . $e->getMessage());
+            Log::warning('Failed to notify admins of new XP redemption request: '.$e->getMessage());
         }
 
         return back()->with('success', __('تم إرسال طلبك بنجاح! فريقنا سيتواصل معك قريباً.'));
@@ -277,14 +291,15 @@ class StudentDashboardController extends Controller
      * رسالة الطالب بمحادثة طلب استبدال نقاط معيّن - محمية بالتحقق إنه الطلب
      * فعلاً إله (منعاً إنه يكتب بمحادثة طلب طالب تاني عبر تخمين الـ id).
      */
-    public function xpRedemptionShow(\App\Models\XpRedemptionRequest $redemptionRequest)
+    public function xpRedemptionShow(XpRedemptionRequest $redemptionRequest)
     {
         abort_unless($redemptionRequest->user_id === Auth::id(), 403);
         $redemptionRequest->load(['messages.sender:id,name']);
+
         return view('dashboard.xp-redemption-show', compact('redemptionRequest'));
     }
 
-    public function xpRedemptionMessage(Request $request, \App\Models\XpRedemptionRequest $redemptionRequest)
+    public function xpRedemptionMessage(Request $request, XpRedemptionRequest $redemptionRequest)
     {
         abort_unless($redemptionRequest->user_id === Auth::id(), 403);
 
@@ -297,7 +312,7 @@ class StudentDashboardController extends Controller
             'file' => 'nullable|file|max:3072',
         ]);
 
-        if (empty($validated['message_text']) && !$request->hasFile('file')) {
+        if (empty($validated['message_text']) && ! $request->hasFile('file')) {
             return back()->with('error', __('اكتب رسالة أو أرفق ملف على الأقل.'));
         }
 
@@ -305,7 +320,8 @@ class StudentDashboardController extends Controller
             'sender_id' => Auth::id(),
             'sender_type' => 'user',
             'message_text' => $validated['message_text'] ?? '',
-            'file_path' => $request->hasFile('file') ? $request->file('file')->store('xp-redemptions/chat', 'public') : null,
+            'file_path' => $request->hasFile('file') ? PrivateSupportStorage::disk()->putFile('private/xp-redemptions', $request->file('file')) : null,
+            'storage_disk' => 'support_private',
         ]);
 
         return back()->with('success', __('تم إرسال الرسالة'));
@@ -323,13 +339,13 @@ class StudentDashboardController extends Controller
         $isFavorited = false;
         $matchScore = null;
         if (Auth::check()) {
-            $hasPaid = \App\Models\Order::paid()
+            $hasPaid = Order::paid()
                 ->where('user_id', Auth::id())
                 ->where('scholarship_id', $scholarship->id)
                 ->exists();
             $isFavorited = $scholarship->favoritedBy()->where('user_id', Auth::id())->exists();
 
-            $matchService = app(\App\Services\ScholarshipMatchService::class);
+            $matchService = app(ScholarshipMatchService::class);
             $scores = $matchService->getOrComputeScores(Auth::user(), collect([$scholarship]));
             $matchScore = $scores[$scholarship->id] ?? null;
         }
@@ -344,7 +360,7 @@ class StudentDashboardController extends Controller
             ->with('scholarship')
             ->latest()
             ->paginate(10);
-            
+
         return view('dashboard.applications', compact('applications'));
     }
 
@@ -363,7 +379,9 @@ class StudentDashboardController extends Controller
         $user = Auth::user();
         $profileCompletion = $user->calculateProfileCompletion();
         $documents = $user->documents()->latest()->get();
-        return view('dashboard.profile', compact('user', 'profileCompletion', 'documents'));
+        $fundCampaigns = (SupportModuleSetting::options('finance')['enabled'] ?? false) ? FundCampaign::where('student_id', $user->id)->latest()->get() : collect();
+
+        return view('dashboard.profile', compact('fundCampaigns', 'user', 'profileCompletion', 'documents'));
     }
 
     public function storeDocument(Request $request)
@@ -374,9 +392,9 @@ class StudentDashboardController extends Controller
             'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:3072',
         ]);
 
-        $path = \App\Services\PrivateSupportStorage::disk()->putFile('private/student-documents', $request->file('file'));
+        $path = PrivateSupportStorage::disk()->putFile('private/student-documents', $request->file('file'));
 
-        if (!empty($validated['category'])) {
+        if (! empty($validated['category'])) {
             $existing = StudentDocument::where('user_id', Auth::id())
                 ->where('category', $validated['category'])
                 ->first();
@@ -405,7 +423,7 @@ class StudentDashboardController extends Controller
             'category' => $validated['category'] ?? null,
             'label' => $validated['label'],
             'file_path' => $path,
-                    'storage_disk' => 'support_private',
+            'storage_disk' => 'support_private',
         ]);
 
         $this->refreshProfileCompletionAndReferral();
@@ -423,7 +441,7 @@ class StudentDashboardController extends Controller
         $user->profile_completion = $user->calculateProfileCompletion();
         $user->save();
 
-        app(\App\Services\XpService::class)->checkReferralReward($user);
+        app(XpService::class)->checkReferralReward($user);
     }
 
     public function renameDocument(Request $request, StudentDocument $document)
@@ -508,7 +526,7 @@ class StudentDashboardController extends Controller
                 } catch (\Throwable $e) {
                 }
             }
-            $user->avatar = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
+            $user->avatar = ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
         }
 
         // avatar is handled above from the raw uploaded file; fill()'ing the raw
@@ -520,7 +538,7 @@ class StudentDashboardController extends Controller
         if (isset($validated['languages'])) {
             $validated['languages'] = array_values(array_filter(
                 $validated['languages'],
-                fn ($lang) => !empty($lang['name']) || !empty($lang['level'])
+                fn ($lang) => ! empty($lang['name']) || ! empty($lang['level'])
             ));
         }
 
@@ -528,7 +546,7 @@ class StudentDashboardController extends Controller
         $user->profile_completion = $user->calculateProfileCompletion();
         $user->save();
 
-        app(\App\Services\XpService::class)->checkReferralReward($user);
+        app(XpService::class)->checkReferralReward($user);
 
         return redirect()->route('dashboard.profile')->with('success', __('تم تحديث الملف الشخصي بنجاح'));
     }
@@ -536,6 +554,7 @@ class StudentDashboardController extends Controller
     public function settings()
     {
         $user = Auth::user();
+
         return view('dashboard.settings', compact('user'));
     }
 
@@ -553,7 +572,7 @@ class StudentDashboardController extends Controller
             ]);
 
             if ($request->filled('new_password')) {
-                if (!Hash::check($request->current_password, $user->password)) {
+                if (! Hash::check($request->current_password, $user->password)) {
                     return back()->with('error', __('كلمة المرور الحالية غير صحيحة'));
                 }
                 $user->password = $request->new_password;
@@ -568,7 +587,7 @@ class StudentDashboardController extends Controller
                     } catch (\Throwable $e) {
                     }
                 }
-                $user->avatar = \App\Services\ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
+                $user->avatar = ImageOptimizer::store($request->file('avatar'), 'avatars', 500);
             }
 
             $user->save();
@@ -601,6 +620,7 @@ class StudentDashboardController extends Controller
     public function notifications()
     {
         $notifications = Auth::user()->notifications()->latest()->paginate(20);
+
         return view('dashboard.notifications', compact('notifications'));
     }
 
@@ -612,15 +632,17 @@ class StudentDashboardController extends Controller
     public function toggleFavorite(Scholarship $scholarship)
     {
         $user = Auth::user();
-        
+
         $exists = $user->favoriteScholarships()->where('scholarship_id', $scholarship->id)->exists();
-        
+
         if ($exists) {
             $user->favoriteScholarships()->detach($scholarship->id);
+
             return back()->with('success', __('تمت إزالة المنحة من المفضلة'));
         }
-        
+
         $user->favoriteScholarships()->attach($scholarship->id);
+
         return back()->with('success', __('تمت إضافة المنحة إلى المفضلة'));
     }
 
@@ -629,27 +651,29 @@ class StudentDashboardController extends Controller
         if ($ticket->user_id !== Auth::id()) {
             abort(403);
         }
+
         return view('dashboard.ticket-chat', compact('ticket'));
     }
 
     public function communications(Request $request)
     {
-        if (!\App\Models\Setting::get('communications_enabled', true)) {
+        if (! Setting::get('communications_enabled', true)) {
             return redirect()->route('dashboard.student');
         }
 
-        return app(\App\Http\Controllers\CommunicationsController::class)->index($request);
+        return app(CommunicationsController::class)->index($request);
     }
 
     public function testimonial()
     {
-        $testimonial = \App\Models\Testimonial::where('user_id', Auth::id())->latest()->first();
+        $testimonial = Testimonial::where('user_id', Auth::id())->latest()->first();
+
         return view('dashboard.testimonial', compact('testimonial'));
     }
 
     public function community()
     {
-        abort_unless(\App\Models\Setting::get('communities_enabled', true), 404);
+        abort_unless(Setting::get('communities_enabled', true), 404);
 
         return view('dashboard.community');
     }
@@ -658,7 +682,7 @@ class StudentDashboardController extends Controller
     {
         $student = Auth::user();
 
-        if (\App\Models\Testimonial::where('user_id', $student->id)->exists()) {
+        if (Testimonial::where('user_id', $student->id)->exists()) {
             return redirect()->route('dashboard.testimonial')
                 ->with('error', __('لديك تجربة مشاركة بالفعل، يمكنك تعديلها بدلاً من إضافة تجربة جديدة.'));
         }
@@ -669,7 +693,7 @@ class StudentDashboardController extends Controller
             'university_url' => 'nullable|url|max:2000',
         ]);
 
-        \App\Models\Testimonial::create([
+        Testimonial::create([
             'user_id' => $student->id,
             'name' => $student->name,
             'university_url' => $validated['university_url'] ?? null,
@@ -687,7 +711,7 @@ class StudentDashboardController extends Controller
 
     public function updateTestimonial(Request $request)
     {
-        $testimonial = \App\Models\Testimonial::where('user_id', Auth::id())->firstOrFail();
+        $testimonial = Testimonial::where('user_id', Auth::id())->firstOrFail();
 
         $validated = $request->validate([
             'content' => 'required|string|max:2000',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Message;
 use App\Models\XpRedemptionRequest;
 use App\Models\XpRedemptionService;
+use App\Services\PrivateSupportStorage;
 use App\Services\XpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +39,7 @@ class AdminXpRedemptionController extends Controller
     public function show(XpRedemptionRequest $redemptionRequest)
     {
         $redemptionRequest->load(['user:id,name,email', 'handler:id,name', 'messages.sender:id,name']);
+
         return view('admin.xp-redemptions.show', compact('redemptionRequest'));
     }
 
@@ -54,7 +56,7 @@ class AdminXpRedemptionController extends Controller
             $xpService->award(
                 $redemptionRequest->user,
                 $redemptionRequest->xp_cost_snapshot,
-                'استرجاع نقاط: تم رفض طلب "' . $redemptionRequest->service_name_snapshot . '"'
+                'استرجاع نقاط: تم رفض طلب "'.$redemptionRequest->service_name_snapshot.'"'
             );
         }
 
@@ -182,7 +184,7 @@ class AdminXpRedemptionController extends Controller
             'file' => 'nullable|file',
         ]);
 
-        if (empty($validated['message_text']) && !$request->hasFile('file')) {
+        if (empty($validated['message_text']) && ! $request->hasFile('file')) {
             return back()->with('error', __('اكتب رسالة أو أرفق ملف على الأقل.'));
         }
 
@@ -190,7 +192,8 @@ class AdminXpRedemptionController extends Controller
             'sender_id' => Auth::id(),
             'sender_type' => 'admin',
             'message_text' => $validated['message_text'] ?? '',
-            'file_path' => $request->hasFile('file') ? $request->file('file')->store('xp-redemptions/chat', 'public') : null,
+            'file_path' => $request->hasFile('file') ? PrivateSupportStorage::disk()->putFile('private/xp-redemptions', $request->file('file')) : null,
+            'storage_disk' => 'support_private',
         ]);
 
         return back()->with('success', __('تم إرسال الرسالة'));
@@ -206,7 +209,13 @@ class AdminXpRedemptionController extends Controller
         abort_unless($message->messageable_type === XpRedemptionRequest::class, 404);
 
         if ($message->file_path) {
-            Storage::disk('public')->delete($message->file_path);
+            $disk = $message->storage_disk === 'support_private' ? PrivateSupportStorage::disk() : Storage::disk('public');
+            if ($disk->exists($message->file_path) && ! $disk->delete($message->file_path)) {
+                throw new \RuntimeException('Attachment removal failed');
+            }
+        }
+        if ($message->legacy_public_path && Storage::disk('public')->exists($message->legacy_public_path) && ! Storage::disk('public')->delete($message->legacy_public_path)) {
+            throw new \RuntimeException('Legacy attachment removal failed');
         }
 
         $message->update([
@@ -214,6 +223,7 @@ class AdminXpRedemptionController extends Controller
             'removed_by' => Auth::id(),
             'removed_at' => now(),
             'file_path' => null,
+            'legacy_public_path' => null,
         ]);
 
         return back()->with('success', __('تم حذف الرسالة'));

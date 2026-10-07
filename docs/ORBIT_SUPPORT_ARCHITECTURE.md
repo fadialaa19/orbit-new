@@ -8,9 +8,9 @@ Applications retain original submissions. Notes, attachments, reviews, contacts,
 
 States: draft → new → under_review → needs_information/contacted/on_hold → accepted/rejected → archived. Restore returns to the previous state. Accepted applications can become supported projects. Drafts and private files never appear publicly.
 
-## Financial support (deferred; disabled by default)
+## Financial support (implemented; enabled by administration)
 
-All money is stored as integer minor units (2 decimal places), with a currency and exchange-rate snapshot. A donation is an untrusted declaration until independent verification. Posted ledger entries are append-only. Campaign totals derive from posted donations and refund reversals. Available funds derive from ledger credits minus allocations/refunds. Spent amounts derive from posted allocation expenses. Approval, receipt issuance, allocation, refund and matching transactions use unique references/idempotency constraints and a database transaction with row locks.
+All money is stored as integer minor units (2 decimal places), with a currency and exchange-rate snapshot. A donation is an untrusted declaration until independent verification. Posted ledger entries are append-only. Campaign totals derive from posted donations, balanced campaign transfers and refund reversals. Available funds derive from ledger credits minus allocations/refunds. Spent amounts derive from posted allocation expenses. Approval, receipt issuance, allocation, refund and matching transactions use unique references/idempotency constraints and a database transaction with row locks.
 
 ```mermaid
 erDiagram
@@ -39,10 +39,18 @@ Impact: allocated → partially_spent/spent → verified. Evidence is internal u
 
 ## Permissions and API contracts
 
-Super admin owns configuration and permission delegation. Separate permissions control campaign management, review, first approval, second approval, payment accounts, refunds, receipts, allocations, impact, holds, exports and audit. Read access does not imply mutation. Financial actions additionally require password confirmation; TOTP protection is implemented locally; host configuration and recovery verification remain prerequisites for a future financial launch.
+Super admin owns configuration and permission delegation. Separate permissions control campaign management, review, first approval, second approval, payment accounts, refunds, receipts, allocations, impact, holds, exports and audit. Read access does not imply mutation. Financial actions additionally require password confirmation; TOTP protection is implemented locally; host configuration and recovery verification must be verified before operating the financial module in production.
 
 Public endpoints list published campaigns, submit donations/pledges, verify receipts and submit project applications. Authenticated student endpoints only manage their own campaign proposals/amendments. Admin endpoints validate transitions and return a redirect/422 validation error/403 forbidden; JSON clients receive structured errors. Signed/private file download endpoints recheck record-level authorization on every request.
 
 ## Operations
 
 Do not publish sample financial accounts or prototype totals. New modules are disabled until configured by administration. Offline/manual transfer verification is supported; no external gateway is implied. Production email, object storage, backups, virus scanning and provider credentials need environment configuration and must be reported separately from application tests. Automated backups must use the deployed host's persistent encrypted backup facility with restore verification, not a desktop-only schedule.
+
+## Completion additions
+
+Project rounds are bound on submission and resume; a general intake is created only when no rounds have been configured. Private applicant/guest contribution links expire. Kanban transitions require management permission, current-state match and decision reasons, and roll back the optimistic card on failure. Configuration audit omits secrets. Named mentions only notify users authorized to open the application.
+
+Outcome measurements store baseline, result, unit, measurement date and evidence notes. Dashboard aggregation takes one latest metric/unit per project and never mixes currencies. Webhook integrations use encrypted secrets, HMAC, a durable delivery log, bounded retries, no redirects, public-IP validation and DNS pinning; they omit applicant PII and private files.
+
+Overflow transfers post equal debits and credits, keep donation ownership/receipt intact, and support destination-specific allocation and refund. Expiring student overrides change only numeric limits, preserving account/document eligibility. Original financial evidence remains private; a separate redacted copy must be reviewed before publication. XP attachments use the same private encrypted storage and signed, reauthorized download flow.

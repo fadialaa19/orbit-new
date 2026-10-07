@@ -34,7 +34,7 @@ class FundCampaign extends Model
     public function totals(): array
     {
         $entries = \DB::table('fund_ledger_entries')->where('campaign_id', $this->id);
-        $raised = (clone $entries)->where('kind', 'donation')->sum('delta_minor');
+        $raised = (clone $entries)->whereIn('kind', ['donation', 'transfer_in', 'transfer_out'])->sum('delta_minor');
         $refunded = -(clone $entries)->where('kind', 'refund')->sum('delta_minor');
         $allocated = -(clone $entries)->where('kind', 'allocation')->sum('delta_minor');
         $spent = \DB::table('fund_allocations')->where('campaign_id', $this->id)->sum('spent_minor');

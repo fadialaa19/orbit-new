@@ -36,7 +36,7 @@
                             @if($message->message_text)<p class="text-sm font-bold whitespace-pre-wrap leading-7">{{ $message->message_text }}</p>@endif
                             @if($message->file_path)
                                 <div class="flex flex-wrap items-center gap-3 mt-2">
-                                    <a href="{{ Storage::disk('public')->url($message->file_path) }}" target="_blank" download class="text-xs font-black underline">{{ __('تنزيل الملف المرفق') }}</a>
+                                    <a href="{{ URL::temporarySignedRoute('xp-attachments.download', now()->addMinutes(10), ['message' => $message->id]) }}" target="_blank" download class="text-xs font-black underline">{{ __('تنزيل الملف المرفق') }}</a>
                                     <form action="{{ route('admin.xp-redemptions.messages.destroy', $message) }}" method="POST" onsubmit="return confirm('حذف هذا الملف والرسالة نهائياً؟')">@csrf @method('DELETE')<button class="text-xs font-black text-rose-200 underline">{{ __('حذف') }}</button></form>
                                 </div>
                             @endif

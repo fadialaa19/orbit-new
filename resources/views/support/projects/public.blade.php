@@ -1,9 +1,10 @@
 @extends('layouts.app')
 @section('title', __('قدّم مشروعك إلى Orbit'))
 @section('content')
-<div class="bg-slate-950 text-white py-16 px-5" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
+<div class="orbit-ui">
+<div class="orbit-public-hero bg-navy-900 text-white py-16 px-5" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 <div class="max-w-6xl mx-auto space-y-10">
-    <header class="max-w-3xl space-y-5"><p class="text-orange-400 font-bold">Orbit · {{ __('دعم المشاريع') }}</p><h1 class="text-4xl sm:text-5xl font-black">{{ __('فكرتك تستحق فرصة للنمو') }}</h1><p class="text-slate-300 leading-8">{{ __('عرّفنا بمشروعك واحتياجاته. قد يشمل دعم Orbit الإرشاد والتعريف والشراكات والدعم التقني، ولا يقتصر على التمويل.') }}</p><a href="#project-form" class="inline-block bg-orange-500 px-6 py-3 rounded-xl">{{ __('قدّم مشروعك') }}</a></header>
+    <header class="max-w-3xl space-y-5"><p class="text-orange-400 font-bold">Orbit · {{ __('دعم المشاريع') }}</p><h1 class="text-4xl sm:text-5xl font-black">{{ __('فكرتك تستحق فرصة للنمو') }}</h1><p class="text-slate-300 leading-8">{{ __('عرّفنا بمشروعك واحتياجاته. قد يشمل دعم Orbit الإرشاد والتعريف والشراكات والدعم التقني، ولا يقتصر على التمويل.') }}</p><a href="#project-form" class="inline-block bg-gold-600 px-6 py-3 rounded-xl">{{ __('قدّم مشروعك') }}</a></header>
     <div class="grid sm:grid-cols-3 gap-4">@foreach([__('إرشاد وتطوير'), __('تعريف وشراكات'), __('دعم تقني وفرص')] as $support)<article class="border border-white/10 bg-white/5 rounded-2xl p-6">{{ $support }}</article>@endforeach</div>
     <p class="text-slate-300">{{ __('إرسال الطلب لا يضمن القبول أو التمويل أو تقديم الدعم. نتواصل عند الحاجة وبعد المراجعة.') }}</p>
     @if(session('success'))<p role="status" class="bg-emerald-900/60 p-5 rounded-xl">{{ session('success') }}</p>@endif
@@ -42,16 +43,17 @@
             @if($application->exists)<p>{{ __('المرفقات المحفوظة') }}: {{ $application->attachments()->count() }}</p>@endif
             <label class="block"><input type="checkbox" name="showcase_contact_consent" value="1" @checked(old('showcase_contact_consent', $application->showcase_contact_consent))> {{ __('أوافق على التواصل معي للحصول على موافقة نهائية قبل التعريف بمشروعي. هذا لا يمنح موافقة نشر تلقائية.') }}</label>
             <label class="block"><input type="checkbox" name="consent" value="1" required> {{ __('أؤكد صحة المعلومات وأفهم أن تقديم الطلب لا يضمن القبول أو التمويل أو الدعم.') }}</label>
-            <label class="block"><input type="checkbox" name="privacy_consent" value="1" required> {{ __('أوافق على استخدام البيانات لمراجعة الطلب والتواصل.') }} <a href="{{ route('guest.privacy-policy') }}" target="_blank" class="text-orange-600 underline">{{ __('سياسة الخصوصية') }}</a></label>
+            <label class="block"><input type="checkbox" name="privacy_consent" value="1" required> {{ __('أوافق على استخدام البيانات لمراجعة الطلب والتواصل.') }} <a href="{{ route('guest.privacy-policy') }}" target="_blank" class="text-gold-600 underline">{{ __('سياسة الخصوصية') }}</a></label>
         </div>
         <div class="flex flex-wrap gap-3 justify-between">
             <button type="button" x-show="step > 1" @click="step--" class="border rounded-xl px-5 py-3">{{ __('السابق') }}</button>
             <button type="submit" name="action" value="draft" class="border rounded-xl px-5 py-3">{{ __('حفظ واستكمال لاحقاً') }}</button>
-            <button type="button" x-show="step < 4" @click="validateStep()" class="bg-orange-500 text-white rounded-xl px-5 py-3">{{ __('التالي') }}</button>
-            <button type="submit" name="action" value="submit" x-show="step === 4" class="bg-orange-500 text-white rounded-xl px-5 py-3">{{ __('إرسال الطلب') }}</button>
+            <button type="button" x-show="step < 4" @click="validateStep()" class="bg-gold-600 text-white rounded-xl px-5 py-3">{{ __('التالي') }}</button>
+            <button type="submit" name="action" value="submit" x-show="step === 4" class="bg-gold-600 text-white rounded-xl px-5 py-3">{{ __('إرسال الطلب') }}</button>
         </div>
     </form>
     @endif
+</div>
 </div>
 </div>
 @endsection

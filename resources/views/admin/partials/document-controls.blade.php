@@ -1,3 +1,4 @@
+<div class="orbit-ui">
 <section class="bg-white rounded-2xl border p-6 space-y-5">
     <h2 class="font-black text-xl">{{ __('واتساب ودول الشحن') }}</h2>
     <form method="POST" action="{{ route('admin.official-documents.settings') }}" class="flex flex-wrap gap-3 items-end">
@@ -21,6 +22,8 @@
         @csrf
         <input name="country" placeholder="{{ __('دولة جديدة') }}" required class="border p-3 rounded-xl">
         <input name="price" placeholder="{{ __('سعر الشحن بالشيكل') }}" type="number" min="0" step="0.01" required class="border p-3 rounded-xl">
-        <input name="is_active" type="hidden" value="1"><button class="bg-orange-500 text-white p-3 rounded-xl">{{ __('إضافة دولة') }}</button>
+        <input name="is_active" type="hidden" value="1"><button class="bg-gold-600 text-white p-3 rounded-xl">{{ __('إضافة دولة') }}</button>
     </form>
 </section>
+
+</div>

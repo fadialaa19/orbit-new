@@ -1,9 +1,10 @@
 @extends('layouts.app')
 @section('title', __('الدعم المالي'))
 @section('content')
-@auth<a href="{{ route('support.funds.portal') }}" class="block max-w-6xl mx-auto px-5 pt-10 text-orange-600">{{ __('My contributions') }}</a>@endauth
+<div class="orbit-ui">
+@auth<a href="{{ route('support.funds.portal') }}" class="block max-w-6xl mx-auto px-5 pt-10 text-gold-600">{{ __('My contributions') }}</a>@endauth
 <div class="max-w-7xl mx-auto py-14 px-5 space-y-8">
-    <header class="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 space-y-5"><p class="text-orange-400 font-bold">Orbit</p><h1 class="font-black text-4xl">{{ __('معاً نفتح فرص التعليم') }}</h1><p class="text-slate-300 leading-8">{{ __('ساهم في حملات التعليم وتابع المبالغ المعتمدة وكيف تُخصص للدعم. كل مساهمة تخضع للمراجعة قبل احتسابها.') }}</p></header>
+    <header class="bg-navy-900 text-white rounded-3xl p-8 sm:p-12 space-y-5"><p class="text-orange-400 font-bold">Orbit</p><h1 class="font-black text-4xl">{{ __('معاً نفتح فرص التعليم') }}</h1><p class="text-slate-300 leading-8">{{ __('ساهم في حملات التعليم وتابع المبالغ المعتمدة وكيف تُخصص للدعم. كل مساهمة تخضع للمراجعة قبل احتسابها.') }}</p></header>
     @if(!$campaigns)<p class="p-8 border rounded-2xl">{{ __('صفحة الدعم المالي غير متاحة حالياً.') }}</p>
     @else
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">@forelse($campaigns as $campaign)
@@ -15,5 +16,6 @@
     @empty<p>{{ __('لا توجد حملات نشطة حالياً.') }}</p>@endforelse</div>
     {{ $campaigns->links() }}
     @endif
+</div>
 </div>
 @endsection

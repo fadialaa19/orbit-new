@@ -1,10 +1,11 @@
 @extends('layouts.app')
 @section('title', $campaign->title)
 @section('content')
+<div class="orbit-ui">
 @if($campaign->shows('impact') && $impact->isNotEmpty())<section class="max-w-6xl mx-auto px-5 pt-10 space-y-4"><h2 class="font-black text-2xl">{{ __('Impact') }}</h2>@foreach($impact as $record)<article class="border rounded-2xl p-5"><strong>{{ $record->reference }}</strong><p class="whitespace-pre-line">{{ $record->public_summary }}</p></article>@endforeach</section>@endif
 <div class="max-w-6xl mx-auto py-14 px-5 space-y-8">
-    <a href="{{ route('support.funds.index') }}" class="text-orange-600">{{ __('كل الحملات') }}</a>
-    <header class="bg-slate-900 text-white rounded-3xl p-8 space-y-5">
+    <a href="{{ route('support.funds.index') }}" class="text-gold-600">{{ __('كل الحملات') }}</a>
+    <header class="bg-navy-900 text-white rounded-3xl p-8 space-y-5">
         @if($campaign->cover_path)<img src="{{ \Storage::disk('public')->url($campaign->cover_path) }}" class="w-full max-h-80 object-cover rounded-2xl" alt="">@endif
         <h1 class="font-black text-3xl">{{ app()->getLocale() === 'en' ? ($campaign->title_en ?: $campaign->title) : $campaign->title }}</h1><p class="whitespace-pre-line leading-8">{{ app()->getLocale() === 'en' ? ($campaign->description_en ?: $campaign->description) : $campaign->description }}</p>
         @if($campaign->shows('amounts'))<p dir="ltr">{{ \App\Services\FundMoney::display($totals['raised']) }} / {{ \App\Services\FundMoney::display($campaign->goal_minor) }} {{ $campaign->currency }}</p>@endif
@@ -33,11 +34,12 @@
         <label class="block"><input type="checkbox" name="anonymous" value="1"> {{ __('تبرع باسم مجهول') }}</label>
         <div class="flex flex-wrap gap-4">@foreach(['public_name' => __('أوافق على عرض اسمي'), 'public_amount' => __('أوافق على عرض المبلغ'), 'public_message' => __('أوافق على نشر رسالة الدعم')] as $field => $label)<label><input name="{{ $field }}" type="checkbox" value="1"> {{ $label }}</label>@endforeach</div>
         <label class="block"><input name="consent" type="checkbox" value="1" required> {{ __('أؤكد صحة بيانات التحويل وأوافق على مراجعتها وفق سياسة الخصوصية.') }}</label>
-        <button class="bg-orange-500 text-white rounded-xl px-6 py-3">{{ __('إرسال للمراجعة') }}</button>
+        <button class="bg-gold-600 text-white rounded-xl px-6 py-3">{{ __('إرسال للمراجعة') }}</button>
     </form>
     @else<p>{{ __('لم تُفعّل طرق الدفع لهذه الحملة بعد.') }}</p>@endif
     @if($campaign->shows('donors'))<section class="space-y-4"><h2 class="font-black text-2xl">{{ __('رسائل الداعمين') }}</h2>@foreach($donations as $donation)<article class="border rounded-2xl p-5"><p class="font-bold">{{ !$donation->donor->anonymous && !($donation->consent['anonymous'] ?? false) && ($donation->consent['public_name'] ?? false) ? ($donation->donor->public_name ?: $donation->donor->name) : __('داعم مجهول') }}</p>@if($campaign->shows('donor_amounts') && ($donation->consent['public_amount'] ?? false))<p>{{ \App\Services\FundMoney::display((int) $donation->verified_minor - (int) $donation->refunded_minor) }} {{ $donation->original_currency }}</p>@endif @if($campaign->shows('messages') && ($donation->consent['public_message'] ?? false))<p>{{ $donation->message }}</p>@endif</article>@endforeach</section>@endif
     @if($campaign->shows('updates') && $updates->isNotEmpty())<section class="space-y-4"><h2 class="font-black text-2xl">{{ __('Campaign updates') }}</h2>@foreach($updates as $update)<article class="border rounded-2xl p-5"><h3 class="font-bold">{{ $update->title }}</h3><p class="whitespace-pre-line">{{ $update->body }}</p><bdi>{{ $update->created_at }}</bdi></article>@endforeach</section>@endif
     @if($campaign->shows('partners') && $partners->isNotEmpty())<section class="space-y-4"><h2 class="font-black text-2xl">{{ __('Partners') }}</h2><div class="flex flex-wrap gap-4">@foreach($partners as $partner)<article class="border rounded-2xl p-5">@if($partner->logo_path)<img src="{{ \Storage::disk('public')->url($partner->logo_path) }}" alt="" class="h-16 object-contain">@endif @if($partner->website)<a href="{{ $partner->website }}" rel="noopener noreferrer" target="_blank">{{ $partner->public_name }}</a>@else {{ $partner->public_name }} @endif</article>@endforeach</div></section>@endif
+</div>
 </div>
 @endsection

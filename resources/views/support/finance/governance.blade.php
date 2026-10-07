@@ -1,13 +1,14 @@
 @extends('layouts.admin')
 @section('title', __('Financial governance'))
 @section('content')
+<div class="orbit-ui">
 <div class="space-y-6">
-<header class="flex flex-wrap justify-between gap-3"><h1 class="font-black text-2xl">{{ __('Financial governance') }}</h1><a class="text-orange-600" href="{{ route('admin.funds.index') }}">{{ __('الدعم المالي') }}</a></header>
+<header class="flex flex-wrap justify-between gap-3"><h1 class="font-black text-2xl">{{ __('Financial governance') }}</h1><a class="text-gold-600" href="{{ route('admin.funds.index') }}">{{ __('الدعم المالي') }}</a></header>
 @include('layouts.partials._flash')
 @if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p class="text-rose-600">{{ $error }}</p>@endforeach</div>@endif
 @if($donors)
 <section class="space-y-4"><h2 class="font-black text-xl">{{ __('Donors and sponsors') }}</h2><form><input name="q" value="{{ request('q') }}" class="border rounded-xl p-3" placeholder="{{ __('بحث') }}"><button class="border rounded-xl p-3">{{ __('بحث') }}</button></form>
-@foreach($donors as $donor)<article class="border rounded-xl p-4"><a href="{{ route('admin.funds.donors.show', $donor) }}" class="text-orange-600">{{ $donor->reference }} · {{ $donor->name }}</a><p>{{ __($donor->type) }} · {{ $donor->country }}</p></article>@endforeach {{ $donors->links() }}
+@foreach($donors as $donor)<article class="border rounded-xl p-4"><a href="{{ route('admin.funds.donors.show', $donor) }}" class="text-gold-600">{{ $donor->reference }} · {{ $donor->name }}</a><p>{{ __($donor->type) }} · {{ $donor->country }}</p></article>@endforeach {{ $donors->links() }}
 <details class="border rounded-xl p-5"><summary>{{ __('Add donor') }}</summary><form action="{{ route('admin.funds.donors.store') }}" method="POST" class="space-y-3">@csrf @include('support.finance.donor-fields', ['donor' => null])</form></details></section>
 @endif
 @if($can('finance-campaigns'))
@@ -24,5 +25,6 @@
 <div class="overflow-x-auto"><table class="w-full">@foreach($audit as $event)<tr class="border-b"><td class="p-3">{{ $event->id }}</td><td class="p-3">{{ $event->action }}</td><td class="p-3">{{ $event->entity_type }} #{{ $event->entity_id }}</td><td class="p-3">#{{ $event->user_id }} · {{ $event->actor_role }}</td><td class="p-3">{{ $event->reason }}</td><td class="p-3"><bdi>{{ $event->created_at }}</bdi></td><td class="p-3"><details><summary>{{ __('Details') }}</summary><pre class="whitespace-pre-wrap">{{ $event->before }}
 {{ $event->after }}</pre></details></td></tr>@endforeach</table></div>{{ $audit->links() }}</section>
 @endif
+</div>
 </div>
 @endsection

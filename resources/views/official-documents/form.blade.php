@@ -1,10 +1,11 @@
+<div class="orbit-ui">
 <div class="max-w-6xl mx-auto space-y-6 p-6" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
     <h1 class="text-3xl font-black">{{ __('طلب الأوراق الرسمية') }}</h1>
     <p>{{ __('اختر الأوراق والدولة، ثم أكد طلبك للتواصل معنا عبر واتساب.') }}</p>
     @if(!$serviceEnabled)
         <p class="rounded-2xl p-6 bg-slate-100">{{ __('خدمة استخراج الأوراق متوقفة مؤقتاً حالياً.') }}</p>
     @elseif(!auth()->check())
-        <a class="inline-block bg-orange-500 text-white rounded-xl px-6 py-3" href="{{ route('login') }}">{{ __('سجل الدخول لطلب الأوراق الرسمية') }}</a>
+        <a class="inline-block bg-gold-600 text-white rounded-xl px-6 py-3" href="{{ route('login') }}">{{ __('سجل الدخول لطلب الأوراق الرسمية') }}</a>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach($documents as $document)
                 <article class="bg-white dark:bg-navy-800 p-6 rounded-2xl border"><h2>{{ $document->icon }} {{ $document->title }}</h2><p>{{ $document->description }}</p><p>{{ $document->price }} ILS</p></article>
@@ -32,7 +33,9 @@
             </label>
             <label class="block">{{ __('ملاحظات') }}<textarea name="notes" maxlength="1000" class="w-full border rounded-xl p-3 bg-white dark:bg-navy-800">{{ old('notes') }}</textarea></label>
             <p>{{ __('سيتم تضمين رقم حسابك وبريدك الإلكتروني في رسالة واتساب.') }} <span dir="ltr">#{{ auth()->id() }}</span></p>
-            <button @disabled(!$whatsappConfigured || $documents->isEmpty()) class="bg-orange-500 text-white px-6 py-3 rounded-xl disabled:opacity-50">{{ __('تأكيد الطلب') }}</button>
+            <button @disabled(!$whatsappConfigured || $documents->isEmpty()) class="bg-gold-600 text-white px-6 py-3 rounded-xl disabled:opacity-50">{{ __('تأكيد الطلب') }}</button>
         </form>
     @endif
+</div>
+
 </div>

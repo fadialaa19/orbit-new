@@ -1,0 +1,111 @@
+/* The new workflows share Orbit's existing Cairo, navy, gold and slate palette.
+   Scoped to these views so established screens retain their own styling. */
+.orbit-ui {
+    --orbit-surface: #fff;
+    --orbit-field: #f8fafc;
+    --orbit-line: #e2e8f0;
+    --orbit-text: #0f172a;
+    --orbit-muted: #64748b;
+    color: var(--orbit-text);
+    font-size: .875rem;
+    line-height: 1.8;
+    min-width: 0;
+}
+.orbit-ui *, .orbit-ui *::before, .orbit-ui *::after { box-sizing: border-box; }
+.orbit-ui h1 { font-weight: 900; letter-spacing: -.025em; line-height: 1.4; }
+.orbit-ui h2, .orbit-ui h3, .orbit-ui legend { font-weight: 800; line-height: 1.6; }
+.orbit-ui p { overflow-wrap: anywhere; }
+.orbit-ui :is(section, article, form, div, details, label)[class~="bg-white"] {
+    background: var(--orbit-surface);
+    border-color: var(--orbit-line);
+    border-radius: 2rem;
+    box-shadow: 0 3px 16px rgb(15 27 61 / .035);
+}
+.orbit-ui :is(section, article, form)[class~="bg-white"][class*="p-"] { padding: clamp(1.25rem, 3vw, 2rem); }
+.orbit-ui .orbit-page-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; }
+.orbit-ui .orbit-page-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: 0 0 auto; background: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; border-radius: 1.25rem; }
+.orbit-ui .orbit-page-header h1 { font-size: clamp(1.4rem, 3vw, 1.875rem); }
+.orbit-ui .orbit-page-header p { color: var(--orbit-muted); font-size: .8rem; margin-top: .35rem; }
+.orbit-ui label { font-weight: 700; font-size: .8125rem; color: inherit; }
+.orbit-ui label:has(> :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"])) { display: block; min-width: 0; }
+.orbit-ui :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    margin-top: .5rem;
+    padding: .8rem 1rem;
+    border: 1px solid var(--orbit-line);
+    border-radius: 1rem;
+    background: var(--orbit-field);
+    color: var(--orbit-text);
+    font: inherit;
+    font-weight: 500;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.orbit-ui textarea { resize: vertical; min-height: 7rem; line-height: 1.9; }
+.orbit-ui :is(input, textarea)::placeholder { color: #94a3b8; font-size: .8rem; }
+.orbit-ui :is(input, select, textarea):focus-visible { border-color: #fb923c; box-shadow: 0 0 0 4px rgb(249 115 22 / .12); background: var(--orbit-surface); }
+.orbit-ui select:not([multiple]) { appearance: auto; padding-inline-end: 1rem; }
+.orbit-ui select[multiple] { min-height: 8rem; }
+.orbit-ui :is(input[type="checkbox"], input[type="radio"]) { width: 1.1rem; height: 1.1rem; accent-color: #ea580c; vertical-align: middle; margin-inline-end: .4rem; flex: 0 0 auto; }
+.orbit-ui label:has(> input[type="checkbox"]), .orbit-ui label:has(> input[type="radio"]) { line-height: 1.9; cursor: pointer; }
+.orbit-ui input[type="file"] { border-style: dashed; padding: 1rem; cursor: pointer; }
+.orbit-ui input[type="file"]::file-selector-button { border: 0; border-radius: .75rem; padding: .5rem .8rem; margin-inline-end: .75rem; background: #ffedd5; color: #c2410c; font: inherit; font-weight: 700; cursor: pointer; }
+.orbit-ui button, .orbit-ui a[class*="rounded"][class*="border"], .orbit-ui a[class*="rounded"][class*="bg-"] {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 2.75rem; padding: .75rem 1.25rem; border-radius: 1rem;
+    font-size: .8125rem; font-weight: 800; line-height: 1.5; cursor: pointer;
+}
+.orbit-ui :is(button, a):is([class*="bg-orange-500"], [class*="bg-gold-600"]) { background: #ea580c; color: white; box-shadow: 0 4px 12px rgb(234 88 12 / .14); }
+.orbit-ui :is(button, a):is([class*="bg-orange-500"], [class*="bg-gold-600"]):hover { background: #c2410c; }
+.orbit-ui button[class~="border"] { border-color: var(--orbit-line); background: var(--orbit-surface); color: var(--orbit-text); }
+.orbit-ui button[class~="bg-orange-100"] { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+.orbit-ui details > summary { padding-block: .5rem; color: var(--orbit-text); }
+.orbit-ui details[open] > summary { border-bottom: 1px solid var(--orbit-line); padding-bottom: 1rem; }
+.orbit-ui button[class*="text-rose-"] { background: #fff1f2; color: #e11d48; }
+.orbit-ui :is(button, a):focus-visible { outline: 3px solid #fb923c; outline-offset: 3px; }
+.orbit-ui button:disabled { opacity: .5; cursor: not-allowed; }
+.orbit-ui [role="alert"] { background: #fff1f2; color: #be123c; border: 1px solid #ffe4e6; border-radius: 1rem; padding: 1rem 1.25rem; }
+.orbit-ui .overflow-x-auto { max-width: 100%; -webkit-overflow-scrolling: touch; }
+.orbit-ui table { min-width: 40rem; border-collapse: collapse; font-size: .8125rem; }
+.orbit-ui thead { background: var(--orbit-field); }
+.orbit-ui th { padding: 1.25rem; font-size: .7rem; font-weight: 900; color: var(--orbit-muted); white-space: nowrap; text-align: start; }
+.orbit-ui td { padding: 1.25rem; text-align: start; border-bottom: 1px solid var(--orbit-line); vertical-align: top; }
+.orbit-ui tbody tr:last-child td { border-bottom: 0; }
+.orbit-ui tbody tr:hover { background: var(--orbit-field); }
+.orbit-ui .orbit-toolbar { align-items: end; }
+.orbit-ui .orbit-toolbar > :is(input, select, label) { flex: 1 1 10rem; width: auto; }
+.orbit-ui form.flex { align-items: end; }
+.orbit-ui form.flex > :is(input, select):not([type="hidden"]) { flex: 1 1 12rem; width: auto; }
+.orbit-ui .orbit-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.orbit-ui .orbit-form-grid > .orbit-full { grid-column: 1 / -1; }
+.orbit-ui .orbit-section-title { padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--orbit-line); }
+.orbit-ui .orbit-empty { padding: 2rem; border: 1px dashed var(--orbit-line); border-radius: 1.5rem; color: var(--orbit-muted); text-align: center; }
+.orbit-ui .orbit-record { padding: 1rem 1.25rem; border: 1px solid var(--orbit-line); border-radius: 1rem; background: var(--orbit-field); }
+.orbit-ui .orbit-public-hero { background: #0f1b3d; position: relative; }
+.orbit-ui .orbit-public-hero > div > header { padding-block: .5rem 1.5rem; }
+.orbit-ui .orbit-public-hero > div > header h1 { max-width: 16ch; }
+.orbit-ui .orbit-public-hero > div > header p { font-size: 1rem; }
+.orbit-ui .orbit-public-hero > div > header a { margin-top: .5rem; }
+.orbit-ui .orbit-public-hero > div > .grid > article { font-weight: 700; border-radius: 1.5rem; }
+.orbit-ui .orbit-public-hero section:not([class~="bg-white"]) { background: rgb(255 255 255 / .04); }
+.orbit-ui #project-form { scroll-margin-top: 7rem; }
+.orbit-ui #project-form > .flex:first-of-type { padding-bottom: 1.25rem; border-bottom: 1px solid var(--orbit-line); }
+.orbit-ui #project-form [data-step] { padding-block: .5rem; gap: 1.25rem; }
+.orbit-ui #project-form > .flex:last-child { padding-top: 1.25rem; border-top: 1px solid var(--orbit-line); }
+.orbit-ui .hidden, .orbit-ui [hidden], .orbit-ui [aria-hidden="true"][name="website_fax"] { display: none !important; }
+.dark .orbit-ui { --orbit-surface: #141f3e; --orbit-field: #0f1b3d; --orbit-line: #2a395c; --orbit-text: #f1f5f9; --orbit-muted: #a4b1cb; }
+.dark .orbit-ui :is(form, article, section)[class~="bg-white"] { color: var(--orbit-text); }
+.dark .orbit-ui .orbit-page-icon { background: #1d2c52; border-color: #2a395c; }
+.dark .orbit-ui :is([class~="bg-slate-50"], [class~="bg-slate-100"]) { background: var(--orbit-field); }
+@media (max-width: 640px) {
+    .orbit-ui .orbit-form-grid { grid-template-columns: minmax(0, 1fr); }
+    .orbit-ui .orbit-toolbar > :is(input, select, label) { flex-basis: 100%; width: 100%; }
+    .orbit-ui form.flex > :is(input, select, label) { width: 100%; flex-basis: 100%; }
+    .orbit-ui :is(section, article, form, div)[class~="bg-white"] { border-radius: 1.5rem; }
+    .orbit-ui .orbit-public-hero { padding-block: 2.5rem; padding-inline: 1rem; }
+    .orbit-ui #project-form > .flex:last-child > button { flex: 1 1 auto; }
+    .orbit-ui .orbit-page-header { align-items: flex-start; }
+}

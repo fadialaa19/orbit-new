@@ -272,6 +272,21 @@
             </div>
             @endif
 
+            <div class="pt-3 mt-3 border-t border-slate-100 space-y-1.5">
+            @if(auth()->user()->isSuperAdmin() || in_array('students', auth()->user()->permissions ?? []))
+                <a href="{{ route('admin.verifications.index') }}" class="group flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-sm transition-all {{ request()->is('admin/verifications*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}"><svg class="w-5 h-5 shrink-0 opacity-70" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm4 3h8m-8 4h8m-8 4h4"/></svg>{{ __('توثيق حسابات الطلاب') }}</a>
+            @endif
+            @if(auth()->user()->isSuperAdmin() || in_array('ai-manage', auth()->user()->permissions ?? []))
+                <a href="{{ route('admin.ai.index') }}" class="group flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-sm transition-all {{ request()->is('admin/ai*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}"><svg class="w-5 h-5 shrink-0 opacity-70" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm4 3h8m-8 4h8m-8 4h4"/></svg>{{ __('إدارة المساعد الذكي') }}</a>
+            @endif
+            @if(auth()->user()->isSuperAdmin() || array_intersect(['project-support', 'project-review'], auth()->user()->permissions ?? []))
+                <a href="{{ route('admin.projects.index') }}" class="group flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-sm transition-all {{ request()->is('admin/project-support*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}"><svg class="w-5 h-5 shrink-0 opacity-70" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm4 3h8m-8 4h8m-8 4h4"/></svg>{{ __('دعم المشاريع') }}</a>
+            @endif
+            @if(auth()->user()->isSuperAdmin() || in_array('financial-support', auth()->user()->permissions ?? []))
+                <a href="{{ route('admin.funds.index') }}" class="group flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-sm transition-all {{ request()->is('admin/financial-support*') ? 'bg-gold-100 text-gold-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}"><svg class="w-5 h-5 shrink-0 opacity-70" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm4 3h8m-8 4h8m-8 4h4"/></svg>{{ __('الدعم المالي') }}</a>
+            @endif
+            </div>
+
             @php $linkedStaffAccount = \App\Models\StaffMember::where('linked_admin_user_id', auth()->id())->where('status', 'active')->first(); @endphp
             @if($linkedStaffAccount)
             <form method="POST" action="{{ route('admin.staff.bridge') }}" id="staff-bridge-form" class="hidden">@csrf</form>
@@ -288,18 +303,6 @@
         </nav>
 
         <div class="p-6 border-t border-slate-50 bg-slate-50/30">
-            @if(auth()->user()->isSuperAdmin() || in_array('students', auth()->user()->permissions ?? []))
-                <a href="{{ route('admin.verifications.index') }}" class="block p-3 font-bold">{{ __('توثيق حسابات الطلاب') }}</a>
-            @endif
-            @if(auth()->user()->isSuperAdmin() || in_array('ai-manage', auth()->user()->permissions ?? []))
-                <a href="{{ route('admin.ai.index') }}" class="block p-3 font-bold">{{ __('إدارة المساعد الذكي') }}</a>
-            @endif
-            @if(auth()->user()->isSuperAdmin() || array_intersect(['project-support', 'project-review'], auth()->user()->permissions ?? []))
-                <a href="{{ route('admin.projects.index') }}" class="block p-3 font-bold">{{ __('دعم المشاريع') }}</a>
-            @endif
-            @if(auth()->user()->isSuperAdmin() || in_array('financial-support', auth()->user()->permissions ?? []))
-                <a href="{{ route('admin.funds.index') }}" class="block p-3 font-bold">{{ __('الدعم المالي') }}</a>
-            @endif
             <a href="{{ route('admin.profile.edit') }}" class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-slate-100 hover:border-gold-200 transition-colors">
                 <div class="w-10 h-10 bg-gold-600 rounded-xl flex items-center justify-center text-white text-sm font-black uppercase overflow-hidden shrink-0">
                     @if(Auth::user()->avatar)

@@ -8,9 +8,9 @@
 
 | الدور | صفحة الدخول | لوحة التحكم بعد الدخول | البريد التجريبي | كلمة المرور المحلية |
 | --- | --- | --- | --- | --- |
-| الإدارة | `/login` | `/admin/dashboard` | `admin@orbit.test` | `OrbitAdmin-Demo-2026!` |
-| الطالب | `/login` | `/dashboard/student` | `student@orbit.test` | `OrbitStudent-Demo-2026!` |
-| الموظف | `/staff/login` | `/staff/tasks` | `staff@orbit.test` | `OrbitStaff-Demo-2026!` |
+| الإدارة | `/login` | `/admin/dashboard` | `admin@orbit.test` | `12345678` |
+| الطالب | `/login` | `/dashboard/student` | `student@orbit.test` | `12345678` |
+| الموظف | `/staff/login` | `/staff/tasks` | `staff@orbit.test` | `12345678` |
 
 > كلمات المرور منشورة لغرض تجربة نسخة محلية فقط. لا تستخدمها لحسابات فعلية أو على نشر عام، ولا تنشئ حسابات العرض في قاعدة بيانات الإنتاج.
 

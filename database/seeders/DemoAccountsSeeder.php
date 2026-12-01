@@ -22,17 +22,17 @@ class DemoAccountsSeeder extends Seeder
 
         User::updateOrCreate(
             ['email' => 'admin@orbit.test'],
-            ['name' => 'Orbit Demo Admin', 'password' => Hash::make('OrbitAdmin-Demo-2026!'), 'role' => 'super_admin', 'status' => 'active', 'email_verified_at' => now()]
+            ['name' => 'Orbit Demo Admin', 'password' => Hash::make('12345678'), 'role' => 'super_admin', 'status' => 'active', 'email_verified_at' => now()]
         );
 
         User::updateOrCreate(
             ['email' => 'student@orbit.test'],
-            ['name' => 'Orbit Demo Student', 'password' => Hash::make('OrbitStudent-Demo-2026!'), 'role' => 'student', 'status' => 'active', 'email_verified_at' => now()]
+            ['name' => 'Orbit Demo Student', 'password' => Hash::make('12345678'), 'role' => 'student', 'status' => 'active', 'email_verified_at' => now()]
         );
 
         StaffMember::updateOrCreate(
             ['email' => 'staff@orbit.test'],
-            ['name' => 'Orbit Demo Staff', 'password' => Hash::make('OrbitStaff-Demo-2026!'), 'job_title' => 'Demo Employee', 'staff_role' => 'employee', 'status' => 'active']
+            ['name' => 'Orbit Demo Staff', 'password' => Hash::make('12345678'), 'job_title' => 'Demo Employee', 'staff_role' => 'employee', 'status' => 'active']
         );
 
         $this->command?->info('Local Orbit demo accounts are ready.');

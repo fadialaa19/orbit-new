@@ -5,6 +5,9 @@ return [
 
     'free_mode' => env('FREE_MODE', false),
 
+    // Explicitly opt in only for local demo installations.
+    'demo_accounts_enabled' => (bool) env('ORBIT_DEMO_ACCOUNTS', false),
+
     'admin' => [
         'name' => env('ADMIN_NAME', 'Admin'),
         'email' => env('ADMIN_EMAIL'),
@@ -23,7 +26,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Orbit'),
 
     /*
     |--------------------------------------------------------------------------

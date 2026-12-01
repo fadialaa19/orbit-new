@@ -386,8 +386,8 @@
         </div>
 
         <div class="border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-            <p>© {{ date('Y') }} Orbit. {{ __('جميع الحقوق محفوظة.') }}</p>
-            <p>{{ __('صُنع لخدمة الطلاب والطموحين حول العالم.') }}</p>
+            <p>© {{ date('Y') }} Orbit. {{ __('جميع الحقوق محفوظة لـ') }} <a href="https://github.com/fadialaa19" target="_blank" rel="noopener noreferrer" class="font-black text-orange-300 hover:text-orange-200 transition">فادي العلاء</a></p>
+            <p>{{ __('تصميم وتطوير') }} <a href="https://github.com/fadialaa19" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-full border border-orange-400/30 bg-orange-400/10 px-3 py-1 font-black text-orange-300 hover:bg-orange-400/20 transition">✦ Fadi Alaa</a></p>
         </div>
     </div>
 </footer>

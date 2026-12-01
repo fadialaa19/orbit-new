@@ -25,8 +25,8 @@
 ## التشغيل محليًا
 
 ```bash
-git clone https://github.com/fadialaa19/bedoon-quyoood.git
-cd bedoon-quyoood
+git clone https://github.com/fadialaa19/orbit-new.git
+cd orbit-new
 composer install
 ```
 

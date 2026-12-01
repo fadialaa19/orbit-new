@@ -1,63 +1,57 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# بدون قيود | Bedoon Quyoood
 
-## تعديل تجريبي
+منصة ويب عربية لإدارة خدمات ومبادرات دعم الطلبة، ومتابعة المنح والطلبات والوثائق، مع أدوات إدارية وتواصل لحظي.
 
-هذا تعديل بسيط للتأكد من أن التغييرات تظهر على GitHub بعد رفعها.
+> هذا المستودع يحتوي على **شفرة التطبيق** لتشغيلها واستضافتها بنفسك. لا يتضمن خدمة مستضافة جاهزة أو بيانات مستخدمين أو مفاتيح الخدمات الخارجية.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## المزايا
 
-## About Laravel
+- بوابة للطلبة والموظفين ولوحة إدارة بصلاحيات منفصلة.
+- إدارة المنح الدراسية والتقديم ومتابعة الطلبات.
+- طلب الوثائق الرسمية وإدارة الرسوم والشحن.
+- إدارة طلبات دعم المشاريع والتذاكر والمراجعات.
+- حملات ومساهمات مالية مع الموافقات والإيصالات.
+- محادثات وإشعارات لحظية باستخدام Laravel Reverb وSocket.IO.
+- مساعد ذكاء اصطناعي اختياري، وتسجيل دخول Google اختياري.
+- واجهة عربية مع دعم الترجمة والإنجليزية.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## المتطلبات
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.2 أو أحدث وComposer.
+- Node.js وnpm.
+- SQLite للتجربة المحلية، أو MySQL/PostgreSQL عند إعداد الاتصال المناسب.
+- Redis أو خدمة بريد أو تخزين S3 فقط عند تفعيل الميزات التي تحتاجها.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## التشغيل محليًا
 
-## Learning Laravel
+```bash
+git clone https://github.com/fadialaa19/bedoon-quyoood.git
+cd bedoon-quyoood
+composer install
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+انسخ `.env.example` إلى `.env`، واضبط إعداد قاعدة البيانات محليًا. عند استخدام SQLite أنشئ الملف `database/database.sqlite`، ثم نفّذ:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+php artisan key:generate
+npm install
+npm run build
+php artisan migrate
+php artisan serve
+```
 
-## Laravel Sponsors
+افتح العنوان الذي يعرضه `artisan serve` في المتصفح. للتطوير مع Vite وReverb والمهام الخلفية، راجع أوامر Composer في `composer.json`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### إعدادات اختيارية
 
-### Premium Partners
+- الذكاء الاصطناعي: راجع [دليل إعداد AI](docs/AI_SETUP_AR.md).
+- النشر وتهيئة الخدمات: راجع [دليل النشر](docs/ORBIT_DEPLOYMENT.md).
+- إعداد الإنتاج يتطلب تهيئة مزود البريد والتخزين، العمال المجدولين، وخيارات الدفع بحسب بيئتك. لا تضع مفاتيح API أو بيانات الإنتاج في Git.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## المساهمة
 
-## Contributing
+الاقتراحات والإصلاحات مرحب بها عبر Issues وPull Requests. اشرح المشكلة أو التغيير، وأرفق خطوات إعادة إنتاجه عند الإبلاغ عن خطأ. لا ترفع بيانات شخصية أو قواعد بيانات أو ملفات `.env`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## الترخيص
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+هذا المشروع مرخّص بموجب [MIT](LICENSE).
